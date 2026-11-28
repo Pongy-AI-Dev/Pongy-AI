@@ -1000,7 +1000,67 @@ function renderTheme(){var g=$('themeGrid'),tt=t(),host=g.parentElement,parts=ap
 function renderLang(){var g=$('langGrid'),enabled=extendedAppearanceEnabled(),languages=enabled?LANGS:LANGS.filter(function(l){return l.code==='en'||l.code==='ru'});if(!languages.some(function(l){return l.code===settings.lang})){settings.lang='en';save('pongy_settings_ui',settings)}var host=g.parentElement,parts=appearanceDropdown(host,'languageDropdown',authText('Язык','Language')),selected=languages.find(function(l){return l.code===settings.lang})||languages[0];g.hidden=true;$('languageDropdownValue').textContent=selected.label;parts.menu.replaceChildren();languages.forEach(function(l){var item=document.createElement('button');item.type='button';item.className='appearance-select-option'+(settings.lang===l.code?' active':'');item.textContent=l.label;item.setAttribute('role','option');item.setAttribute('aria-selected',String(settings.lang===l.code));item.onclick=function(){settings.lang=l.code;save('pongy_settings_ui',settings);applySettings();renderLang();renderTheme();renderSubStatus();animateLanguage();closeAppearanceMenus(null)};parts.menu.append(item)});$('expandedLanguageHint').hidden=!enabled;$('expandedLanguageHint').textContent=enabled?authText('Дополнительные языки доступны в бета-режиме.','Additional languages are available in beta.'):'';}
 
 
-function renderGuide(){var tt=t();$('guideSections').innerHTML='<p>'+esc(tt.guideIntro)+'</p><h4>'+esc(tt.features)+'</h4><ul>'+[tt.guide1,tt.guide2,tt.guide3,tt.guide4].map(function(v){return '<li>'+esc(v)+'</li>'}).join('')+'</ul><h4>'+esc(tt.support)+'</h4><p><a href="mailto:support@pongy.ai">support@pongy.ai</a></p>'}
+function renderGuide(){
+var ru=document.documentElement.lang==='ru';
+var title=ru?'О Pongy AI':'About Pongy AI';
+var intro=ru?'Pongy AI — помощник для учёбы, работы и повседневных задач. В одном пространстве можно задавать вопросы, разбирать задания, работать с кодом и документами, вести заметки и напоминания.':'Pongy AI is an assistant for learning, work and everyday tasks. Ask questions, work through assignments, handle code and documents, and keep notes and reminders in one place.';
+var groups=ru?[
+['Возможности',[
+'Диалог: ответы на вопросы, понятные объяснения, перевод, редактирование и краткое изложение текстов.',
+'Учёба: разбор заданий по тексту или фотографии с условием, ходом решения и ответом.',
+'Код: помощь с программированием, подготовка отдельных файлов и готовых проектов; несколько файлов можно собрать в ZIP.',
+'Файлы и документы: чтение PDF, DOCX, PPTX, XLSX и архивов, просмотр вложений, создание документов и презентаций.',
+'Изображения и видео: анализ фотографий и отдельных кадров видео; создание изображений, когда функция доступна.',
+'Поиск: дополнительный поиск в интернете с ссылками на источники.',
+'Заметки и напоминания: личные записи, форматирование, напоминания по времени и уведомления.',
+'Удобство: русский и английский языки, светлая и тёмная темы, озвучивание ответов и голосовой ввод в поддерживаемых браузерах.'
+]],
+['Как начать',[
+'Откройте Pongy AI в браузере или установите приложение для Windows либо Android.',
+'Создайте аккаунт или войдите в существующий. Для знакомства можно выбрать гостевой режим.',
+'Введите запрос в чате. Если задача связана с документом или изображением, прикрепите файл.',
+'Для личных записей откройте раздел «Заметки», а для планов и событий — напоминания.',
+'Язык, оформление и озвучивание настраиваются в разделе «Настройки».'
+]],
+['Что попробовать',[
+'«Объясни тему по математике простыми словами и приведи пример».',
+'«Проверь этот код, найди ошибки и предложи исправление».',
+'«Подготовь презентацию о Марсе на 8 слайдов».',
+'«Прочитай фотографию задания и покажи решение по шагам».',
+'«Собери небольшой проект на HTML и CSS и подготовь файлы в ZIP».'
+]]
+]:[
+['What you can do',[
+'Chat: get answers, clear explanations, translations, rewrites and summaries.',
+'Learning: work through assignments from text or photos, with the problem, solution steps and answer.',
+'Code: get programming help and prepared files or complete projects; multiple files can be packed into a ZIP.',
+'Files and documents: read PDF, DOCX, PPTX, XLSX and archives, preview attachments, and create documents and presentations.',
+'Images and video: analyse photos and individual video frames; create images when the feature is available.',
+'Search: optional web search with links to sources.',
+'Notes and reminders: keep formatted personal notes, schedule reminders and receive notifications.',
+'Convenience: English and Russian, light and dark themes, spoken replies and voice input in supported browsers.'
+]],
+['Getting started',[
+'Open Pongy AI in your browser or install the Windows or Android app.',
+'Create an account or sign in. You can also choose guest mode to try it out.',
+'Enter a request in the chat. Attach a file when your task involves a document or image.',
+'Use Notes for personal records and Reminders for plans and events.',
+'Change language, appearance and spoken replies in Settings.'
+]],
+['Try asking',[
+'“Explain a maths topic in simple terms and give me an example.”',
+'“Review this code, find the bugs and suggest a fix.”',
+'“Prepare an 8-slide presentation about Mars.”',
+'“Read the assignment in this photo and show the solution step by step.”',
+'“Build a small HTML and CSS project and package the files as a ZIP.”'
+]]
+];
+var html='<p class="guide-intro">'+esc(intro)+'</p>';
+groups.forEach(function(group){html+='<h4>'+esc(group[0])+'</h4><ul>'+group[1].map(function(item){return '<li>'+esc(item)+'</li>'}).join('')+'</ul>'});
+html+='<h4>'+esc(ru?'Поддержка':'Support')+'</h4><p><a href="mailto:support@pongy.ai">support@pongy.ai</a><br><a href="mailto:pongy.suppot@gmail.com">pongy.suppot@gmail.com</a></p>';
+$('guideSections').innerHTML=html;
+var heading=$('guideTitle');if(heading)heading.textContent=title;
+}
 $('guideBtn').onclick=function(){renderGuide();openPanel($('guideModal'))};
 $('closeGuide').onclick=function(){closePanel($('guideModal'))};
 $('guideModal').onclick=function(e){if(e.target===this)this.classList.remove('open')};
