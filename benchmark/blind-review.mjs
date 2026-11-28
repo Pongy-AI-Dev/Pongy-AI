@@ -28,7 +28,7 @@ const reverse=Object.fromEntries(Object.entries(key.mapping).map(([label,id])=>[
 const byId=new Map(benchmarkTasks.map(t=>[t.id,t]));
 const review=rows.map(row=>{
  const task=byId.get(row.taskId);
- return {blindId:reverse[row.target]||"Unknown",taskId:row.taskId,category:row.category,repeat:row.repeat,status:row.status,prompt:task?.prompt||"",fixture:task?.fixture||null,fixtureSha256:row.fixtureSha256||null,fixtureFormat:row.fixtureFormat||null,fixtureRepresentation:row.fixtureRepresentation||null,answer:row.answer||"",review:{correctness:null,completeness:null,instructionFollowing:null,clarity:null,usefulness:null}};
+ return {blindId:reverse[row.target]||"Unknown",taskId:row.taskId,category:row.category,repeat:row.repeat,status:row.status,prompt:task?.prompt||"",fixture:task?.fixture||null,fixtureSha256:row.fixtureSha256||null,fixtureRepresentationSha256:row.fixtureRepresentationSha256||null,fixtureFormat:row.fixtureFormat||null,fixtureRepresentation:row.fixtureRepresentation||null,answer:row.answer||"",review:{correctness:null,completeness:null,instructionFollowing:null,clarity:null,usefulness:null}};
 });
 for(let i=review.length-1;i>0;i--){const j=crypto.randomInt(i+1);[review[i],review[j]]=[review[j],review[i]];}
 fs.writeFileSync(output,review.map(x=>JSON.stringify(x)).join("\n")+"\n");
