@@ -452,6 +452,7 @@ test("public results publisher preserves task coverage counts",()=>{
 test("fixture metadata records original file hash and delivered representation",()=>{
  const runner=fs.readFileSync(path.join(root,"benchmark/runner.mjs"),"utf8");
  assert.match(runner,/fixtureSha256:crypto\.createHash\("sha256"\)/);
+ assert.match(runner,/fixtureRepresentationSha256:crypto\.createHash\("sha256"\)/);
  assert.match(runner,/fixtureRepresentation/);
  assert.match(runner,/normalized source text/i);
  assert.match(runner,/sharp\(source\)\.png\(\)\.toBuffer\(\)/);
@@ -474,4 +475,11 @@ test("blind merge verifies original PDF and normalized text checksums",()=>{
  assert.equal(merged[0].fixtureSha256,row.fixtureSha256);
  assert.equal(merged[0].fixtureRepresentationSha256,row.fixtureRepresentationSha256);
  assert.throws(()=>mergeReviews([{...row,fixtureRepresentationSha256:"wrong"}],[{...row,fixtureRepresentationSha256:"wrong"}],{"Model-01":"alpha"}),/Fixture representation checksum mismatch/);
+});
+
+test("blind review packets carry both fixture checksums and merge verifies them",()=>{
+ const blind=fs.readFileSync(path.join(root,"benchmark/blind-review.mjs"),"utf8");
+ const merge=fs.readFileSync(path.join(root,"benchmark/merge-reviews.mjs"),"utf8");
+ assert.match(blind,/fixtureRepresentationSha256:row\.fixtureRepresentationSha256/);
+ assert.match(merge,/Fixture representation checksum mismatch/);
 });
