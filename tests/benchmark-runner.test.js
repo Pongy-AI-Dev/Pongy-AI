@@ -483,3 +483,12 @@ test("blind review packets carry both fixture checksums and merge verifies them"
  assert.match(blind,/fixtureRepresentationSha256:row\.fixtureRepresentationSha256/);
  assert.match(merge,/Fixture representation checksum mismatch/);
 });
+
+test("unsupported image rows survive blind merge without quality scores",()=>{
+ const task=benchmarkTasks.find(x=>x.category==="IMG"),fixturePath=path.join(root,"benchmark/fixtures",task.fixture);
+ const hash=crypto.createHash("sha256").update(fs.readFileSync(fixturePath)).digest("hex");
+ const row={blindId:"Model-01",taskId:task.id,category:task.category,repeat:1,status:"unsupported",prompt:task.prompt,fixture:task.fixture,fixtureSha256:hash,fixtureRepresentationSha256:hash,fixtureFormat:"png",fixtureRepresentation:"image",answer:"",review:{correctness:null,completeness:null,instructionFollowing:null,clarity:null,usefulness:null}};
+ const merged=mergeReviews([row],[row],{"Model-01":"alpha"});
+ assert.equal(merged[0].status,"unsupported");
+ assert.ok(Object.values(merged[0].review).every(value=>value===null));
+});
