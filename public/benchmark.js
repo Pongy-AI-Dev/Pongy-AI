@@ -162,7 +162,7 @@ async function init(){
   if(!res.ok||!catalogRes.ok)throw new Error("HTTP "+(!res.ok?res.status:catalogRes.status));
   data=await res.json();const catalog=await catalogRes.json();renderModelCatalog(catalog);
   renderModels();renderComparison();renderCategories();renderCategoryComparison();renderDimensions();renderDimensionComparison();
-  if(Number.isFinite(data.runs)&&data.runs>0){const note=$(".tiny-note");if(note){const date=data.asOf?new Date(data.asOf):null;note.textContent=data.runs+" попыток"+(date&&!Number.isNaN(date.getTime())?" · обновлено "+date.toLocaleDateString("ru-RU"):"");}const status=$(".status-pill");if(status)status.textContent="● Есть результаты";}
+  if(Number.isFinite(data.runs)&&data.runs>0){const note=$(".tiny-note");if(note){const date=data.asOf?new Date(data.asOf):null;note.textContent=data.runs+" записей прогона"+(date&&!Number.isNaN(date.getTime())?" · обновлено "+date.toLocaleDateString("ru-RU"):"");}const status=$(".status-pill");if(status)status.textContent="● Есть прогоны";}
   const verified=(data.models||[]).filter(model=>Number.isFinite(model.score)).length;
   $(".core-number").innerHTML=verified+'<small>/'+(data.models||[]).length+'</small>';
   $(".core-caption").textContent="VERIFIED SYSTEMS";
