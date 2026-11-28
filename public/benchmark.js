@@ -135,11 +135,32 @@ document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener
  document.querySelectorAll("[data-mode]").forEach(item=>{const active=item.dataset.mode===selectedMode;item.classList.toggle("active",active);item.setAttribute("aria-pressed",active?"true":"false");});
  renderModels();renderComparison();renderCategoryComparison();renderDimensionComparison();
 }));
+function renderModelCatalog(catalog){
+ const root=$("#modelCatalogList");if(!root)return;root.replaceChildren();
+ (catalog.models||[]).forEach(model=>{
+  const card=document.createElement("article");card.className="model-catalog-card";
+  const head=document.createElement("div");head.className="model-catalog-head";
+  const org=document.createElement("span");org.className="model-catalog-org";org.textContent=model.org||"Provider";
+  const status=document.createElement("span");status.className="model-catalog-status";status.textContent="Каталог · не тестировалась";
+  head.append(org,status);
+  const title=document.createElement("h3");title.textContent=model.name;
+  const id=document.createElement("code");id.className="model-catalog-id";id.textContent=model.modelVersion||"API ID не указан";
+  const meta=document.createElement("div");meta.className="model-catalog-meta";
+  [[ "Режим",model.mode ],[ "Уровень",model.effort ],[ "API",model.protocol ],[ "Изображения",model.supportsImages?"поддерживаются":"не подтверждены" ]].forEach(([label,value])=>{const item=document.createElement("div");const key=document.createElement("small");key.textContent=label;const val=document.createElement("strong");val.textContent=value||"—";item.append(key,val);meta.appendChild(item);});
+  const parameter=document.createElement("p");parameter.className="model-catalog-parameter";parameter.textContent=model.parameter||"Параметры не закреплены";
+  const note=document.createElement("p");note.className="model-catalog-note";note.textContent=model.note||"";
+  const footer=document.createElement("div");footer.className="model-catalog-footer";
+  const badge=document.createElement("span");badge.className="catalog-only-badge";badge.textContent="Без рейтингового балла";
+  const link=document.createElement("a");link.href=model.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Официальная документация ↗";
+  footer.append(badge,link);card.append(head,title,id,meta,parameter,note,footer);root.appendChild(card);
+ });
+ const retired=$("#retiredModelAliases");if(retired){retired.replaceChildren();(catalog.retiredAliases||[]).forEach(alias=>{const p=document.createElement("p");p.textContent=alias.alias+" — "+alias.note;const a=document.createElement("a");a.href=alias.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Источник ↗";p.append(" ",a);retired.appendChild(p);});}
+}
 async function init(){
  try{
-  const res=await fetch("/benchmark/public-results.json",{cache:"no-store"});
-  if(!res.ok)throw new Error("HTTP "+res.status);
-  data=await res.json();
+  const [res,catalogRes]=await Promise.all([fetch("/benchmark/public-results.json",{cache:"no-store"}),fetch("/benchmark/model-catalog.json",{cache:"no-store"})]);
+  if(!res.ok||!catalogRes.ok)throw new Error("HTTP "+(!res.ok?res.status:catalogRes.status));
+  data=await res.json();const catalog=await catalogRes.json();renderModelCatalog(catalog);
   renderModels();renderComparison();renderCategories();renderCategoryComparison();renderDimensions();renderDimensionComparison();
   if(Number.isFinite(data.runs)&&data.runs>0){const note=$(".tiny-note");if(note){const date=data.asOf?new Date(data.asOf):null;note.textContent=data.runs+" попыток"+(date&&!Number.isNaN(date.getTime())?" · обновлено "+date.toLocaleDateString("ru-RU"):"");}const status=$(".status-pill");if(status)status.textContent="● Есть результаты";}
   const verified=(data.models||[]).filter(model=>Number.isFinite(model.score)).length;
