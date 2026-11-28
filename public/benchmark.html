@@ -42,14 +42,14 @@
  <div><span class="stat-label">РЕЖИМ ОЦЕНКИ</span><strong>Blind review</strong><small>Слепая проверка ответов</small></div>
 </section>
 <section class="section" id="leaderboard">
- <div class="section-heading"><div><div class="eyebrow">01 / LEADERBOARD</div><h2>Сравнение AI-систем</h2><p>Два отдельных режима: сравнение API-сервисов и конкретных базовых моделей. Для каждой модели фиксируются семейство, точный API ID, режим и уровень размышления. Это не рейтинг пользовательских веб-приложений.</p></div><div class="heading-note"><span class="status-pill status-pending">● Рейтинг формируется</span><span class="tiny-note">Пока нет подтверждённых результатов</span></div></div>
+ <div class="section-heading"><div><div class="eyebrow">01 / LEADERBOARD</div><h2>Сравнение AI-систем</h2><p>Два отдельных режима: сравнение API-сервисов и конкретных базовых моделей. Для каждой модели фиксируются семейство, доступность API и собственные уровни размышления; шкалы разных производителей не приравниваются друг к другу. Это не рейтинг пользовательских веб-приложений.</p></div><div class="heading-note"><span class="status-pill status-pending">● Рейтинг формируется</span><span class="tiny-note">Пока нет подтверждённых результатов</span></div></div>
  <div class="leaderboard-layout">
   <aside class="model-picker">
-   <div class="picker-head"><strong>Участники сравнения</strong><span id="selectedCount" aria-live="polite" aria-atomic="true">0 / 4</span></div><div class="comparison-mode" role="group" aria-label="Режим сравнения"><button type="button" class="active" data-mode="product" aria-pressed="true">Сервисы / API</button><button type="button" data-mode="model" aria-pressed="false">Базовые модели</button></div>
+   <div class="picker-head"><strong>Участники сравнения</strong><span id="selectedCount" aria-live="polite" aria-atomic="true">0</span></div><div class="comparison-mode" role="group" aria-label="Режим сравнения"><button type="button" class="active" data-mode="product" aria-pressed="true">Сервисы / API</button><button type="button" data-mode="model" aria-pressed="false">Базовые модели</button></div>
    <div id="modelList" class="model-list">
     <div class="loading-line">Загружаем список систем…</div>
    </div>
-   <div class="picker-foot">Можно выбрать до четырёх систем одновременно. В режиме «Базовые модели» показаны семейство, точный API ID и настройки размышления. Выбирай участников с одинаково зафиксированными условиями.</div>
+   <div class="picker-foot">Можно выбрать любое количество систем одновременно. В режиме «Базовые модели» показаны семейство, точный API ID и настройки размышления. Выбирай участников с одинаково зафиксированными условиями.</div>
   </aside>
   <div class="leaderboard-main">
    <div class="chart-toolbar"><div><strong>Общий балл</strong><span>Шкала качества · 0–100</span></div><div class="chart-legend"><span><i class="legend-dot quality"></i> Качество ответа</span></div></div>

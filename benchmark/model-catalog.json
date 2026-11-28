@@ -1,158 +1,1652 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "verifiedAt": "2026-11-29",
-  "note": "Каталог кандидатов, а не результаты бенчмарка. Все записи имеют статус catalogue_only: точные параметры должны быть включены в адаптер запуска и подтверждены тестовым запросом до сравнения.",
+  "note": "Исторический и текущий каталог. Внешние benchmark-наблюдения и реальные API controls разделены. Неизвестные/неподтверждённые уровни не показываются как доступные. Каталог не является результатами Pongy Benchmark.",
+  "sources": [
+    {
+      "name": "LLM Frontier — third-party Intelligence Index catalogue",
+      "url": "https://llm-frontier.catalystneuro.com/models/",
+      "scope": "model inventory, lifecycle, per-effort external measurements"
+    },
+    {
+      "name": "dy/dx·fx AI Model & Effort Benchmark, Report 003",
+      "url": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "scope": "dated model-specific reasoning menus and independent effort observations"
+    },
+    {
+      "name": "OpenAI model catalogue",
+      "url": "https://developers.openai.com/api/docs/models",
+      "scope": "GPT model identifiers and API capabilities"
+    },
+    {
+      "name": "Google DeepMind model cards",
+      "url": "https://deepmind.google/models/model-cards/",
+      "scope": "Gemini generation inventory"
+    },
+    {
+      "name": "Anthropic model overview",
+      "url": "https://platform.claude.com/docs/en/models/overview",
+      "scope": "Claude model IDs and lifecycle"
+    },
+    {
+      "name": "DeepSeek API documentation",
+      "url": "https://api-docs.deepseek.com/",
+      "scope": "DeepSeek aliases and API behavior"
+    }
+  ],
   "models": [
+    {
+      "id": "openai-gpt-1",
+      "name": "GPT-1",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "1",
+      "modelVersion": null,
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "historical-only",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": "Историческая исследовательская модель; не ChatGPT и не доступна как современный API endpoint."
+    },
+    {
+      "id": "openai-gpt-2",
+      "name": "GPT-2",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "2",
+      "modelVersion": null,
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "open-weights / historical",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": "Историческая открытая модель; запуск зависит от локальной реализации."
+    },
+    {
+      "id": "openai-gpt-3",
+      "name": "GPT-3",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "3",
+      "modelVersion": "text-davinci-003 (legacy completion)",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "legacy / retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": "GPT-3 family; конкретный completion ID не равен единой GPT-3 модели."
+    },
+    {
+      "id": "openai-gpt-3.5",
+      "name": "GPT-3.5 Turbo",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "3.5 Turbo",
+      "modelVersion": "gpt-3.5-turbo",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired / availability varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-4",
+      "name": "GPT-4",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "4",
+      "modelVersion": "gpt-4",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "legacy / availability varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-4-turbo",
+      "name": "GPT-4 Turbo",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "4 Turbo",
+      "modelVersion": "gpt-4-turbo",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "legacy / availability varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-4o",
+      "name": "GPT-4o",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "4o",
+      "modelVersion": "gpt-4o",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "legacy / availability varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-4.1",
+      "name": "GPT-4.1",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "4.1",
+      "modelVersion": "gpt-4.1",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "legacy / availability varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-5",
+      "name": "GPT-5",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "5",
+      "modelVersion": "gpt-5",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired in benchmark snapshot",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-5.1",
+      "name": "GPT-5.1",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "5.1",
+      "modelVersion": "gpt-5.1",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired in benchmark snapshot",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-5.2",
+      "name": "GPT-5.2",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "5.2",
+      "modelVersion": "gpt-5.2",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired in benchmark snapshot",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-5.4",
+      "name": "GPT-5.4",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "5.4",
+      "modelVersion": "gpt-5.4",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired in benchmark snapshot",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-5.5",
+      "name": "GPT-5.5",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "5.5",
+      "modelVersion": "gpt-5.5",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired in benchmark snapshot",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-6",
+      "name": "GPT-6",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "6",
+      "modelVersion": "gpt-6",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "historical snapshot",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "openai-gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "6.1 Terra",
+      "modelVersion": "gpt-6.1-terra",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "reasoning effort",
+        "summary": "6 уровней: none → max",
+        "levels": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "reasoning.effort",
+        "apiLevels": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "reported/documented"
+      },
+      "apiAvailability": "active",
+      "protocol": "Responses API",
+      "supportsImages": true,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": "Отдельная шкала Terra; не переносить на другие GPT-модели."
+    },
+    {
+      "id": "openai-gpt-6.2-astra",
+      "name": "GPT-6.2 Astra",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "6.2 Astra",
+      "modelVersion": "gpt-6.2-astra",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "reasoning effort",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "reasoning.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "documented"
+      },
+      "apiAvailability": "active",
+      "protocol": "Responses API",
+      "supportsImages": true,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": ""
+    },
     {
       "id": "openai-gpt-6.2-sol",
       "name": "GPT-6.2 Sol",
       "org": "OpenAI",
+      "family": "GPT",
+      "variant": "6.2 Sol",
       "modelVersion": "gpt-6.2-sol",
-      "family": "GPT-6.2",
-      "variant": "Sol",
-      "mode": "Standard reasoning",
-      "effort": "Medium",
-      "parameter": "reasoning.mode=standard; reasoning.effort=medium",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "reasoning effort",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "reasoning.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "documented"
+      },
+      "apiAvailability": "active",
       "protocol": "Responses API",
       "supportsImages": true,
-      "note": "В этом режиме нужен отдельный адаптер Responses API; текущий общий runner его ещё не исполняет.",
-      "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
-      "reasoning": {
-        "mode": "standard",
-        "effort": "medium"
-      },
-      "executionStatus": "catalogue_only"
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models",
+      "note": ""
     },
     {
-      "id": "google-gemini-4-carbon",
-      "name": "Gemini 4 Carbon",
+      "id": "google-gemini-1.0",
+      "name": "Gemini 1.0",
       "org": "Google",
-      "modelVersion": "gemini-4-carbon",
-      "family": "Gemini 4",
-      "variant": "Carbon",
-      "mode": "Dynamic thinking",
-      "effort": "Medium (default)",
-      "parameter": "thinking_level=medium; supports low, medium and high",
-      "protocol": "Gemini Interactions API",
-      "supportsImages": true,
-      "note": "Актуальная reasoning-модель с мультимодальным входом. Interactions API и thinking_level ещё нужно подключить в runner.",
-      "source": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "family": "Gemini",
+      "variant": "1.0",
+      "modelVersion": "gemini-1.0-pro",
+      "lifecycle": "retired",
       "reasoning": {
-        "mode": "dynamic",
-        "effort": "medium"
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
       },
-      "executionStatus": "catalogue_only"
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://deepmind.google/models/model-cards/",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-1.5",
+      "name": "Gemini 1.5 Pro / Flash",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "1.5",
+      "modelVersion": "gemini-1.5-pro; gemini-1.5-flash",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://deepmind.google/models/model-cards/",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-2.0",
+      "name": "Gemini 2.0 Flash / Flash-Lite",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "2.0",
+      "modelVersion": "gemini-2.0-flash; gemini-2.0-flash-lite",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "legacy / lifecycle varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://deepmind.google/models/model-cards/",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-2.5-pro",
+      "name": "Gemini 2.5 Pro",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "2.5 Pro",
+      "modelVersion": "gemini-2.5-pro",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "3 уровня: low / medium / high",
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "prior-active access varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": "Interactions API uses thinking_level; Generate Content uses numeric thinkingBudget."
+    },
+    {
+      "id": "google-gemini-2.5-flash",
+      "name": "Gemini 2.5 Flash",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "2.5 Flash",
+      "modelVersion": "gemini-2.5-flash",
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "4 уровня: off / low / medium / high",
+        "levels": [
+          "off",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "off",
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "prior-active access varies",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": "Generate Content uses numeric thinkingBudget; Interactions uses thinking_level."
+    },
+    {
+      "id": "google-gemini-3-flash",
+      "name": "Gemini 3 Flash",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "3 Flash",
+      "modelVersion": "gemini-3-flash-preview",
+      "lifecycle": "preview",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "4 уровня: minimal / low / medium / high",
+        "levels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "preview",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-3.1-pro",
+      "name": "Gemini 3.1 Pro",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "3.1 Pro",
+      "modelVersion": "gemini-3.1-pro-preview",
+      "lifecycle": "preview",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "3 уровня: low / medium / high",
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "preview",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-3.1-flash-lite",
+      "name": "Gemini 3.1 Flash-Lite",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "3.1 Flash-Lite",
+      "modelVersion": "gemini-3.1-flash-lite",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "4 уровня: minimal / low / medium / high",
+        "levels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "minimal",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-3.5-flash",
+      "name": "Gemini 3.5 Flash",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "3.5 Flash",
+      "modelVersion": "gemini-3.5-flash",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "3 уровня: low / medium / high",
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-3.5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "3.5 Flash-Lite",
+      "modelVersion": "gemini-3.5-flash-lite",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "4 уровня: minimal / low / medium / high",
+        "levels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "minimal",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-3.6-flash",
+      "name": "Gemini 3.6 Flash",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "3.6 Flash",
+      "modelVersion": "gemini-3.6-flash",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "4 уровня: minimal / low / medium / high",
+        "levels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
+    },
+    {
+      "id": "google-gemini-3.7-flash",
+      "name": "Gemini 3.7 Flash",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "3.7 Flash",
+      "modelVersion": "gemini-3.7-flash",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "dynamic thinking",
+        "summary": "3 уровня: low / medium / high",
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
     },
     {
       "id": "google-gemini-3.8-flash",
       "name": "Gemini 3.8 Flash",
       "org": "Google",
-      "modelVersion": "gemini-3.8-flash",
-      "family": "Gemini 3",
+      "family": "Gemini",
       "variant": "3.8 Flash",
-      "mode": "Dynamic thinking",
-      "effort": "Provider default",
-      "parameter": "thinking_level=medium (default); supports low, medium and high",
-      "protocol": "Gemini Interactions API",
-      "supportsImages": true,
-      "note": "Стабильная Flash-модель предыдущего поколения; нативный Interactions API ещё не подключён к runner.",
-      "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+      "modelVersion": "gemini-3.8-flash",
+      "lifecycle": "active",
       "reasoning": {
-        "mode": "dynamic",
-        "effort": null
+        "mode": "dynamic thinking",
+        "summary": "3 уровня: low / medium / high",
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
       },
-      "executionStatus": "catalogue_only"
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": ""
     },
     {
-      "id": "google-gemini-3.1-pro",
-      "name": "Gemini 3.1 Pro Preview",
+      "id": "google-gemini-4-argon",
+      "name": "Gemini 4 Argon",
       "org": "Google",
-      "modelVersion": "gemini-3.1-pro-preview",
-      "family": "Gemini 3",
-      "variant": "3.1 Pro Preview",
-      "mode": "Preview",
-      "effort": "Provider default",
-      "parameter": "thinking_level=high (default); supports low, medium and high",
-      "protocol": "Gemini API",
-      "supportsImages": true,
-      "note": "Preview-модель; сравнивать отдельно от стабильных релизов. Нативный API adapter ещё не подключён.",
-      "source": "https://ai.google.dev/gemini-api/docs/models",
+      "family": "Gemini",
+      "variant": "4 Argon",
+      "modelVersion": "gemini-4-argon",
+      "lifecycle": "active",
       "reasoning": {
-        "mode": "dynamic",
-        "effort": null
+        "mode": "dynamic thinking",
+        "summary": "3 уровня: low / medium / high",
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "apiParameter": "thinking_level",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "apiStatus": "provider/API surface dependent"
       },
-      "executionStatus": "catalogue_only"
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": "Google API rejects minimal for Argon; minimal is not a valid selectable level."
+    },
+    {
+      "id": "google-gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "4 Neon",
+      "modelVersion": "gemini-4-neon",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "thinking control observed, exact menu unverified",
+        "summary": "уровни требуют отдельной проверки",
+        "levels": [],
+        "default": null,
+        "apiParameter": "thinking_level (exact supported values not verified)",
+        "apiLevels": [],
+        "apiStatus": "unverified"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://deepmind.google/models/model-cards/",
+      "note": "Не подставлять уровни Argon автоматически: для этой версии шкала ещё требует подтверждения."
+    },
+    {
+      "id": "google-gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "4 Hydrogen",
+      "modelVersion": "gemini-4-hydrogen",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "thinking control observed, exact menu unverified",
+        "summary": "уровни требуют отдельной проверки",
+        "levels": [],
+        "default": null,
+        "apiParameter": "thinking_level (exact supported values not verified)",
+        "apiLevels": [],
+        "apiStatus": "unverified"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://deepmind.google/models/model-cards/",
+      "note": "Не подставлять уровни Argon автоматически: для этой версии шкала ещё требует подтверждения."
+    },
+    {
+      "id": "google-gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "org": "Google",
+      "family": "Gemini",
+      "variant": "4 Carbon",
+      "modelVersion": "gemini-4-carbon",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "thinking control observed, exact menu unverified",
+        "summary": "уровни требуют отдельной проверки",
+        "levels": [],
+        "default": null,
+        "apiParameter": "thinking_level (exact supported values not verified)",
+        "apiLevels": [],
+        "apiStatus": "unverified"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://deepmind.google/models/model-cards/",
+      "note": "Не подставлять уровни Argon автоматически: для этой версии шкала ещё требует подтверждения."
+    },
+    {
+      "id": "anthropic-claude-3-opus",
+      "name": "Claude 3 Opus",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "3 Opus",
+      "modelVersion": "claude-3-opus-20240229",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-3.5-sonnet",
+      "name": "Claude 3.5 Sonnet",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "3.5 Sonnet",
+      "modelVersion": "claude-3-5-sonnet-20240620",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-3.7-sonnet",
+      "name": "Claude 3.7 Sonnet",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "3.7 Sonnet",
+      "modelVersion": "claude-3-7-sonnet-20250219",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-4-opus",
+      "name": "Claude Opus 4",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "4 Opus",
+      "modelVersion": "claude-opus-4-0",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-4-sonnet",
+      "name": "Claude Sonnet 4",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "4 Sonnet",
+      "modelVersion": "claude-sonnet-4-0",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-4.5-opus",
+      "name": "Claude Opus 4.5",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "4.5 Opus",
+      "modelVersion": "claude-opus-4-5",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-4.6-opus",
+      "name": "Claude Opus 4.6",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "4.6 Opus",
+      "modelVersion": "claude-opus-4-6",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-4.6-sonnet",
+      "name": "Claude Sonnet 4.6",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "4.6 Sonnet",
+      "modelVersion": "claude-sonnet-4-6",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-5-opus",
+      "name": "Claude Opus 5",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "5 Opus",
+      "modelVersion": "claude-opus-5",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "adaptive thinking",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "output_config.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "independently observed; verify API support per model"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-5-sonnet",
+      "name": "Claude Sonnet 5",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "5 Sonnet",
+      "modelVersion": "claude-sonnet-5",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "adaptive thinking",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "output_config.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "independently observed; verify API support per model"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-5.1-fable",
+      "name": "Claude Fable 5.1",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "5.1 Fable",
+      "modelVersion": "claude-fable-5-1",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "adaptive thinking",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "output_config.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "independently observed; verify API support per model"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-5.2-fable",
+      "name": "Claude Fable 5.2",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "5.2 Fable",
+      "modelVersion": "claude-fable-5-2",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "adaptive thinking",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "high",
+        "apiParameter": "output_config.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "independently observed; verify API support per model"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
     },
     {
       "id": "anthropic-claude-opus-5.5",
       "name": "Claude Opus 5.5",
       "org": "Anthropic",
+      "family": "Claude",
+      "variant": "5.5 Opus",
       "modelVersion": "claude-opus-5-5",
-      "family": "Claude 5",
-      "variant": "Opus 5.5",
-      "mode": "Adaptive thinking",
-      "effort": "Medium",
-      "parameter": "output_config.effort=medium; adaptive thinking is always on",
-      "protocol": "Anthropic Messages API",
-      "supportsImages": true,
-      "note": "Текущий runner поддерживает Messages API, но параметр effort ещё нужно подключить и проверить.",
-      "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+      "lifecycle": "active",
       "reasoning": {
-        "mode": "adaptive",
-        "effort": "medium"
+        "mode": "adaptive thinking",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "output_config.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "independently observed; verify API support per model"
       },
-      "executionStatus": "catalogue_only"
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
     },
     {
       "id": "anthropic-claude-sonnet-5.5",
       "name": "Claude Sonnet 5.5",
       "org": "Anthropic",
+      "family": "Claude",
+      "variant": "5.5 Sonnet",
       "modelVersion": "claude-sonnet-5-5",
-      "family": "Claude 5",
-      "variant": "Sonnet 5.5",
-      "mode": "Adaptive thinking",
-      "effort": "High",
-      "parameter": "output_config.effort=high; adaptive thinking default",
-      "protocol": "Anthropic Messages API",
-      "supportsImages": true,
-      "note": "Высокий effort должен быть явно отправлен в Messages API перед прогоном.",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "lifecycle": "active",
       "reasoning": {
-        "mode": "adaptive",
-        "effort": "high"
+        "mode": "adaptive thinking",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "high",
+        "apiParameter": "output_config.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "independently observed; verify API support per model"
       },
-      "executionStatus": "catalogue_only"
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "anthropic-claude-haiku-5.5",
+      "name": "Claude Haiku 5.5",
+      "org": "Anthropic",
+      "family": "Claude",
+      "variant": "5.5 Haiku",
+      "modelVersion": "claude-haiku-5-5",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "adaptive thinking",
+        "summary": "5 уровней: low → max",
+        "levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default": "medium",
+        "apiParameter": "output_config.effort",
+        "apiLevels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "apiStatus": "independently observed; verify API support per model"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://platform.claude.com/docs/en/models/overview",
+      "note": ""
+    },
+    {
+      "id": "deepseek-v3",
+      "name": "DeepSeek V3",
+      "org": "DeepSeek",
+      "family": "DeepSeek",
+      "variant": "V3",
+      "modelVersion": "deepseek-chat (legacy alias)",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "none",
+        "summary": "без отдельного переключателя",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не применяется"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://api-docs.deepseek.com/",
+      "note": ""
+    },
+    {
+      "id": "deepseek-r1",
+      "name": "DeepSeek R1",
+      "org": "DeepSeek",
+      "family": "DeepSeek",
+      "variant": "R1",
+      "modelVersion": "deepseek-reasoner (legacy alias)",
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "reasoning model",
+        "summary": "встроенное рассуждение; effort не выбирается",
+        "levels": [],
+        "default": null,
+        "apiParameter": "legacy reasoner endpoint",
+        "apiLevels": [],
+        "apiStatus": "retired"
+      },
+      "apiAvailability": "retired",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://api-docs.deepseek.com/",
+      "note": ""
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro 0813",
+      "org": "DeepSeek",
+      "family": "DeepSeek",
+      "variant": "V4 Pro",
+      "modelVersion": "deepseek-v4-pro",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "thinking",
+        "summary": "non-reasoning / high / max",
+        "levels": [
+          "non-reasoning",
+          "high",
+          "max"
+        ],
+        "default": "high",
+        "apiParameter": "thinking.type + reasoning_effort (model/API dependent)",
+        "apiLevels": [
+          "non-reasoning",
+          "high",
+          "max"
+        ],
+        "apiStatus": "third-party benchmark observed; API support requires adapter validation"
+      },
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": "Отдельная Pro-модель; не считать перенаправленным alias на Flash."
     },
     {
       "id": "deepseek-v4.1-flash",
-      "name": "DeepSeek V4.1 Flash",
+      "name": "DeepSeek V4.1 Flash 1017",
       "org": "DeepSeek",
+      "family": "DeepSeek",
+      "variant": "V4.1 Flash",
       "modelVersion": "deepseek-flash",
-      "resolvedVersion": "DeepSeek-V4.1-Flash-1017",
-      "family": "DeepSeek V4.1",
-      "variant": "Flash",
-      "mode": "Thinking",
-      "effort": "High",
-      "parameter": "reasoning_effort=high; extra_body.thinking.type=enabled",
-      "protocol": "OpenAI-compatible Chat Completions",
-      "supportsImages": true,
-      "note": "В thinking mode temperature не действует; это нужно учитывать при фиксации условий.",
-      "source": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "lifecycle": "active",
       "reasoning": {
-        "mode": "enabled",
-        "effort": "high"
+        "mode": "thinking",
+        "summary": "non-reasoning / high / max",
+        "levels": [
+          "non-reasoning",
+          "high",
+          "max"
+        ],
+        "default": "high",
+        "apiParameter": "thinking.type + reasoning_effort (model/API dependent)",
+        "apiLevels": [
+          "non-reasoning",
+          "high",
+          "max"
+        ],
+        "apiStatus": "third-party benchmark observed; API support requires adapter validation"
       },
-      "executionStatus": "catalogue_only"
+      "apiAvailability": "active",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "note": "API alias deepseek-flash; версия 1017. Thinking mode и effort должны быть закреплены отдельно."
+    },
+    {
+      "id": "pongy-1.9-free",
+      "name": "Pongy 1.9 Free",
+      "org": "Pongy AI",
+      "family": "Pongy",
+      "variant": "1.9 Free",
+      "modelVersion": null,
+      "lifecycle": "retired",
+      "reasoning": {
+        "mode": "Pongy reasoning profile",
+        "summary": "исторический профиль не восстановлен",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не подтверждено"
+      },
+      "apiAvailability": "internal historical",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://github.com/Pongy-AI-Dev/Pongy-AI",
+      "note": ""
+    },
+    {
+      "id": "pongy-2-free",
+      "name": "Pongy 2 Free",
+      "org": "Pongy AI",
+      "family": "Pongy",
+      "variant": "2 Free",
+      "modelVersion": null,
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "Pongy reasoning profile",
+        "summary": "нужна сверка с версией сервера",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не подтверждено"
+      },
+      "apiAvailability": "internal historical",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://github.com/Pongy-AI-Dev/Pongy-AI",
+      "note": ""
+    },
+    {
+      "id": "pongy-2.1-flash",
+      "name": "Pongy 2.1 Flash",
+      "org": "Pongy AI",
+      "family": "Pongy",
+      "variant": "2.1 Flash",
+      "modelVersion": null,
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "Pongy reasoning profile",
+        "summary": "нужна сверка с версией сервера",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не подтверждено"
+      },
+      "apiAvailability": "internal historical",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://github.com/Pongy-AI-Dev/Pongy-AI",
+      "note": ""
+    },
+    {
+      "id": "pongy-2.1.5-pro",
+      "name": "Pongy 2.1.5 Pro",
+      "org": "Pongy AI",
+      "family": "Pongy",
+      "variant": "2.1.5 Pro",
+      "modelVersion": null,
+      "lifecycle": "legacy",
+      "reasoning": {
+        "mode": "Pongy reasoning profile",
+        "summary": "нужна сверка с версией сервера",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "не подтверждено"
+      },
+      "apiAvailability": "internal historical",
+      "protocol": null,
+      "supportsImages": false,
+      "executionStatus": "catalogue_only",
+      "source": "https://github.com/Pongy-AI-Dev/Pongy-AI",
+      "note": ""
     }
   ],
   "retiredAliases": [
     {
-      "alias": "deepseek-v4-pro",
-      "status": "redirected",
-      "routesTo": "deepseek-flash",
-      "since": "2026-09-14",
-      "note": "Не отдельный кандидат: API направляет запросы на DeepSeek V4.1 Flash.",
-      "source": "https://api-docs.deepseek.com/news/news260910/"
+      "alias": "deepseek-chat / deepseek-reasoner",
+      "status": "retired",
+      "routesTo": null,
+      "note": "Исторические API aliases поколений V3 и R1; в каталоге оставлены как исторические записи.",
+      "source": "https://api-docs.deepseek.com/"
     }
   ]
 }

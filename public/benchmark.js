@@ -2,6 +2,7 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const selected=new Set(["pongy","chatgpt","gemini"]);
+const reasoningChoices=new Map();
 let selectedMode="product";
 let data=null;
 const visibleModels=()=>((data?.models)||[]).filter(m=>(m.comparisonMode||"product")===selectedMode);
@@ -10,7 +11,7 @@ function formatReliability(r){if(!r)return "";const bits=[];if(r.timeouts)bits.p
 function formatSettings(settings){if(!settings)return "";const bits=[];if(settings.family)bits.push("семейство "+settings.family);if(settings.variant)bits.push(settings.variant);if(settings.reasoningMode)bits.push(settings.reasoningMode);if(settings.reasoningEffort)bits.push("размышление "+settings.reasoningEffort);if(settings.reasoningParameter)bits.push(settings.reasoningParameter);if(settings.protocol)bits.push(settings.protocol);if(settings.execution)bits.push(settings.execution);if(Number.isInteger(settings.maxTokens))bits.push(settings.maxTokens+" токенов");if(settings.temperature===null||settings.temperature===false)bits.push("без temperature");else if(Number.isFinite(settings.temperature))bits.push("temp "+settings.temperature);if(Number.isFinite(settings.timeoutMs))bits.push("тайм-аут "+Math.round(settings.timeoutMs/1000)+" с");if(Number.isFinite(settings.delayMs))bits.push("пауза "+(settings.delayMs/1000).toFixed(1)+" с");if(settings.region)bits.push(settings.region);if(typeof settings.supportsImages==="boolean")bits.push(settings.supportsImages?"image input":"без image input");return bits.length?"Параметры прогона: "+bits.join(" · "):"";}
 function renderModels(){
  const root=$("#modelList");root.innerHTML="";
- const counter=$("#selectedCount");if(counter)counter.textContent=selected.size+" / 4";
+ const counter=$("#selectedCount");if(counter)counter.textContent=String(selected.size);
  const models=visibleModels();
  if(!models.length){root.innerHTML=selectedMode==="model"?'<p class="loading-line">Точные версии базовых моделей появятся после реальных прогонов и публикации проверенных данных.</p>':'<p class="loading-line">Нет участников в этом режиме.</p>';}
  models.forEach((m,i)=>{
@@ -19,13 +20,12 @@ function renderModels(){
   b.querySelector(".model-mark").textContent=String(m.name||"?").slice(0,1);b.querySelector("strong").textContent=m.name;b.querySelector("small").textContent=m.org+" · "+m.kind;const settingsText=formatSettings(m.settings),reliabilityText=formatReliability(m.metrics?.reliability);b.querySelector(".model-detail").textContent=[m.modelVersion?"ID: "+m.modelVersion:"",m.detail,settingsText,reliabilityText].filter(Boolean).join(" · ");b.title=[m.detail,settingsText,reliabilityText,m.settings?.endpoint].filter(Boolean).join(" | ")||m.name;
   b.addEventListener("click",()=>{
    if(selected.has(m.id))selected.delete(m.id);
-   else if(selected.size<4)selected.add(m.id);
-   else return;
+   else selected.add(m.id);
    renderModels();renderComparison();renderCategoryComparison();renderDimensionComparison();
   });
   root.appendChild(b);
  });
- $("#selectedCount").textContent=selected.size+" / 4";
+ $("#selectedCount").textContent=String(selected.size);
 }
 function renderComparison(){
  const chosen=visibleModels().filter(m=>selected.has(m.id)).sort((a,b)=>(Number.isFinite(b.score)?b.score:-1)-(Number.isFinite(a.score)?a.score:-1));
@@ -137,22 +137,49 @@ document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener
 }));
 function renderModelCatalog(catalog){
  const root=$("#modelCatalogList");if(!root)return;root.replaceChildren();
+ const addCatalogModel=model=>{
+  if(!data)return;
+  let row=(data.models||[]).find(item=>item.id===model.id);
+  if(!row){
+   row={id:model.id,name:model.name,org:model.org,kind:"Базовая модель",status:"catalogue",detail:[model.family,model.variant,model.reasoning?.summary,model.lifecycle].filter(Boolean).join(" · "),comparisonMode:"model",modelVersion:model.modelVersion||"не опубликован",plan:model.apiAvailability==="active"?"API":"Историческая модель",score:null,quality:null,categoryScores:{LOG:null,MAT:null,COD:null,FACT:null,EDU:null,INST:null,DOC:null,IMG:null,LANG:null,ROB:null},metrics:null,attempts:0,settings:{family:model.family,variant:model.variant,reasoningMode:model.reasoning?.mode||"неизвестно",reasoningEffort:model.reasoning?.default||null,reasoningParameter:model.reasoning?.apiParameter||null,protocol:model.protocol||null,execution:model.executionStatus==="runnable"?"готовность адаптера подтверждена":"каталог; запуск не подтверждён",supportsImages:!!model.supportsImages}};
+   data.models.push(row);
+  }
+  selectedMode="model";
+  document.querySelectorAll("[data-mode]").forEach(button=>{const active=button.dataset.mode==="model";button.classList.toggle("active",active);button.setAttribute("aria-pressed",active?"true":"false");});
+  selected.add(model.id);
+  const picked=reasoningChoices.get(model.id)||model.reasoning?.default||"";
+  if(picked){row.settings={...(row.settings||{}),reasoningEffort:picked,reasoningParameter:model.reasoning?.apiParameter||null};}
+  renderModels();renderComparison();renderCategoryComparison();renderDimensionComparison();
+ };
  (catalog.models||[]).forEach(model=>{
   const card=document.createElement("article");card.className="model-catalog-card";
   const head=document.createElement("div");head.className="model-catalog-head";
   const org=document.createElement("span");org.className="model-catalog-org";org.textContent=model.org||"Provider";
-  const status=document.createElement("span");status.className="model-catalog-status";status.textContent="Каталог · не тестировалась";
+  const status=document.createElement("span");status.className="model-catalog-status";status.textContent=model.lifecycle==="active"?"Доступна по данным каталога":model.lifecycle==="retired"?"Историческая / снята":"Статус не подтверждён";
   head.append(org,status);
   const title=document.createElement("h3");title.textContent=model.name;
-  const id=document.createElement("code");id.className="model-catalog-id";id.textContent=model.modelVersion||"API ID не указан";
+  const id=document.createElement("code");id.className="model-catalog-id";id.textContent=model.modelVersion||"API ID не подтверждён";
   const meta=document.createElement("div");meta.className="model-catalog-meta";
-  [[ "Режим",model.mode ],[ "Уровень",model.effort ],[ "API",model.protocol ],[ "Изображения",model.supportsImages?"поддерживаются":"не подтверждены" ]].forEach(([label,value])=>{const item=document.createElement("div");const key=document.createElement("small");key.textContent=label;const val=document.createElement("strong");val.textContent=value||"—";item.append(key,val);meta.appendChild(item);});
-  const parameter=document.createElement("p");parameter.className="model-catalog-parameter";parameter.textContent=model.parameter||"Параметры не закреплены";
+  [["Поколение",model.family],["Вариант",model.variant],["Размышление",model.reasoning?.summary||model.mode],["Доступ",model.apiAvailability]].forEach(([label,value])=>{const item=document.createElement("div");const key=document.createElement("small");key.textContent=label;const val=document.createElement("strong");val.textContent=value||"неизвестно";item.append(key,val);meta.appendChild(item);});
+  const parameter=document.createElement("p");parameter.className="model-catalog-parameter";parameter.textContent=model.reasoning?.apiParameter||"API-параметр размышления не подтверждён";
+  const controls=document.createElement("div");controls.className="model-reasoning-controls";
+  const label=document.createElement("label");label.textContent="Уровень размышления";
+  const select=document.createElement("select");select.setAttribute("aria-label","Уровень размышления: "+model.name);
+  const levels=model.reasoning?.levels||[];
+  if(!levels.length){const option=document.createElement("option");option.value="";option.textContent=model.reasoning?.mode==="none"?"Нет отдельного режима":"Нет подтверждённых уровней";select.append(option);select.disabled=true;}
+  else{
+   levels.forEach(level=>{const option=document.createElement("option");option.value=level;option.textContent=level;select.append(option);});
+   select.value=reasoningChoices.get(model.id)||model.reasoning?.default||levels[0];
+   select.addEventListener("change",()=>{reasoningChoices.set(model.id,select.value);const row=(data?.models||[]).find(item=>item.id===model.id);if(row){row.settings={...(row.settings||{}),reasoningEffort:select.value,reasoningParameter:model.reasoning?.apiParameter||null};} });
+  }
+  controls.append(label,select);
   const note=document.createElement("p");note.className="model-catalog-note";note.textContent=model.note||"";
   const footer=document.createElement("div");footer.className="model-catalog-footer";
-  const badge=document.createElement("span");badge.className="catalog-only-badge";badge.textContent="Без рейтингового балла";
-  const link=document.createElement("a");link.href=model.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Официальная документация ↗";
-  footer.append(badge,link);card.append(head,title,id,meta,parameter,note,footer);root.appendChild(card);
+  const badge=document.createElement("span");badge.className="catalog-only-badge";badge.textContent=model.executionStatus==="runnable"?"Адаптер запуска проверен":"Без результата Pongy";
+  const link=document.createElement("a");link.href=model.source||model.evidence?.[0]?.url||"#";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Источник данных ↗";
+  const add=document.createElement("button");add.type="button";add.className="catalog-add-button";add.textContent=selected.has(model.id)?"Убрать из сравнения −":"Добавить +";add.setAttribute("aria-pressed",selected.has(model.id)?"true":"false");
+  add.addEventListener("click",()=>{if(selected.has(model.id)){selected.delete(model.id);renderModels();renderComparison();renderCategoryComparison();renderDimensionComparison();add.textContent="Добавить +";add.setAttribute("aria-pressed","false");}else{addCatalogModel(model);add.textContent="Убрать из сравнения −";add.setAttribute("aria-pressed","true");}});
+  footer.append(badge,link);card.append(head,title,id,meta,controls,parameter,note,footer,add);root.appendChild(card);
  });
  const retired=$("#retiredModelAliases");if(retired){retired.replaceChildren();(catalog.retiredAliases||[]).forEach(alias=>{const p=document.createElement("p");p.textContent=alias.alias+" — "+alias.note;const a=document.createElement("a");a.href=alias.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Источник ↗";p.append(" ",a);retired.appendChild(p);});}
 }
