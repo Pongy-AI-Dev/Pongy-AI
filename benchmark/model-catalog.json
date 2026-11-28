@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "verifiedAt": "2026-11-29",
-  "note": "Каталог включает исторические и актуальные семейства. Внешние benchmark-наблюдения отделены от фактических API controls. Уровни размышления являются модельно-специфичными; неизвестные значения не додумываются. Историческая модель не считается доступной для запуска.",
+  "note": "Каталог включает исторические и актуальные семейства. Внешние benchmark-наблюдения отделены от фактических API controls. Уровни размышления модельно-специфичны; неизвестные значения не додумываются. Pongy имеет отдельную шкалу маршрутизации, не совпадающую со шкалами базовых моделей.",
   "sources": [
     {
       "name": "LLM Frontier — third-party Intelligence Index catalogue",
@@ -1292,7 +1292,7 @@
       "family": "Gemini",
       "variant": "3.5 Flash",
       "modelVersion": "gemini-3.5-flash",
-      "lifecycle": "active",
+      "lifecycle": "redirected_alias",
       "reasoning": {
         "mode": "dynamic thinking",
         "summary": "3 уровня: low / medium / high",
@@ -1310,12 +1310,12 @@
         ],
         "apiStatus": "provider/API surface dependent"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "alias routes to Gemini 3.6 Flash",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
-      "note": ""
+      "note": "API alias направляется на Gemini 3.6 Flash; не считать отдельными весами или отдельным результатом."
     },
     {
       "id": "google-gemini-3.5-flash-lite",
@@ -1392,7 +1392,7 @@
       "family": "Gemini",
       "variant": "3.7 Flash",
       "modelVersion": "gemini-3.7-flash",
-      "lifecycle": "active",
+      "lifecycle": "redirected_alias",
       "reasoning": {
         "mode": "dynamic thinking",
         "summary": "3 уровня: low / medium / high",
@@ -1410,12 +1410,12 @@
         ],
         "apiStatus": "provider/API surface dependent"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "alias routes to Gemini 3.8 Flash",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
-      "note": ""
+      "note": "API alias направляется на Gemini 3.8 Flash; не считать отдельными весами или отдельным результатом."
     },
     {
       "id": "google-gemini-3.8-flash",
@@ -1487,7 +1487,7 @@
       "org": "Google",
       "family": "Gemini",
       "variant": "4 Carbon",
-      "modelVersion": "gemini-4-carbon",
+      "modelVersion": null,
       "lifecycle": "active",
       "reasoning": {
         "mode": "thinking control observed, exact menu unverified",
@@ -1498,12 +1498,12 @@
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "model card confirmed; exact API ID unverified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://deepmind.google/models/model-cards/",
-      "note": "Не подставлять уровни Argon автоматически: для этой версии шкала ещё требует подтверждения."
+      "note": "Модель подтверждена карточкой модели, но точный API ID и список thinking_level не подтверждены. Не запускать до проверки."
     },
     {
       "id": "google-gemini-4-hydrogen",
@@ -1511,7 +1511,7 @@
       "org": "Google",
       "family": "Gemini",
       "variant": "4 Hydrogen",
-      "modelVersion": "gemini-4-hydrogen",
+      "modelVersion": null,
       "lifecycle": "active",
       "reasoning": {
         "mode": "thinking control observed, exact menu unverified",
@@ -1522,12 +1522,12 @@
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "model card confirmed; exact API ID unverified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://deepmind.google/models/model-cards/",
-      "note": "Не подставлять уровни Argon автоматически: для этой версии шкала ещё требует подтверждения."
+      "note": "Модель подтверждена карточкой модели, но точный API ID и список thinking_level не подтверждены. Не запускать до проверки."
     },
     {
       "id": "google-gemini-4-neon",
@@ -1535,7 +1535,7 @@
       "org": "Google",
       "family": "Gemini",
       "variant": "4 Neon",
-      "modelVersion": "gemini-4-neon",
+      "modelVersion": null,
       "lifecycle": "active",
       "reasoning": {
         "mode": "thinking control observed, exact menu unverified",
@@ -1546,12 +1546,12 @@
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "model card confirmed; exact API ID unverified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://deepmind.google/models/model-cards/",
-      "note": "Не подставлять уровни Argon автоматически: для этой версии шкала ещё требует подтверждения."
+      "note": "Модель подтверждена карточкой модели, но точный API ID и список thinking_level не подтверждены. Не запускать до проверки."
     },
     {
       "id": "openai-gpt-1",
@@ -2416,6 +2416,40 @@
       "executionStatus": "catalogue_only",
       "source": "https://github.com/Pongy-AI-Dev/Pongy-AI",
       "note": ""
+    },
+    {
+      "id": "pongy-ai-router",
+      "name": "Pongy AI — собственная шкала размышления",
+      "org": "Pongy AI",
+      "family": "Pongy",
+      "variant": "Router / reasoning profile",
+      "modelVersion": "reasoningLevel",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "Pongy routing level",
+        "summary": "4 уровня: low / middle / high / extra",
+        "levels": [
+          "low",
+          "middle",
+          "high",
+          "extra"
+        ],
+        "default": "middle",
+        "apiParameter": "reasoningLevel",
+        "apiLevels": [
+          "low",
+          "middle",
+          "high",
+          "extra"
+        ],
+        "apiStatus": "confirmed in Pongy tier tests; provider translation differs"
+      },
+      "apiAvailability": "Pongy internal routing",
+      "protocol": "Pongy AI routing",
+      "supportsImages": true,
+      "executionStatus": "catalogue_only",
+      "source": "https://github.com/Pongy-AI-Dev/Pongy-AI",
+      "note": "Это собственная шкала Pongy, а не шкала базовой модели. Free: low / middle / high; extra требует платного доступа. При отправке провайдерам уровни переводятся по отдельным правилам: OpenRouter low/middle/high; Gemini minimal/medium/high; DeepSeek thinking off/on. Agent tier (low/standard/flash/extra) — отдельная настройка."
     }
   ],
   "retiredAliases": [
