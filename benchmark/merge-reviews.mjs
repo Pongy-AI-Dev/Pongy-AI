@@ -11,7 +11,7 @@ const fields=["correctness","completeness","instructionFollowing","clarity","use
 const keyOf=row=>[row.blindId,row.taskId,row.repeat].join("|");
 function indexRows(rows,label){
  const map=new Map();
- for(const row of rows){if(!row.blindId||!row.taskId||!Number.isInteger(Number(row.repeat))||Number(row.repeat)<1)throw new Error(label+" contains an invalid blind ID, task ID, or repeat number.");if(!["ok","error"].includes(row.status))throw new Error(label+" contains an invalid status.");const key=keyOf(row);if(map.has(key))throw new Error(label+" contains duplicate review row: "+key);map.set(key,row);}
+ for(const row of rows){if(!row.blindId||!row.taskId||!Number.isInteger(Number(row.repeat))||Number(row.repeat)<1)throw new Error(label+" contains an invalid blind ID, task ID, or repeat number.");if(!["ok","error","unsupported"].includes(row.status))throw new Error(label+" contains an invalid status.");const key=keyOf(row);if(map.has(key))throw new Error(label+" contains duplicate review row: "+key);map.set(key,row);}
  return map;
 }
 function validateScore(value,label){
