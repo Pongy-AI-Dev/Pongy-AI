@@ -2,6 +2,8 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const selected=new Set(["pongy","chatgpt","gemini"]);
+let catalogData=null;
+const reasoningChoices=new Map();
 const reasoningChoices=new Map();
 let selectedMode="product";
 let data=null;
@@ -12,6 +14,7 @@ function formatSettings(settings){if(!settings)return "";const bits=[];if(settin
 function renderModels(){
  const root=$("#modelList");root.innerHTML="";
  const counter=$("#selectedCount");if(counter)counter.textContent=String(selected.size);
+ document.querySelectorAll(".catalog-add-button").forEach(button=>{const modelId=button.dataset.modelId;const active=selected.has(modelId);button.textContent=active?"Убрать из сравнения −":"Добавить +";button.setAttribute("aria-pressed",active?"true":"false");});
  const models=visibleModels();
  if(!models.length){root.innerHTML=selectedMode==="model"?'<p class="loading-line">Точные версии базовых моделей появятся после реальных прогонов и публикации проверенных данных.</p>':'<p class="loading-line">Нет участников в этом режиме.</p>';}
  models.forEach((m,i)=>{
@@ -170,14 +173,14 @@ function renderModelCatalog(catalog){
   else{
    levels.forEach(level=>{const option=document.createElement("option");option.value=level;option.textContent=level;select.append(option);});
    select.value=reasoningChoices.get(model.id)||model.reasoning?.default||levels[0];
-   select.addEventListener("change",()=>{reasoningChoices.set(model.id,select.value);const row=(data?.models||[]).find(item=>item.id===model.id);if(row){row.settings={...(row.settings||{}),reasoningEffort:select.value,reasoningParameter:model.reasoning?.apiParameter||null};} });
+   select.addEventListener("change",()=>{reasoningChoices.set(model.id,select.value);const row=(data?.models||[]).find(item=>item.id===model.id);if(row){row.settings={...(row.settings||{}),reasoningEffort:select.value,reasoningParameter:model.reasoning?.apiParameter||null};renderModels();} });
   }
   controls.append(label,select);
   const note=document.createElement("p");note.className="model-catalog-note";note.textContent=model.note||"";
   const footer=document.createElement("div");footer.className="model-catalog-footer";
   const badge=document.createElement("span");badge.className="catalog-only-badge";badge.textContent=model.executionStatus==="runnable"?"Адаптер запуска проверен":"Без результата Pongy";
   const link=document.createElement("a");link.href=model.source||model.evidence?.[0]?.url||"#";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Источник данных ↗";
-  const add=document.createElement("button");add.type="button";add.className="catalog-add-button";add.textContent=selected.has(model.id)?"Убрать из сравнения −":"Добавить +";add.setAttribute("aria-pressed",selected.has(model.id)?"true":"false");
+  const add=document.createElement("button");add.type="button";add.className="catalog-add-button";add.textContent=selected.has(model.id)?"Убрать из сравнения −":"Добавить +";add.dataset.modelId=model.id;add.setAttribute("aria-pressed",selected.has(model.id)?"true":"false");
   add.addEventListener("click",()=>{if(selected.has(model.id)){selected.delete(model.id);renderModels();renderComparison();renderCategoryComparison();renderDimensionComparison();add.textContent="Добавить +";add.setAttribute("aria-pressed","false");}else{addCatalogModel(model);add.textContent="Убрать из сравнения −";add.setAttribute("aria-pressed","true");}});
   footer.append(badge,link);card.append(head,title,id,meta,controls,parameter,note,footer,add);root.appendChild(card);
  });
@@ -187,7 +190,7 @@ async function init(){
  try{
   const [res,catalogRes]=await Promise.all([fetch("/benchmark/public-results.json",{cache:"no-store"}),fetch("/benchmark/model-catalog.json",{cache:"no-store"})]);
   if(!res.ok||!catalogRes.ok)throw new Error("HTTP "+(!res.ok?res.status:catalogRes.status));
-  data=await res.json();const catalog=await catalogRes.json();renderModelCatalog(catalog);
+  data=await res.json();const catalog=await catalogRes.json();catalogData=catalog;renderModelCatalog(catalog);
   renderModels();renderComparison();renderCategories();renderCategoryComparison();renderDimensions();renderDimensionComparison();
   if(Number.isFinite(data.runs)&&data.runs>0){const note=$(".tiny-note");if(note){const date=data.asOf?new Date(data.asOf):null;note.textContent=data.runs+" записей прогона"+(date&&!Number.isNaN(date.getTime())?" · обновлено "+date.toLocaleDateString("ru-RU"):"");}const status=$(".status-pill");if(status)status.textContent="● Есть прогоны";}
   const verified=(data.models||[]).filter(model=>Number.isFinite(model.score)).length;
