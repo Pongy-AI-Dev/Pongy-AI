@@ -1,0 +1,147 @@
+{
+  "version": "1.0.0",
+  "verifiedAt": "2026-11-29",
+  "note": "Model metadata is sourced from provider API documentation. This is a candidate catalogue, not benchmark results. Re-check IDs and parameters before each public run.",
+  "models": [
+    {
+      "id": "openai-gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "org": "OpenAI",
+      "modelVersion": "gpt-6.2-sol",
+      "family": "GPT-6.2",
+      "variant": "Sol",
+      "mode": "Standard",
+      "effort": "Medium",
+      "parameter": "reasoning.mode=standard; reasoning.effort=medium",
+      "protocol": "Responses API",
+      "note": "Отдельный прогон в режиме Pro должен быть отдельной конфигурацией.",
+      "source": "https://developers.openai.com/api/docs/guides/reasoning",
+      "reasoning": {
+        "mode": "Standard",
+        "effort": "Medium",
+        "parameter": "reasoning.mode=standard; reasoning.effort=medium"
+      },
+      "executionStatus": "catalogue_only"
+    },
+    {
+      "id": "google-gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "org": "Google",
+      "modelVersion": "gemini-3.8-flash",
+      "family": "Gemini 3",
+      "variant": "3.8 Flash",
+      "mode": "Dynamic thinking",
+      "effort": "Medium",
+      "parameter": "thinking_level=medium",
+      "protocol": "Gemini API",
+      "note": "Поддерживает low / medium / high; зафиксирован Medium.",
+      "source": "https://ai.google.dev/gemini-api/docs/thought-signatures",
+      "reasoning": {
+        "mode": "Dynamic thinking",
+        "effort": "Medium",
+        "parameter": "thinking_level=medium"
+      },
+      "executionStatus": "catalogue_only"
+    },
+    {
+      "id": "google-gemini-3.1-pro",
+      "name": "Gemini 3.1 Pro Preview",
+      "org": "Google",
+      "modelVersion": "gemini-3.1-pro-preview",
+      "family": "Gemini 3",
+      "variant": "3.1 Pro Preview",
+      "mode": "Dynamic thinking",
+      "effort": "High",
+      "parameter": "thinking_level=high",
+      "protocol": "Gemini API",
+      "note": "Preview-модель; уровень High указан явно.",
+      "source": "https://ai.google.dev/gemini-api/docs/thought-signatures",
+      "reasoning": {
+        "mode": "Dynamic thinking",
+        "effort": "High",
+        "parameter": "thinking_level=high"
+      },
+      "executionStatus": "catalogue_only"
+    },
+    {
+      "id": "anthropic-claude-opus-5.5",
+      "name": "Claude Opus 5.5",
+      "org": "Anthropic",
+      "modelVersion": "claude-opus-5-5",
+      "family": "Claude 5",
+      "variant": "Opus 5.5",
+      "mode": "Adaptive thinking",
+      "effort": "Medium",
+      "parameter": "thinking.type=adaptive; output_config.effort=medium",
+      "protocol": "Anthropic Messages API",
+      "note": "Adaptive thinking включён; effort Medium.",
+      "source": "https://platform.claude.com/docs/en/claude_api_primer",
+      "reasoning": {
+        "mode": "Adaptive thinking",
+        "effort": "Medium",
+        "parameter": "thinking.type=adaptive; output_config.effort=medium"
+      },
+      "executionStatus": "catalogue_only"
+    },
+    {
+      "id": "anthropic-claude-sonnet-5.5",
+      "name": "Claude Sonnet 5.5",
+      "org": "Anthropic",
+      "modelVersion": "claude-sonnet-5-5",
+      "family": "Claude 5",
+      "variant": "Sonnet 5.5",
+      "mode": "Adaptive thinking",
+      "effort": "High",
+      "parameter": "thinking.type=adaptive; output_config.effort=high",
+      "protocol": "Anthropic Messages API",
+      "note": "Adaptive thinking включён; effort High.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "reasoning": {
+        "mode": "Adaptive thinking",
+        "effort": "High",
+        "parameter": "thinking.type=adaptive; output_config.effort=high"
+      },
+      "executionStatus": "catalogue_only"
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
+      "org": "DeepSeek",
+      "modelVersion": "deepseek-v4-pro",
+      "family": "DeepSeek V4",
+      "variant": "Pro",
+      "mode": "Thinking",
+      "effort": "High",
+      "parameter": "thinking.type=enabled; reasoning_effort=high",
+      "protocol": "DeepSeek API",
+      "note": "Доступны low / high / max; vision не поддерживается.",
+      "source": "https://api-docs.deepseek.com/guides/thinking_mode",
+      "reasoning": {
+        "mode": "Thinking",
+        "effort": "High",
+        "parameter": "thinking.type=enabled; reasoning_effort=high"
+      },
+      "executionStatus": "catalogue_only"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "org": "DeepSeek",
+      "modelVersion": "deepseek-flash",
+      "family": "DeepSeek V4.1",
+      "variant": "Flash",
+      "mode": "Thinking",
+      "effort": "High",
+      "parameter": "thinking.type=enabled; reasoning_effort=high",
+      "protocol": "DeepSeek API",
+      "note": "Thinking включён; vision поддерживается.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "reasoning": {
+        "mode": "Thinking",
+        "effort": "High",
+        "parameter": "thinking.type=enabled; reasoning_effort=high"
+      },
+      "executionStatus": "catalogue_only"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "openai-model-candidate",
+    "label": "OpenAI base model",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "provider": "OpenAI",
+    "comparisonMode": "model",
+    "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": false,
+    "maxTokensField": "max_completion_tokens"
+  },
+  {
+    "id": "google-model-candidate",
+    "label": "Google base model",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "apiKeyEnv": "GEMINI_BENCH_API_KEY",
+    "provider": "Google",
+    "comparisonMode": "model",
+    "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": false
+  },
+  {
+    "id": "anthropic-model-candidate",
+    "label": "Anthropic base model",
+    "protocol": "anthropic-messages",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://api.anthropic.com/v1/messages",
+    "apiKeyEnv": "ANTHROPIC_API_KEY",
+    "maxTokens": 2048,
+    "supportsImages": false,
+    "provider": "Anthropic",
+    "comparisonMode": "model",
+    "plan": "API"
+  },
+  {
+    "id": "deepseek-model-candidate",
+    "label": "DeepSeek base model",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://api.deepseek.com/v1",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "provider": "DeepSeek",
+    "comparisonMode": "model",
+    "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": false
+  }
+]

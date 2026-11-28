@@ -1,0 +1,64 @@
+[
+  {
+    "id": "pongy",
+    "label": "Pongy AI API",
+    "model": "standard",
+    "baseUrl": "https://pongy-ai.devs.surf/v1",
+    "apiKeyEnv": "PONGY_BENCH_API_KEY",
+    "provider": "Pongy AI",
+    "comparisonMode": "product",
+    "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": false
+  },
+  {
+    "id": "chatgpt",
+    "label": "OpenAI API",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "provider": "OpenAI",
+    "comparisonMode": "product",
+    "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": false,
+    "maxTokensField": "max_completion_tokens"
+  },
+  {
+    "id": "gemini",
+    "label": "Gemini API",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "apiKeyEnv": "GEMINI_BENCH_API_KEY",
+    "provider": "Gemini",
+    "comparisonMode": "product",
+    "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": false
+  },
+  {
+    "id": "claude",
+    "label": "Claude API",
+    "protocol": "anthropic-messages",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://api.anthropic.com/v1/messages",
+    "apiKeyEnv": "ANTHROPIC_API_KEY",
+    "maxTokens": 2048,
+    "supportsImages": false,
+    "provider": "Claude",
+    "comparisonMode": "product",
+    "plan": "API"
+  },
+  {
+    "id": "deepseek",
+    "label": "DeepSeek API",
+    "model": "SET_EXACT_MODEL_ID",
+    "baseUrl": "https://api.deepseek.com/v1",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "provider": "DeepSeek",
+    "comparisonMode": "product",
+    "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": false
+  }
+]

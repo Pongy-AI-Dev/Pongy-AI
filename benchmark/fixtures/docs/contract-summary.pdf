@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 523 >>
+stream
+BT /F1 12 Tf 50 790 Td 16 TL (NORTHWIND COMMUNITY WORKSHOP) Tj T* (SERVICE AGREEMENT - SAMPLE DATA) Tj T* (Effective date: 2025-03-01) Tj T* (Provider: Northwind Workshop Cooperative) Tj T* (Client: Cedar Lane Library) Tj T* (Service: Equipment maintenance) Tj T* (Monthly fee: EUR 240) Tj T* (Setup fee: EUR 120 one time) Tj T* (Initial term: 6 months) Tj T* (Notice period: 30 calendar days) Tj T* (Support: Monday-Friday 09:00-17:00) Tj T* (No automatic renewal clause is stated.) Tj T* (No late fee is specified.) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+885
+%%EOF

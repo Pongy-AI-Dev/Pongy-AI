@@ -1,0 +1,17 @@
+# Pongy Benchmark — Changelog
+
+## 1.0.0 — 2026-11-29
+
+- First public pilot edition with a dedicated benchmark page.
+- 500 parameterized task variants across ten weighted categories.
+- Service/API and exact base-model comparison modes.
+- Public 0–100 overall and per-category scales, plus per-criterion comparisons for all five rubric dimensions.
+- Leaderboard separates service/API configurations from exact base-model comparisons.
+- Example target matrices use a shared 2048-token output budget with provider-specific parameter selection.
+- Streaming API runner with timing, token usage, reproducible run settings, interleaved request pacing, and detailed failure classification.
+- Blind double review with third-reviewer adjudication for large score differences and canonical task/prompt integrity checks.
+- Per-participant category and rubric-dimension reports, reliability breakdowns, and guarded public-results publishing.
+- Document and image tasks remain excluded from generic runs until identical fixture adapters are available.
+- No public scores are claimed until real runs and human reviews are completed.
+
+This is a pilot release, not an independently validated academic benchmark. Changes to tasks, weights, or scoring rules must be recorded here and reflected in the benchmark version.

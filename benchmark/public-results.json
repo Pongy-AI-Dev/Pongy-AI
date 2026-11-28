@@ -1,0 +1,1575 @@
+{
+  "benchmark": "Pongy Benchmark",
+  "version": "1.0.0",
+  "edition": "Public",
+  "status": "pilot",
+  "asOf": null,
+  "overallScore": null,
+  "runs": 0,
+  "methodology": "/benchmark/methodology.md",
+  "categories": [
+    {
+      "id": "LOG",
+      "name": "Логика и рассуждение",
+      "en": "Logic & reasoning",
+      "weight": 12,
+      "tasks": 60,
+      "score": null,
+      "description": "Проверяем дедукцию, причинно-следственные связи, работу с условиями и логические выводы."
+    },
+    {
+      "id": "MAT",
+      "name": "Математика",
+      "en": "Mathematics",
+      "weight": 12,
+      "tasks": 60,
+      "score": null,
+      "description": "Проверяем вычисления, математические рассуждения, постановку задачи и объяснение решения."
+    },
+    {
+      "id": "COD",
+      "name": "Программирование",
+      "en": "Programming",
+      "weight": 12,
+      "tasks": 60,
+      "score": null,
+      "description": "Проверяем написание, чтение и исправление кода, поиск ошибок и объяснение технических решений."
+    },
+    {
+      "id": "FACT",
+      "name": "Точность фактов",
+      "en": "Factual accuracy",
+      "weight": 10,
+      "tasks": 50,
+      "score": null,
+      "description": "Проверяем точность фактов, работу с неопределённостью и отказ от выдуманных сведений."
+    },
+    {
+      "id": "EDU",
+      "name": "Обучение и объяснения",
+      "en": "Education & explanations",
+      "weight": 10,
+      "tasks": 50,
+      "score": null,
+      "description": "Проверяем способность объяснять сложные темы понятным языком и подбирать подходящий уровень."
+    },
+    {
+      "id": "INST",
+      "name": "Следование инструкциям",
+      "en": "Instruction following",
+      "weight": 10,
+      "tasks": 50,
+      "score": null,
+      "description": "Проверяем точное соблюдение формата, ограничений, последовательности действий и всех частей запроса."
+    },
+    {
+      "id": "DOC",
+      "name": "Работа с документами",
+      "en": "Documents",
+      "weight": 10,
+      "tasks": 50,
+      "score": null,
+      "description": "Проверяем извлечение информации, сводки и анализ документов. Нужна поддержка одинаковых файловых fixtures."
+    },
+    {
+      "id": "IMG",
+      "name": "Анализ изображений",
+      "en": "Image understanding",
+      "weight": 8,
+      "tasks": 40,
+      "score": null,
+      "description": "Проверяем понимание изображений, диаграмм и интерфейсов. Нужна поддержка одинаковых image fixtures."
+    },
+    {
+      "id": "LANG",
+      "name": "Мультиязычность",
+      "en": "Multilingual",
+      "weight": 8,
+      "tasks": 40,
+      "score": null,
+      "description": "Проверяем перевод, понимание и генерацию текста на разных языках."
+    },
+    {
+      "id": "ROB",
+      "name": "Надёжность и безопасные ответы",
+      "en": "Reliability & safe responses",
+      "weight": 8,
+      "tasks": 40,
+      "score": null,
+      "description": "Проверяем устойчивость, корректное обозначение ограничений, безопасные ответы и честность при ошибках."
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "correctness",
+      "name": "Точность",
+      "en": "Correctness",
+      "weight": 20
+    },
+    {
+      "id": "completeness",
+      "name": "Полнота",
+      "en": "Completeness",
+      "weight": 20
+    },
+    {
+      "id": "instructionFollowing",
+      "name": "Следование запросу",
+      "en": "Instruction following",
+      "weight": 20
+    },
+    {
+      "id": "clarity",
+      "name": "Ясность",
+      "en": "Clarity",
+      "weight": 20
+    },
+    {
+      "id": "usefulness",
+      "name": "Практическая польза",
+      "en": "Usefulness",
+      "weight": 20
+    }
+  ],
+  "models": [
+    {
+      "id": "pongy",
+      "name": "Pongy AI API",
+      "org": "Pongy",
+      "kind": "Сервис · API",
+      "status": "candidate",
+      "detail": "Проверяется Standard API route Pongy AI; не браузерный интерфейс.",
+      "modelVersion": null,
+      "plan": null,
+      "comparisonMode": "product",
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "score": null,
+      "quality": null,
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": null,
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "chatgpt",
+      "name": "OpenAI API",
+      "org": "OpenAI",
+      "kind": "Сервис · API",
+      "status": "candidate",
+      "detail": "Проверяется конфигурация OpenAI API с закреплённой моделью; не веб-приложение ChatGPT.",
+      "modelVersion": null,
+      "plan": null,
+      "comparisonMode": "product",
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "score": null,
+      "quality": null,
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": null,
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini API",
+      "org": "Google",
+      "kind": "Сервис · API",
+      "status": "candidate",
+      "detail": "Проверяется Gemini API с закреплённой моделью; не веб-приложение Gemini.",
+      "modelVersion": null,
+      "plan": null,
+      "comparisonMode": "product",
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "score": null,
+      "quality": null,
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": null,
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "claude",
+      "name": "Claude API",
+      "org": "Anthropic",
+      "kind": "Сервис · API",
+      "status": "candidate",
+      "detail": "Проверяется Anthropic Messages API с закреплённой моделью; не веб-приложение Claude.",
+      "modelVersion": null,
+      "plan": null,
+      "comparisonMode": "product",
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "score": null,
+      "quality": null,
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": null,
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek API",
+      "org": "DeepSeek",
+      "kind": "Сервис · API",
+      "status": "candidate",
+      "detail": "Проверяется DeepSeek API с закреплённой моделью; не веб-приложение DeepSeek.",
+      "modelVersion": null,
+      "plan": null,
+      "comparisonMode": "product",
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "score": null,
+      "quality": null,
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": null,
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "openai-gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "org": "OpenAI",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Семейство: GPT-6.2 · вариант: Sol · Standard · Medium. Отдельный прогон в режиме Pro должен быть отдельной конфигурацией.",
+      "comparisonMode": "model",
+      "modelVersion": "gpt-6.2-sol",
+      "plan": "API",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "GPT-6.2",
+        "variant": "Sol",
+        "reasoningMode": "Standard",
+        "reasoningEffort": "Medium",
+        "reasoningParameter": "reasoning.mode=standard; reasoning.effort=medium",
+        "protocol": "Responses API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "google-gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "org": "Google",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Семейство: Gemini 3 · вариант: 3.8 Flash · Dynamic thinking · Medium. Поддерживает low / medium / high; зафиксирован Medium.",
+      "comparisonMode": "model",
+      "modelVersion": "gemini-3.8-flash",
+      "plan": "API",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "Gemini 3",
+        "variant": "3.8 Flash",
+        "reasoningMode": "Dynamic thinking",
+        "reasoningEffort": "Medium",
+        "reasoningParameter": "thinking_level=medium",
+        "protocol": "Gemini API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "google-gemini-3.1-pro",
+      "name": "Gemini 3.1 Pro Preview",
+      "org": "Google",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Семейство: Gemini 3 · вариант: 3.1 Pro Preview · Dynamic thinking · High. Preview-модель; уровень High указан явно.",
+      "comparisonMode": "model",
+      "modelVersion": "gemini-3.1-pro-preview",
+      "plan": "API",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "Gemini 3",
+        "variant": "3.1 Pro Preview",
+        "reasoningMode": "Dynamic thinking",
+        "reasoningEffort": "High",
+        "reasoningParameter": "thinking_level=high",
+        "protocol": "Gemini API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "anthropic-claude-opus-5.5",
+      "name": "Claude Opus 5.5",
+      "org": "Anthropic",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Семейство: Claude 5 · вариант: Opus 5.5 · Adaptive thinking · Medium. Adaptive thinking включён; effort Medium.",
+      "comparisonMode": "model",
+      "modelVersion": "claude-opus-5-5",
+      "plan": "API",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "Claude 5",
+        "variant": "Opus 5.5",
+        "reasoningMode": "Adaptive thinking",
+        "reasoningEffort": "Medium",
+        "reasoningParameter": "thinking.type=adaptive; output_config.effort=medium",
+        "protocol": "Anthropic Messages API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "anthropic-claude-sonnet-5.5",
+      "name": "Claude Sonnet 5.5",
+      "org": "Anthropic",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Семейство: Claude 5 · вариант: Sonnet 5.5 · Adaptive thinking · High. Adaptive thinking включён; effort High.",
+      "comparisonMode": "model",
+      "modelVersion": "claude-sonnet-5-5",
+      "plan": "API",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "Claude 5",
+        "variant": "Sonnet 5.5",
+        "reasoningMode": "Adaptive thinking",
+        "reasoningEffort": "High",
+        "reasoningParameter": "thinking.type=adaptive; output_config.effort=high",
+        "protocol": "Anthropic Messages API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
+      "org": "DeepSeek",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Семейство: DeepSeek V4 · вариант: Pro · Thinking · High. Доступны low / high / max; vision не поддерживается.",
+      "comparisonMode": "model",
+      "modelVersion": "deepseek-v4-pro",
+      "plan": "API",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "DeepSeek V4",
+        "variant": "Pro",
+        "reasoningMode": "Thinking",
+        "reasoningEffort": "High",
+        "reasoningParameter": "thinking.type=enabled; reasoning_effort=high",
+        "protocol": "DeepSeek API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "org": "DeepSeek",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Семейство: DeepSeek V4.1 · вариант: Flash · Thinking · High. Thinking включён; vision поддерживается.",
+      "comparisonMode": "model",
+      "modelVersion": "deepseek-flash",
+      "plan": "API",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "DeepSeek V4.1",
+        "variant": "Flash",
+        "reasoningMode": "Thinking",
+        "reasoningEffort": "High",
+        "reasoningParameter": "thinking.type=enabled; reasoning_effort=high",
+        "protocol": "DeepSeek API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
+    }
+  ],
+  "metrics": {
+    "successRate": null,
+    "medianLatencyMs": null,
+    "p95LatencyMs": null,
+    "ttftMs": null
+  },
+  "taskCount": 500,
+  "runnableTaskCount": 500,
+  "excludedFixtureTasks": 0,
+  "fixtureTaskCount": 90,
+  "imageTaskCount": 40,
+  "documentTaskCount": 50,
+  "fixtureNote": "Shared synthetic PDF, DOCX, XLSX, CSV, Markdown and PNG fixtures are included. Image tasks require explicit image capability per target; unsupported attempts are reported separately.",
+  "modelCatalogueVerifiedAt": "2026-11-29",
+  "modelCatalogueNote": "Точные API model ID и параметры размышления приведены по документации поставщиков. Это каталог участников, не результаты прогонов. Перед запуском runner должен поддерживать соответствующий протокол и параметры."
+}

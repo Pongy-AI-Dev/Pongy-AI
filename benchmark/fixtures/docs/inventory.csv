@@ -1,0 +1,6 @@
+item,sku,quantity,reorder_level,unit_price_eur
+Notebook,N-104,84,30,2.50
+Pen,P-210,18,25,0.80
+Folder,F-055,42,20,1.20
+Marker,M-018,0,15,1.75
+Ruler,R-009,31,10,0.95
