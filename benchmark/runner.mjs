@@ -190,12 +190,13 @@ async function run(options){
  try{
   for(const {target,task,repeat} of schedule){
    n++;const fixtureInfo=await fixtureMetadata(task);const base={benchmark:"Pongy Benchmark",version:benchmarkVersion,target:target.id,label:target.label||target.id,provider:target.provider||target.label||target.id,model:target.model,plan:target.plan||null,comparisonMode:target.comparisonMode||"product",...fixtureInfo,settings:{endpoint:publicEndpoint(target.baseUrl),protocol:target.protocol||"openai-compatible",temperature:target.temperature===undefined?0:target.temperature,maxTokens:target.maxTokens??(target.protocol==="anthropic-messages"?2048:null),maxTokensField:target.protocol==="anthropic-messages"?"max_tokens":target.maxTokensField||(target.maxTokens?"max_tokens":null),timeoutMs:options.timeout,delayMs:Number(target.delayMs??options.delay),region:target.region||null,supportsImages:target.supportsImages===true},...fixtureMetadata(task),taskId:task.id,category:task.category,repeat,startedAt:new Date().toISOString()};
+   let unsupported=false;
    try{
     const result=await request(target,task,options.timeout);
     const row={...base,status:"ok",answer:result.answer,ttftMs:result.ttftMs,totalMs:result.totalMs,usage:result.usage,score:null,review:{correctness:null,completeness:null,instructionFollowing:null,clarity:null,usefulness:null},reference:task.reference};
     stream.write(JSON.stringify(row)+"\n");console.log("["+n+"/"+count+"] "+target.id+" "+task.id+" OK "+Math.round(result.totalMs)+"ms");
-   }catch(error){const message=String(error&&error.message||error);const unsupported=message.startsWith("unsupported_fixture:");const row={...base,status:unsupported?"unsupported":"error",error:message.slice(0,500),score:null};stream.write(JSON.stringify(row)+"\n");console.error("["+n+"/"+count+"] "+target.id+" "+task.id+" ERROR "+row.error);}
-   const delay=Number(target.delayMs??options.delay);if(delay>0)await new Promise(r=>setTimeout(r,delay));
+   }catch(error){const message=String(error&&error.message||error);unsupported=message.startsWith("unsupported_fixture:");const row={...base,status:unsupported?"unsupported":"error",error:message.slice(0,500),score:null};stream.write(JSON.stringify(row)+"\n");console.error("["+n+"/"+count+"] "+target.id+" "+task.id+" ERROR "+row.error);}
+   const delay=Number(target.delayMs??options.delay);if(!unsupported&&delay>0)await new Promise(r=>setTimeout(r,delay));
   }
  }finally{await new Promise(resolve=>stream.end(resolve));}
  const rows=fs.readFileSync(out,"utf8").split(/\r?\n/).filter(Boolean).map(x=>{try{return JSON.parse(x)}catch{return null}}).filter(Boolean);
