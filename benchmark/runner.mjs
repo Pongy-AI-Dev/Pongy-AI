@@ -79,10 +79,13 @@ function fixturePath(task){
  if(!fs.existsSync(absolute))throw new Error("Missing benchmark fixture: "+task.fixture);
  return absolute;
 }
-function fixtureMetadata(task){
+async function fixtureMetadata(task){
  const absolute=fixturePath(task);if(!absolute)return {};
  const bytes=fs.readFileSync(absolute),ext=path.extname(absolute).toLowerCase();
- return {fixture:task.fixture,fixtureSha256:crypto.createHash("sha256").update(bytes).digest("hex"),fixtureFormat:ext.slice(1),fixtureRepresentation:[".png",".jpg",".jpeg",".webp"].includes(ext)?"image":ext===".svg"?"png":"normalized-text"};
+ let representation=bytes;
+ if([".pdf",".docx",".xlsx"].includes(ext)){const sidecar=absolute.replace(/\\.(pdf|docx|xlsx)$/i,".txt");if(fs.existsSync(sidecar))representation=fs.readFileSync(sidecar);}
+ else if(ext===".svg")representation=await sharp(bytes).png().toBuffer();
+ return {fixture:task.fixture,fixtureSha256:crypto.createHash("sha256").update(bytes).digest("hex"),fixtureRepresentationSha256:crypto.createHash("sha256").update(representation).digest("hex"),fixtureFormat:ext.slice(1),fixtureRepresentation:[".png",".jpg",".jpeg",".webp"].includes(ext)?"image":ext===".svg"?"png":"normalized-text"};
 }
 function extractSimplePdfText(buffer){
  const source=buffer.toString("latin1"),matches=[...source.matchAll(/\(((?:\\.|[^\\)])*)\)\s*Tj/g)];
@@ -186,7 +189,7 @@ async function run(options){
  const stream=fs.createWriteStream(out,{flags:"w"});let n=0;
  try{
   for(const {target,task,repeat} of schedule){
-   n++;const base={benchmark:"Pongy Benchmark",version:benchmarkVersion,target:target.id,label:target.label||target.id,provider:target.provider||target.label||target.id,model:target.model,plan:target.plan||null,comparisonMode:target.comparisonMode||"product",settings:{endpoint:publicEndpoint(target.baseUrl),protocol:target.protocol||"openai-compatible",temperature:target.temperature===undefined?0:target.temperature,maxTokens:target.maxTokens??(target.protocol==="anthropic-messages"?2048:null),maxTokensField:target.protocol==="anthropic-messages"?"max_tokens":target.maxTokensField||(target.maxTokens?"max_tokens":null),timeoutMs:options.timeout,delayMs:Number(target.delayMs??options.delay),region:target.region||null,supportsImages:target.supportsImages===true},...fixtureMetadata(task),taskId:task.id,category:task.category,repeat,startedAt:new Date().toISOString()};
+   n++;const fixtureInfo=await fixtureMetadata(task);const base={benchmark:"Pongy Benchmark",version:benchmarkVersion,target:target.id,label:target.label||target.id,provider:target.provider||target.label||target.id,model:target.model,plan:target.plan||null,comparisonMode:target.comparisonMode||"product",...fixtureInfo,settings:{endpoint:publicEndpoint(target.baseUrl),protocol:target.protocol||"openai-compatible",temperature:target.temperature===undefined?0:target.temperature,maxTokens:target.maxTokens??(target.protocol==="anthropic-messages"?2048:null),maxTokensField:target.protocol==="anthropic-messages"?"max_tokens":target.maxTokensField||(target.maxTokens?"max_tokens":null),timeoutMs:options.timeout,delayMs:Number(target.delayMs??options.delay),region:target.region||null,supportsImages:target.supportsImages===true},...fixtureMetadata(task),taskId:task.id,category:task.category,repeat,startedAt:new Date().toISOString()};
    try{
     const result=await request(target,task,options.timeout);
     const row={...base,status:"ok",answer:result.answer,ttftMs:result.ttftMs,totalMs:result.totalMs,usage:result.usage,score:null,review:{correctness:null,completeness:null,instructionFollowing:null,clarity:null,usefulness:null},reference:task.reference};
