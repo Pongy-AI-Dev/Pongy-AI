@@ -2,8 +2,6 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const selected=new Set(["pongy","chatgpt","gemini"]);
-let catalogData=null;
-const reasoningChoices=new Map();
 const reasoningChoices=new Map();
 let selectedMode="product";
 let data=null;
@@ -190,7 +188,7 @@ async function init(){
  try{
   const [res,catalogRes]=await Promise.all([fetch("/benchmark/public-results.json",{cache:"no-store"}),fetch("/benchmark/model-catalog.json",{cache:"no-store"})]);
   if(!res.ok||!catalogRes.ok)throw new Error("HTTP "+(!res.ok?res.status:catalogRes.status));
-  data=await res.json();const catalog=await catalogRes.json();catalogData=catalog;renderModelCatalog(catalog);
+  data=await res.json();const catalog=await catalogRes.json();renderModelCatalog(catalog);
   renderModels();renderComparison();renderCategories();renderCategoryComparison();renderDimensions();renderDimensionComparison();
   if(Number.isFinite(data.runs)&&data.runs>0){const note=$(".tiny-note");if(note){const date=data.asOf?new Date(data.asOf):null;note.textContent=data.runs+" записей прогона"+(date&&!Number.isNaN(date.getTime())?" · обновлено "+date.toLocaleDateString("ru-RU"):"");}const status=$(".status-pill");if(status)status.textContent="● Есть прогоны";}
   const verified=(data.models||[]).filter(model=>Number.isFinite(model.score)).length;
