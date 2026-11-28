@@ -24,6 +24,26 @@
       "executionStatus": "catalogue_only"
     },
     {
+      "id": "google-gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "org": "Google",
+      "modelVersion": "gemini-4-carbon",
+      "family": "Gemini 4",
+      "variant": "Carbon",
+      "mode": "Dynamic thinking",
+      "effort": "Medium (default)",
+      "parameter": "thinking_level=medium; supports low, medium and high",
+      "protocol": "Gemini Interactions API",
+      "supportsImages": true,
+      "note": "Актуальная reasoning-модель с мультимодальным входом. Interactions API и thinking_level ещё нужно подключить в runner.",
+      "source": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "reasoning": {
+        "mode": "dynamic",
+        "effort": "medium"
+      },
+      "executionStatus": "catalogue_only"
+    },
+    {
       "id": "google-gemini-3.8-flash",
       "name": "Gemini 3.8 Flash",
       "org": "Google",
@@ -32,10 +52,10 @@
       "variant": "3.8 Flash",
       "mode": "Dynamic thinking",
       "effort": "Provider default",
-      "parameter": "Не закреплён: требуется нативный Gemini API adapter и подтверждение параметра thinking для выбранного endpoint.",
-      "protocol": "Gemini API",
+      "parameter": "thinking_level=medium (default); supports low, medium and high",
+      "protocol": "Gemini Interactions API",
       "supportsImages": true,
-      "note": "Модель и ID подтверждены; уровень thinking не фиксируется в этом каталоге.",
+      "note": "Стабильная Flash-модель предыдущего поколения; нативный Interactions API ещё не подключён к runner.",
       "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
       "reasoning": {
         "mode": "dynamic",
@@ -52,10 +72,10 @@
       "variant": "3.1 Pro Preview",
       "mode": "Preview",
       "effort": "Provider default",
-      "parameter": "Не закреплён: требуется нативный Gemini API adapter и подтверждение параметра thinking для выбранного endpoint.",
+      "parameter": "thinking_level=high (default); supports low, medium and high",
       "protocol": "Gemini API",
       "supportsImages": true,
-      "note": "Preview-модель; сравнивать отдельно от стабильных моделей.",
+      "note": "Preview-модель; сравнивать отдельно от стабильных релизов. Нативный API adapter ещё не подключён.",
       "source": "https://ai.google.dev/gemini-api/docs/models",
       "reasoning": {
         "mode": "dynamic",
