@@ -1782,8 +1782,8 @@ body.dark .product-dialog .primary,body.dark #personalApiSave{color:var(--bg)}
 #attachmentPreview .attachment-preview-open{min-width:0;gap:5px;font-size:11px}
 #attachmentPreview .attachment-preview-open>svg{width:18px;height:18px;flex:0 0 18px}
 #attachmentPreview .attachment-chip>button:last-child{width:22px;height:22px;flex:0 0 22px}
-.message-file-card{width:100%;overflow:hidden}.message-file-card>.attachment-chip{min-width:0;flex:1 1 0;overflow:hidden}.message-file-label{overflow:hidden}.message-file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.message-file-card>:is(.attachment-open,.attachment-download){flex:0 0 32px;width:32px;min-width:32px}.attachment-preview-open{min-width:0;max-width:100%}.attachment-preview-open>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.message-file-card{position:relative;z-index:1;isolation:isolate;width:100%;overflow:hidden}.message-file-card>.attachment-chip{position:relative;z-index:0;pointer-events:auto;min-width:0;flex:1 1 0;overflow:hidden}.message-file-label{overflow:hidden}.message-file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.message-file-card>:is(.attachment-open,.attachment-download){position:relative;z-index:2;pointer-events:auto!important;flex:0 0 32px;width:32px;min-width:32px;align-self:center;touch-action:manipulation}.attachment-preview-open{min-width:0;max-width:100%}.attachment-preview-open>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #voiceModeStage #voiceModeOrb{--orb-a:color-mix(in srgb,var(--accent) 22%,white);--orb-b:var(--accent);--orb-c:color-mix(in srgb,var(--accent) 65%,black)}
 #voiceModeStage #voiceModeOrb .voice-orb-surface::before{background:conic-gradient(transparent,color-mix(in srgb,var(--accent) 60%,white),transparent,var(--accent),transparent)}
 #voiceModeStage #voiceModeOrb .voice-orb-surface::after{background:radial-gradient(ellipse at 30% 20%,#ffffff80,transparent 40%),radial-gradient(ellipse at 75% 75%,var(--accent),transparent 55%)}
