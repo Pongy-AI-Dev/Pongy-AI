@@ -83,11 +83,11 @@ async function fixtureMetadata(task){
  const absolute=fixturePath(task);if(!absolute)return {};
  const bytes=fs.readFileSync(absolute),ext=path.extname(absolute).toLowerCase();
  let representation=bytes;
- if([".pdf",".docx",".xlsx"].includes(ext)){const sidecar=absolute.replace(/\\.(pdf|docx|xlsx)$/i,".txt");if(fs.existsSync(sidecar))representation=fs.readFileSync(sidecar);else if(ext===".pdf")representation=Buffer.from(extractSimplePdfText(bytes),"utf8");}
+ if([".pdf",".docx",".xlsx"].includes(ext)){const sidecar=absolute.replace(/\.(pdf|docx|xlsx)$/i,".txt");if(fs.existsSync(sidecar))representation=fs.readFileSync(sidecar);else if(ext===".pdf")representation=Buffer.from(extractSimplePdfText(bytes),"utf8");}
  else if(ext===".svg")representation=await sharp(bytes).png().toBuffer();
  return {fixture:task.fixture,fixtureSha256:crypto.createHash("sha256").update(bytes).digest("hex"),fixtureRepresentationSha256:crypto.createHash("sha256").update(representation).digest("hex"),fixtureFormat:ext.slice(1),fixtureRepresentation:[".png",".jpg",".jpeg",".webp"].includes(ext)?"image":ext===".svg"?"png":"normalized-text"};
 }
-function extractSimplePdfText(buffer){
+export function extractSimplePdfText(buffer){
  const source=buffer.toString("latin1"),matches=[...source.matchAll(/\(((?:\\.|[^\\)])*)\)\s*Tj/g)];
  const text=matches.map(match=>match[1].replace(/\\([\\()])/g,"$1").replace(/\\n/g,"\n").replace(/\\r/g,"\r")).join("\n");
  if(!text.trim())throw new Error("unsupported_fixture: PDF fixture has no extractable text layer.");
