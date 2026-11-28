@@ -16,7 +16,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
  check(dataResponse.status===200,'Public results route failed');check(taskResponse.status===200,'Task bank route failed');check(methodResponse.status===200,'Methodology route failed');
  const publicData=await dataResponse.json(),publicTasks=await taskResponse.json();
  check(publicData.models.length===9,'Expected product and base-model candidate groups');check(publicTasks.length===500,'Public task bank does not contain 500 variants');
- const catalogResponse=await fetch(base+'/benchmark/model-catalog.json');check(catalogResponse.status===200,'Public model catalogue route failed');const catalog=await catalogResponse.json();check(catalog.models.length===6,'Expected six exact-model candidates in catalogue');
+ const catalogResponse=await fetch(base+'/benchmark/model-catalog.json');check(catalogResponse.status===200,'Public model catalogue route failed');const catalog=await catalogResponse.json();check(catalog.models.length===7,'Expected six exact-model candidates in catalogue');
  const fixtureResponse=await fetch(base+'/benchmark/fixtures/docs/monthly-costs.csv'),imageFixtureResponse=await fetch(base+'/benchmark/fixtures/images/signup-bars.png');
  check(fixtureResponse.status===200,'Public document fixture route failed');check(imageFixtureResponse.status===200,'Public image fixture route failed');
  check(publicTasks.every(task=>!Object.hasOwn(task,'reference')),'Private reference answers leaked into the public task bank');
