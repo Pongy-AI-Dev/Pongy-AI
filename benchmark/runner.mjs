@@ -129,6 +129,7 @@ export function targetsFrom(file,requireKeys=true){
   if(t.maxTokensField&&!["max_tokens","max_completion_tokens"].includes(t.maxTokensField))throw new Error("Unsupported maxTokensField for "+t.id+": "+t.maxTokensField);
   if(t.delayMs!==undefined&&(!Number.isInteger(t.delayMs)||t.delayMs<0))throw new Error("Invalid delayMs for "+t.id+".");
   if(t.supportsImages!==undefined&&typeof t.supportsImages!=="boolean")throw new Error("supportsImages must be true or false for "+t.id+".");
+  if(t.reasoningLevel!==undefined&&!["low","middle","high","extra"].includes(t.reasoningLevel))throw new Error("Invalid Pongy reasoningLevel for "+t.id+".");
   if(t.temperature!==undefined&&t.temperature!==null&&t.temperature!==false&&(!Number.isFinite(t.temperature)||t.temperature<0||t.temperature>2))throw new Error("Invalid temperature for "+t.id+".");
   const apiKey=process.env[t.apiKeyEnv]||null;if(requireKeys&&!apiKey)throw new Error("Missing environment variable "+t.apiKeyEnv+" for "+t.id);
   return {...t,apiKey};

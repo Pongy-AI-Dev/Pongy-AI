@@ -32,6 +32,7 @@ export async function importMmluPro({fetchImpl=fetch,limit=100,offset=0}={}){
   for(const item of payload.rows)tasks.push(normalizeMmluProRow(item.row||item));
   if(payload.rows.length<Math.min(100,limit-cursor))break;
  }
+ const verifyResponse=await fetchImpl("https://huggingface.co/api/datasets/"+DATASET);if(!verifyResponse.ok)throw new Error("Could not verify the MMLU-Pro revision after import.");const verify=await verifyResponse.json();if(verify.sha!==revision)throw new Error("MMLU-Pro changed during import; retry to obtain a consistent pinned snapshot.");
  return {dataset:DATASET,revision,split:"test",license:"MIT",source:"https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",importedAt:new Date().toISOString(),offset,requested:limit,imported:tasks.length,tasks};
 }
 export function summarizeMmluPro(rows){
