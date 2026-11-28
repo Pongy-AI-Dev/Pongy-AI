@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import {benchmarkTasks,categoryWeights} from "../benchmark/dataset.mjs";
 import {parseArgs,summarize,needsConfirmation,buildSchedule} from "../benchmark/runner.mjs";
 import {mergeReviews} from "../benchmark/merge-reviews.mjs";
@@ -462,4 +463,15 @@ test("unsupported image capabilities are not counted as API failures",()=>{
  assert.equal(result.unsupported,1);
  assert.equal(result.reliability.unsupportedTasks,1);
  assert.equal(result.successRate,null);
+});
+
+test("blind merge verifies original PDF and normalized text checksums",()=>{
+ const task=benchmarkTasks.find(x=>x.category==="DOC"&&x.fixture.endsWith(".pdf"));
+ const sourcePath=path.join(root,"benchmark/fixtures",task.fixture),sidecarPath=sourcePath.replace(/\.pdf$/i,".txt");
+ const hash=file=>crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+ const row={blindId:"Model-01",taskId:task.id,category:task.category,repeat:1,status:"ok",prompt:task.prompt,fixture:task.fixture,fixtureSha256:hash(sourcePath),fixtureRepresentationSha256:hash(sidecarPath),fixtureFormat:"pdf",fixtureRepresentation:"normalized-text",answer:"answer",review:{correctness:4,completeness:4,instructionFollowing:4,clarity:4,usefulness:4}};
+ const merged=mergeReviews([row],[row],{"Model-01":"alpha"});
+ assert.equal(merged[0].fixtureSha256,row.fixtureSha256);
+ assert.equal(merged[0].fixtureRepresentationSha256,row.fixtureRepresentationSha256);
+ assert.throws(()=>mergeReviews([{...row,fixtureRepresentationSha256:"wrong"}],[{...row,fixtureRepresentationSha256:"wrong"}],{"Model-01":"alpha"}),/Fixture representation checksum mismatch/);
 });
