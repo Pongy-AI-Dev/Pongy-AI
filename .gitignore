@@ -42,3 +42,8 @@ reviewer-*.jsonl
 benchmark-blind-key.json
 benchmark-results.reviewed.jsonl
 benchmark-report.reviewed.json
+
+# External dataset downloads and generated objective runs stay local
+benchmark/external-cache/
+benchmark-external-results.jsonl
+benchmark-external-report.json

@@ -32,6 +32,16 @@
       "name": "DeepSeek API documentation",
       "url": "https://api-docs.deepseek.com/",
       "scope": "DeepSeek aliases and API behavior"
+    },
+    {
+      "name": "TIGER-Lab MMLU-Pro dataset card and evaluation code",
+      "url": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+      "scope": "upstream multiple-choice questions, license and exact-choice evaluation"
+    },
+    {
+      "name": "Google IFEval dataset card",
+      "url": "https://huggingface.co/datasets/google/IFEval",
+      "scope": "registered instruction-following suite; official evaluator adapter pending"
     }
   ],
   "models": [
@@ -904,7 +914,7 @@
       "family": "DeepSeek",
       "variant": "V4 Pro",
       "modelVersion": "deepseek-v4-pro",
-      "lifecycle": "active",
+      "lifecycle": "redirected_alias",
       "reasoning": {
         "mode": "thinking",
         "summary": "non-reasoning / high / max",
@@ -922,12 +932,12 @@
         ],
         "apiStatus": "third-party benchmark observed; API support requires adapter validation"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "routes to deepseek-flash since 2026-09-14",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
-      "note": "Отдельная Pro-модель; не считать перенаправленным alias на Flash."
+      "note": "DeepSeek's September 2026 API change log says the former deepseek-v4-pro API name is routed to V4.1 Flash; it is not a distinct currently callable endpoint."
     },
     {
       "id": "deepseek-v4.1-flash-old",
@@ -1456,7 +1466,7 @@
       "family": "Gemini",
       "variant": "4 Argon",
       "modelVersion": "gemini-4-argon",
-      "lifecycle": "active",
+      "lifecycle": "preview",
       "reasoning": {
         "mode": "dynamic thinking",
         "summary": "3 уровня: low / medium / high",
@@ -1466,20 +1476,16 @@
           "high"
         ],
         "default": "medium",
-        "apiParameter": "thinking_level",
-        "apiLevels": [
-          "low",
-          "medium",
-          "high"
-        ],
-        "apiStatus": "provider/API surface dependent"
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "third-party observed effort menu; exact public API mapping unverified"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "limited preview; not generally available",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
-      "note": "Google API rejects minimal for Argon; minimal is not a valid selectable level."
+      "note": "Google's model card confirms Gemini 4 Argon; public access was phased and limited in the release notes. The displayed effort menu is external observation, not a confirmed public API parameter."
     },
     {
       "id": "google-gemini-4-carbon",
@@ -1494,16 +1500,16 @@
         "summary": "уровни требуют отдельной проверки",
         "levels": [],
         "default": null,
-        "apiParameter": "thinking_level (exact supported values not verified)",
+        "apiParameter": null,
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "model card confirmed; exact API ID unverified",
+      "apiAvailability": "unverified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://deepmind.google/models/model-cards/",
-      "note": "Модель подтверждена карточкой модели, но точный API ID и список thinking_level не подтверждены. Не запускать до проверки."
+      "note": "Catalog entry retained for research only; exact model/API ID and selectable reasoning values are not confirmed."
     },
     {
       "id": "google-gemini-4-hydrogen",
@@ -1518,16 +1524,16 @@
         "summary": "уровни требуют отдельной проверки",
         "levels": [],
         "default": null,
-        "apiParameter": "thinking_level (exact supported values not verified)",
+        "apiParameter": null,
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "model card confirmed; exact API ID unverified",
+      "apiAvailability": "unverified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://deepmind.google/models/model-cards/",
-      "note": "Модель подтверждена карточкой модели, но точный API ID и список thinking_level не подтверждены. Не запускать до проверки."
+      "note": "Catalog entry retained for research only; exact model/API ID and selectable reasoning values are not confirmed."
     },
     {
       "id": "google-gemini-4-neon",
@@ -1542,16 +1548,16 @@
         "summary": "уровни требуют отдельной проверки",
         "levels": [],
         "default": null,
-        "apiParameter": "thinking_level (exact supported values not verified)",
+        "apiParameter": null,
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "model card confirmed; exact API ID unverified",
+      "apiAvailability": "unverified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://deepmind.google/models/model-cards/",
-      "note": "Модель подтверждена карточкой модели, но точный API ID и список thinking_level не подтверждены. Не запускать до проверки."
+      "note": "Catalog entry retained for research only; exact model/API ID and selectable reasoning values are not confirmed."
     },
     {
       "id": "openai-gpt-1",

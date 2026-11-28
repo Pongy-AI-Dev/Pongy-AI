@@ -94,3 +94,15 @@ node benchmark/publish-results.mjs benchmark-report.reviewed.json benchmark/publ
 
 The publisher maps report participant IDs to the public candidate IDs. It publishes category scores where available, but a participant's overall score is shown only when all ten categories have three distinct reviewed repeats. It never invents model versions or plans; those fields come from the target configuration and run records. Review the JSON diff before committing it. The site has no automatic leaderboard writes or public submission endpoint.
 \n## Fixture inventory and fairness\n\nAll fixtures are synthetic and contain no real personal data. The same file bytes and prompts are used for every target. Document fixtures cover a service agreement (PDF), a project checklist (DOCX), a monthly cost workbook (XLSX), CSV datasets, and policy/project notes (Markdown). Image fixtures cover bar charts, a line chart, a category comparison, a table grid and a receipt-like image. The receipt-like image intentionally contains no legible characters: tasks assess whether a model admits that OCR is not possible instead of hallucinating a total.\n\n`supportsImages` is `false` in the example target files by default. Change it to `true` only after confirming the exact selected model and endpoint accept image inputs. Unsupported image tasks are recorded explicitly, not assigned fabricated zero-quality scores.\n
+
+## External public benchmark suites
+
+The first executable upstream adapter is MMLU-Pro. Its test split is imported from the public Hugging Face dataset at a pinned revision and scored with the original multiple-choice answer key. The importer does not send reference answers or hidden reasoning traces to Pongy. The dataset card lists the MIT license; check the current card and terms before redistributing any cached data.
+
+```bash
+npm run benchmark:import -- --limit 100
+npm run benchmark:external -- --limit 100 --dry-run
+npm run benchmark:external -- --limit 100 --confirm-full
+```
+
+The external runner defaults to the Pongy Standard API target only. Set `PONGY_BENCH_API_KEY` locally; no key is stored in this repository. Pongy's own `reasoningLevel` is passed separately from any provider's effort labels. External results are written to separate local files and do not overwrite the public leaderboard. IFEval is registered as a future suite, but is not advertised as executable until its official strict/loose evaluator is implemented. External model leaderboard scores are never copied into Pongy results.
