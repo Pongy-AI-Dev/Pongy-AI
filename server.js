@@ -790,6 +790,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  for(const name of ['privacy','terms','about'])app.get('/'+name,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'public',name+'.html')));
  app.get('/benchmark',(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'public','benchmark.html')));
  app.get('/benchmark/public-results.json',(_req,res)=>res.type('application/json').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','public-results.json')));
+ app.get('/benchmark/model-catalog.json',(_req,res)=>res.type('application/json').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','model-catalog.json')));
  app.get('/benchmark/methodology.md',(_req,res)=>res.type('text/markdown; charset=utf-8').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','METHODOLOGY.md')));
  app.get('/benchmark/tasks.json',asyncRoute(async(_req,res)=>{const {benchmarkTasks}=await import('./benchmark/dataset.mjs');res.set('Cache-Control','no-store').json(benchmarkTasks.map(({reference,...task})=>task));}));
  app.use('/benchmark/fixtures',express.static(path.join(moduleRoot,'benchmark','fixtures'),{dotfiles:'deny',index:false,fallthrough:true,setHeaders(res){res.setHeader('Cache-Control','public, max-age=3600');}}));
