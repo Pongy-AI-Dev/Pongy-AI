@@ -8,7 +8,7 @@ The bank contains 500 tasks. The 50 document tasks and 40 image tasks use distin
 ## Fairness rules
 - Pin exact model IDs and record the date, API access tier, endpoint and provider alias.
 - Same prompts, temperature 0, 2048-token output budget (provider field configured explicitly), same repeat count and timeout.
-- Every fixture is identified by its source SHA-256. CSV/Markdown/PDF content is normalized to text; PNG images are passed as image inputs. The document track tests content reasoning, not native PDF/office upload UX.
+- Every fixture and its delivered representation are identified by SHA-256; both hashes survive blind review and are checked before scoring. CSV/Markdown/PDF content is normalized to text; PNG images are passed as image inputs. The document track tests content reasoning, not native PDF/office upload UX.
 - Sequential, interleaved requests with deterministic participant rotation and a 3.2-second pause between calls; per-target delay can be overridden. Failures are recorded and never silently retried.
 - No API keys in the repository. Supply secrets only through environment variables.
 - The runner does not invent quality scores. Human review fields remain empty until blinded scoring.
