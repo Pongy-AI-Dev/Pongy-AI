@@ -709,7 +709,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
     if(!user){const info=db.prepare('INSERT INTO users(email,google_id,nickname,email_verified) VALUES(?,?,?,1)').run(email,profile.id,String(profile.displayName||'').slice(0,32));user=db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid);}
     else if(!user.google_id){db.prepare('UPDATE users SET google_id=?,email_verified=1 WHERE id=?').run(profile.id,user.id);user.google_id=profile.id;}
     db.prepare('UPDATE users SET email_verified=1 WHERE id=?').run(user.id);user.email_verified=1;
-    if(store.enabled){const session=await firebase.google(_access);if(session.user.email.toLowerCase()!==email)throw new Error('Account mismatch');if(user.firebase_uid&&user.firebase_uid!==session.user.localId)throw Object.assign(new Error('Account link conflict'),{code:'ACCOUNT_LINK_CONFLICT'});db.prepare('UPDATE users SET firebase_uid=?,password=NULL WHERE id=?').run(session.user.localId,user.id);user.firebase_uid=session.user.localId;await cloudSession(user,session);user.sessionRefresh=session.refreshToken;}
+    if(store.enabled){const session=await firebase.google(_access);if(session.user.email.toLowerCase()!==email)throw new Error('Account mismatch');if(user.firebase_uid&&user.firebase_uid!==session.user.localId)throw Object.assign(new Error('Account link conflict'),{code:'ACCOUNT_LINK_CONFLICT'});db.prepare('UPDATE users SET firebase_uid=?,password=NULL WHERE id=?').run(session.user.localId,user.id);user.firebase_uid=session.user.localId;try{await cloudSession(user,session);}catch(error){console.warn('[auth/cloud-session] unavailable:',String(error?.code||'FIRESTORE_ERROR'),Number(error?.status)||0);}user.sessionRefresh=session.refreshToken;}
     done(null,user);
    }catch(e){done(e);}
   }));
@@ -753,7 +753,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
    }
    return user;
   })();
-  if(externalSession){await cloudSession(saved,externalSession);saved.sessionRefresh=externalSession.refreshToken;}
+  if(externalSession){try{await cloudSession(saved,externalSession);}catch(error){console.warn('[auth/cloud-session] unavailable:',String(error?.code||'FIRESTORE_ERROR'),Number(error?.status)||0);}saved.sessionRefresh=externalSession.refreshToken;}
   return saved;
  }
  function beginSocial(provider,configValues){
