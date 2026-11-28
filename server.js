@@ -177,7 +177,7 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
  const ownOrigin=req=>req.protocol+'://'+req.get('host');
  const allowed=(origin,req)=>!origin||config.allowedOrigins.has(origin)||origin===ownOrigin(req);
  app.use((req,res,next)=>{const origin=req.get('origin');if(!allowed(origin,req))return res.status(403).json({error:'Недопустимый источник запроса'});next();});
- app.use(cors((req,cb)=>cb(null,{origin:allowed(req.get('origin'),req),credentials:true,exposedHeaders:['Retry-After','X-Pongy-Guest-Remaining']})));
+ app.use(cors((req,cb)=>{const origin=req.get('origin');cb(null,{origin:allowed(origin,req)?(origin||ownOrigin(req)):false,credentials:true,exposedHeaders:['Retry-After','X-Pongy-Guest-Remaining']});}));
  const dynamicLimit=rateLimit({windowMs:60000,max:200,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Слишком много запросов. Попробуйте позже.'}}),readLimit=rateLimit({windowMs:60000,max:200,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Слишком много запросов чтения. Попробуйте позже.'}}),assetLimit=rateLimit({windowMs:60000,max:2000,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Слишком много загрузок. Попробуйте позже.'}});
  // Public assets and bounded metadata reads must not exhaust the independent write budget.
  // Auth, mail, upload, billing and AI routes retain their additional strict limits.
