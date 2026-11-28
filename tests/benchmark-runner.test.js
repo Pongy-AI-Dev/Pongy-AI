@@ -492,3 +492,11 @@ test("unsupported image rows survive blind merge without quality scores",()=>{
  assert.equal(merged[0].status,"unsupported");
  assert.ok(Object.values(merged[0].review).every(value=>value===null));
 });
+
+test("model catalogue separates verified candidates from benchmark results",()=>{
+ const catalog=JSON.parse(fs.readFileSync(path.join(root,"benchmark/model-catalog.json"),"utf8"));
+ assert.equal(catalog.models.length,6);
+ assert.ok(catalog.models.every(model=>model.executionStatus==="catalogue_only"&&model.modelVersion&&model.source));
+ assert.ok(catalog.retiredAliases.some(alias=>alias.alias==="deepseek-v4-pro"&&alias.routesTo==="deepseek-flash"));
+ assert.ok(catalog.models.every(model=>model.id!=="deepseek-v4-pro"));
+});
