@@ -114,7 +114,7 @@ async function messageContent(target,task,anthropic){
  if(anthropic)return [{type:"text",text:task.prompt},{type:"image",source:{type:"base64",media_type:fixture.mime,data:fixture.data}}];
  return [{type:"text",text:task.prompt},{type:"image_url",image_url:{url:"data:"+fixture.mime+";base64,"+fixture.data}}];
 }
-function targetsFrom(file,requireKeys=true){
+export function targetsFrom(file,requireKeys=true){
  const list=JSON.parse(fs.readFileSync(file,"utf8"));
  if(!Array.isArray(list)||!list.length)throw new Error("Targets file must contain a non-empty array.");
  const ids=new Set();
@@ -134,7 +134,7 @@ function targetsFrom(file,requireKeys=true){
   return {...t,apiKey};
  });
 }
-async function request(target,task,timeout){
+export async function request(target,task,timeout){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout),start=performance.now();
  let ttftMs=null,answer="",usage=null;
  try{
@@ -145,6 +145,7 @@ async function request(target,task,timeout){
   const payload=anthropic?{model:target.model,max_tokens:target.maxTokens||2048,stream:true,temperature:Number.isFinite(target.temperature)?target.temperature:0,messages:[{role:"user",content}]}:{model:target.model,stream:true,temperature:Number.isFinite(target.temperature)?target.temperature:0,messages:[{role:"user",content}]};
   if(!anthropic&&Number.isInteger(target.maxTokens)&&target.maxTokens>0)payload[target.maxTokensField==="max_completion_tokens"?"max_completion_tokens":"max_tokens"]=target.maxTokens;
   if(!anthropic&&target.includeUsage===true)payload.stream_options={include_usage:true};
+  if(!anthropic&&target.provider==="Pongy AI"&&target.reasoningLevel)payload.reasoningLevel=target.reasoningLevel;
   if(target.temperature===null||target.temperature===false)delete payload.temperature;
   const response=await fetch(endpoint,{method:"POST",signal:controller.signal,headers,body:JSON.stringify(payload)});
   if(!response.ok)throw new Error("HTTP "+response.status+": "+(await response.text()).slice(0,400));
@@ -189,7 +190,7 @@ async function run(options){
  const stream=fs.createWriteStream(out,{flags:"w"});let n=0;
  try{
   for(const {target,task,repeat} of schedule){
-   n++;const fixtureInfo=await fixtureMetadata(task);const base={benchmark:"Pongy Benchmark",version:benchmarkVersion,target:target.id,label:target.label||target.id,provider:target.provider||target.label||target.id,model:target.model,plan:target.plan||null,comparisonMode:target.comparisonMode||"product",...fixtureInfo,settings:{endpoint:publicEndpoint(target.baseUrl),protocol:target.protocol||"openai-compatible",temperature:target.temperature===undefined?0:target.temperature,maxTokens:target.maxTokens??(target.protocol==="anthropic-messages"?2048:null),maxTokensField:target.protocol==="anthropic-messages"?"max_tokens":target.maxTokensField||(target.maxTokens?"max_tokens":null),timeoutMs:options.timeout,delayMs:Number(target.delayMs??options.delay),region:target.region||null,supportsImages:target.supportsImages===true},taskId:task.id,category:task.category,repeat,startedAt:new Date().toISOString()};
+   n++;const fixtureInfo=await fixtureMetadata(task);const base={benchmark:"Pongy Benchmark",version:benchmarkVersion,target:target.id,label:target.label||target.id,provider:target.provider||target.label||target.id,model:target.model,plan:target.plan||null,comparisonMode:target.comparisonMode||"product",...fixtureInfo,settings:{endpoint:publicEndpoint(target.baseUrl),protocol:target.protocol||"openai-compatible",temperature:target.temperature===undefined?0:target.temperature,maxTokens:target.maxTokens??(target.protocol==="anthropic-messages"?2048:null),maxTokensField:target.protocol==="anthropic-messages"?"max_tokens":target.maxTokensField||(target.maxTokens?"max_tokens":null),timeoutMs:options.timeout,delayMs:Number(target.delayMs??options.delay),region:target.region||null,supportsImages:target.supportsImages===true,reasoningLevel:target.reasoningLevel||null},taskId:task.id,category:task.category,repeat,startedAt:new Date().toISOString()};
    let unsupported=false;
    try{
     const result=await request(target,task,options.timeout);

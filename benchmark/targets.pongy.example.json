@@ -1,0 +1,17 @@
+[
+  {
+    "id": "pongy-standard",
+    "label": "Pongy AI · Standard",
+    "model": "standard",
+    "baseUrl": "https://pongy-ai.devs.surf/v1",
+    "apiKeyEnv": "PONGY_BENCH_API_KEY",
+    "provider": "Pongy AI",
+    "comparisonMode": "product",
+    "plan": "Free",
+    "maxTokens": 2048,
+    "temperature": 0,
+    "reasoningLevel": "middle",
+    "supportsImages": false,
+    "delayMs": 3200
+  }
+]

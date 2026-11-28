@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "policy": "Import upstream tasks and scoring rules; never copy competitor leaderboard scores into Pongy results.",
+  "datasets": [
+    {
+      "id": "mmlu-pro",
+      "name": "MMLU-Pro",
+      "dataset": "TIGER-Lab/MMLU-Pro",
+      "config": "default",
+      "split": "test",
+      "license": "MIT (dataset card)",
+      "source": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+      "code": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+      "paper": "https://arxiv.org/abs/2406.01574",
+      "taskType": "multiple-choice",
+      "scoring": "exact choice accuracy",
+      "status": "supported"
+    },
+    {
+      "id": "ifeval",
+      "name": "IFEval",
+      "dataset": "google/IFEval",
+      "config": "default",
+      "split": "train",
+      "license": "Apache-2.0 (dataset card)",
+      "source": "https://huggingface.co/datasets/google/IFEval",
+      "code": "https://github.com/google-research/google-research/tree/master/instruction_following_eval",
+      "taskType": "verifiable instruction following",
+      "scoring": "official strict/loose evaluator required",
+      "status": "registered; evaluator pending"
+    }
+  ]
+}
