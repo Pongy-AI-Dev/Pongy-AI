@@ -127,9 +127,9 @@ Reviewers receive task IDs, prompts, and answers, but not provider names, model 
 
 ## 9. Documents and images
 
-Document and image categories require identical source files, formats, and resolution for all systems. Record SHA-256 checksums for every fixture. The generic runner currently does not upload provider-specific files; those tasks are excluded by default. Do not include document/image scores in the overall ranking until a fixture-capable adapter sends identical source material to every target.
+Document and image categories require identical source files, formats, and resolution for all systems. Record SHA-256 checksums for both original fixtures and delivered representations. The generic runner normalizes PDF/Office documents to canonical text and sends PNG images to targets explicitly configured with `supportsImages: true`. This tests document-content reasoning, not native PDF/Office upload UX. Unsupported image tasks are recorded separately and remain unscored; they prevent a complete overall score.
 
-The fixture pack should include PDF, DOCX, XLSX, CSV, OCR image, chart image, and interface image examples. Use synthetic data; never upload private user documents.
+The current fixture pack includes PDF, DOCX, XLSX, CSV and Markdown documents plus five synthetic PNG images for OCR, charts, tables and interface analysis. All content is synthetic; never upload private user documents.
 
 ## 10. Public report
 
@@ -158,4 +158,4 @@ Publish the full methodology alongside headline results. Do not publish only the
 ## 12. Limitations
 
 This first edition is a pilot benchmark, not a universal measure of intelligence or suitability. Scores depend on model versions, product routing, system instructions, tool access, network conditions, and fixture compatibility. A result on this task set does not establish that one system is best for every user or task.
-\n## 10. Synthetic fixture policy\n\nAll source files are synthetic and provider-neutral. They contain no real personal data, secrets, or branded product claims. Every participant receives identical source content. PDF, DOCX and XLSX tasks use canonical text sidecars for consistent extraction; this tests reasoning over the same document content rather than provider-specific PDF parsing or Office rendering. PNG tasks use the same image bytes for all image-capable participants. If a target lacks image input, record `unsupported` and disclose the missing coverage; never silently omit the image category or convert unsupported inputs into quality failures.\n
+\n## 10. Synthetic fixture policy\n\nAll source files are synthetic and provider-neutral. They contain no real personal data, secrets, or branded product claims. Every participant receives identical source content. PDF, DOCX and XLSX tasks use canonical text sidecars for consistent extraction; this tests reasoning over the same document content rather than provider-specific PDF parsing or Office rendering. PNG tasks use the same image bytes for all image-capable participants. If a target lacks image input, record `unsupported` and disclose the missing coverage; unsupported tasks are excluded from the API success-rate denominator and never converted into quality failures.\n
