@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: pongy-checks-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   structure:
     name: Files and syntax
