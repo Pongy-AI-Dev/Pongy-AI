@@ -70,11 +70,11 @@ test('provider errors are retained per model and do not throw or fail the health
 });
 
 test('timeouts, network failures and empty successful responses are recorded without process-level failure',async()=>{
- const targets=[{...openai,id:'timeout'},{...openai,id:'network'},{...openai,id:'empty'}];
+ const targets=[{...openai,id:'timeout',model:'timeout-model'},{...openai,id:'network',model:'network-model'},{...openai,id:'empty',model:'empty-model'}];
  const report=await runHealthChecks(targets,{env:{OPENAI_API_KEY:'fixture'},delayMs:0,fetchImpl:async(_url,options)=>{
   const id=JSON.parse(options.body).model;
-  if(id==='fixture-model'&&options.signal)throw Object.assign(new Error('request aborted'),{name:'AbortError'});
-  if(id==='fixture-model')throw new Error('network');
+  if(id==='timeout-model')throw Object.assign(new Error('request aborted'),{name:'AbortError'});
+  if(id==='network-model')throw new Error('network');
   return Response.json({choices:[{message:{content:''}}]});
  }});
  assert.equal(report.results.length,3);
