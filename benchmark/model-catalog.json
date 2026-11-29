@@ -1,37 +1,57 @@
 {
   "version": "1.1.0",
   "verifiedAt": "2026-11-29",
-  "note": "Каталог включает исторические и актуальные семейства. Внешние benchmark-наблюдения отделены от фактических API controls. Уровни размышления модельно-специфичны; неизвестные значения не додумываются. Pongy имеет отдельную шкалу маршрутизации, не совпадающую со шкалами базовых моделей.",
+  "note": "Исторические и актуальные семейства отделены по официальному жизненному циклу провайдера. Официальная документация поставщика — первичный источник для model ID, API-доступности и статуса. Внешние benchmark-наблюдения не определяют API-доступность и не копируются в результаты Pongy. Записи catalogue_only не участвуют в live-запусках; неизвестные reasoning/API-параметры не додумываются.",
   "sources": [
     {
-      "name": "LLM Frontier — third-party Intelligence Index catalogue",
-      "url": "https://llm-frontier.catalystneuro.com/models/",
-      "scope": "model inventory, lifecycle, per-effort external measurements"
+      "name": "OpenAI — all API models",
+      "url": "https://developers.openai.com/api/docs/models/all",
+      "scope": "official model IDs, modalities and current model catalogue"
     },
     {
-      "name": "dy/dx·fx AI Model & Effort Benchmark, Report 003",
-      "url": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
-      "scope": "dated model-specific reasoning menus and independent effort observations"
+      "name": "OpenAI — deprecations",
+      "url": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "official API lifecycle and announced shutdown dates"
     },
     {
-      "name": "OpenAI model catalogue",
-      "url": "https://developers.openai.com/api/docs/models",
-      "scope": "GPT model identifiers and API capabilities"
+      "name": "OpenAI — API changelog",
+      "url": "https://developers.openai.com/api/docs/changelog",
+      "scope": "dated model releases and aliases"
     },
     {
-      "name": "Google DeepMind model cards",
-      "url": "https://deepmind.google/models/model-cards/",
-      "scope": "Gemini generation inventory"
+      "name": "Anthropic — model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "scope": "official Claude model IDs, active/deprecated/retired states"
     },
     {
-      "name": "Anthropic model overview",
+      "name": "Anthropic — model overview",
       "url": "https://platform.claude.com/docs/en/models/overview",
-      "scope": "Claude model IDs and lifecycle"
+      "scope": "official Claude model families and capabilities"
     },
     {
-      "name": "DeepSeek API documentation",
-      "url": "https://api-docs.deepseek.com/",
-      "scope": "DeepSeek aliases and API behavior"
+      "name": "DeepSeek — list models",
+      "url": "https://api-docs.deepseek.com/api/list-models/",
+      "scope": "official currently available model IDs"
+    },
+    {
+      "name": "DeepSeek — models and pricing",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "scope": "official model aliases, API availability and supported modes"
+    },
+    {
+      "name": "Google — Gemini API model list",
+      "url": "https://ai.google.dev/gemini-api/docs/models",
+      "scope": "official Gemini API model IDs and lifecycle"
+    },
+    {
+      "name": "Google — Gemini API pricing",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "scope": "official public API availability and tiers"
+    },
+    {
+      "name": "Google Developers Blog — Gemini 4 Argon",
+      "url": "https://developers.googleblog.com/gemini-4-argon-for-robotics/",
+      "scope": "official Gemini 4 Argon launch and API availability"
     },
     {
       "name": "TIGER-Lab MMLU-Pro dataset card and evaluation code",
@@ -124,7 +144,7 @@
       "family": "Claude",
       "variant": "5.1 Fable",
       "modelVersion": "claude-fable-5-1",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "adaptive thinking",
         "summary": "5 уровней: low → max",
@@ -146,11 +166,11 @@
         ],
         "apiStatus": "independently observed; verify API support per model"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -186,7 +206,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -196,7 +216,7 @@
       "family": "Claude",
       "variant": "Haiku 4.5",
       "modelVersion": "claude-haiku-4-5",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "native reasoning / no confirmed effort selector",
         "summary": "отдельная шкала не подтверждена",
@@ -206,11 +226,11 @@
         "apiLevels": [],
         "apiStatus": "не установлено"
       },
-      "apiAvailability": "retired / lifecycle varies",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": "Историческая модель; effort не переносится с текущих поколений."
     },
     {
@@ -246,7 +266,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -270,7 +290,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -280,7 +300,7 @@
       "family": "Claude",
       "variant": "4.5 Opus",
       "modelVersion": "claude-opus-4-5",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -290,11 +310,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -304,7 +324,7 @@
       "family": "Claude",
       "variant": "4.6 Opus",
       "modelVersion": "claude-opus-4-6",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -314,11 +334,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -328,7 +348,7 @@
       "family": "Claude",
       "variant": "Opus 4.7",
       "modelVersion": "claude-opus-4-7",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "native reasoning / no confirmed effort selector",
         "summary": "отдельная шкала не подтверждена",
@@ -338,11 +358,11 @@
         "apiLevels": [],
         "apiStatus": "не установлено"
       },
-      "apiAvailability": "retired / lifecycle varies",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": "Историческая модель; effort не переносится с текущих поколений."
     },
     {
@@ -352,7 +372,7 @@
       "family": "Claude",
       "variant": "Opus 4.8",
       "modelVersion": "claude-opus-4-8",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "native reasoning / no confirmed effort selector",
         "summary": "отдельная шкала не подтверждена",
@@ -362,11 +382,11 @@
         "apiLevels": [],
         "apiStatus": "не установлено"
       },
-      "apiAvailability": "retired / lifecycle varies",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": "Историческая модель; effort не переносится с текущих поколений."
     },
     {
@@ -376,7 +396,7 @@
       "family": "Claude",
       "variant": "5 Opus",
       "modelVersion": "claude-opus-5",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "adaptive thinking",
         "summary": "5 уровней: low → max",
@@ -398,11 +418,11 @@
         ],
         "apiStatus": "independently observed; verify API support per model"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -438,7 +458,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -462,7 +482,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -472,7 +492,7 @@
       "family": "Claude",
       "variant": "Sonnet 4.5",
       "modelVersion": "claude-sonnet-4-5",
-      "lifecycle": "retired",
+      "lifecycle": "deprecated",
       "reasoning": {
         "mode": "native reasoning / no confirmed effort selector",
         "summary": "отдельная шкала не подтверждена",
@@ -482,12 +502,12 @@
         "apiLevels": [],
         "apiStatus": "не установлено"
       },
-      "apiAvailability": "retired / lifecycle varies",
+      "apiAvailability": "deprecated; retirement date 2026-11-30",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
-      "note": "Историческая модель; effort не переносится с текущих поколений."
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "note": "Anthropic announced retirement on 2026-11-30; still active on the verification date."
     },
     {
       "id": "anthropic-claude-4.6-sonnet",
@@ -496,7 +516,7 @@
       "family": "Claude",
       "variant": "4.6 Sonnet",
       "modelVersion": "claude-sonnet-4-6",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -506,11 +526,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -520,7 +540,7 @@
       "family": "Claude",
       "variant": "5 Sonnet",
       "modelVersion": "claude-sonnet-5",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "adaptive thinking",
         "summary": "5 уровней: low → max",
@@ -542,11 +562,11 @@
         ],
         "apiStatus": "independently observed; verify API support per model"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -582,7 +602,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://platform.claude.com/docs/en/models/overview",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "note": ""
     },
     {
@@ -914,7 +934,7 @@
       "family": "DeepSeek",
       "variant": "V4 Pro",
       "modelVersion": "deepseek-v4-pro",
-      "lifecycle": "redirected_alias",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "thinking",
         "summary": "non-reasoning / high / max",
@@ -932,12 +952,12 @@
         ],
         "apiStatus": "third-party benchmark observed; API support requires adapter validation"
       },
-      "apiAvailability": "routes to deepseek-flash since 2026-09-14",
+      "apiAvailability": "active; model ID deepseek-v4-pro",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
-      "note": "DeepSeek's September 2026 API change log says the former deepseek-v4-pro API name is routed to V4.1 Flash; it is not a distinct currently callable endpoint."
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "note": "Official DeepSeek docs list deepseek-v4-pro as a supported model; not a redirect to deepseek-flash."
     },
     {
       "id": "deepseek-v4.1-flash-old",
@@ -994,11 +1014,11 @@
         ],
         "apiStatus": "third-party benchmark observed; API support requires adapter validation"
       },
-      "apiAvailability": "active",
+      "apiAvailability": "active; public API ID deepseek-flash",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
       "note": "API alias deepseek-flash; версия 1017. Thinking mode и effort должны быть закреплены отдельно."
     },
     {
@@ -1260,7 +1280,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
       "note": ""
     },
     {
@@ -1288,11 +1308,11 @@
         ],
         "apiStatus": "provider/API surface dependent"
       },
-      "apiAvailability": "preview",
+      "apiAvailability": "preview; model ID gemini-3.1-pro-preview",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
       "note": ""
     },
     {
@@ -1320,11 +1340,11 @@
         ],
         "apiStatus": "provider/API surface dependent"
       },
-      "apiAvailability": "alias routes to Gemini 3.6 Flash",
+      "apiAvailability": "deprecated alias; requests route to gemini-3.6-flash",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
       "note": "API alias направляется на Gemini 3.6 Flash; не считать отдельными весами или отдельным результатом."
     },
     {
@@ -1358,7 +1378,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
       "note": ""
     },
     {
@@ -1392,7 +1412,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
       "note": ""
     },
     {
@@ -1420,11 +1440,11 @@
         ],
         "apiStatus": "provider/API surface dependent"
       },
-      "apiAvailability": "alias routes to Gemini 3.8 Flash",
+      "apiAvailability": "deprecated alias; requests route to gemini-3.8-flash",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
       "note": "API alias направляется на Gemini 3.8 Flash; не считать отдельными весами или отдельным результатом."
     },
     {
@@ -1456,7 +1476,7 @@
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
       "note": ""
     },
     {
@@ -1466,7 +1486,7 @@
       "family": "Gemini",
       "variant": "4 Argon",
       "modelVersion": "gemini-4-argon",
-      "lifecycle": "preview",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "dynamic thinking",
         "summary": "3 уровня: low / medium / high",
@@ -1480,12 +1500,12 @@
         "apiLevels": [],
         "apiStatus": "third-party observed effort menu; exact public API mapping unverified"
       },
-      "apiAvailability": "limited preview; not generally available",
+      "apiAvailability": "paid Gemini API tier; Interactions API model ID gemini-4-argon",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
-      "note": "Google's model card confirms Gemini 4 Argon; public access was phased and limited in the release notes. The displayed effort menu is external observation, not a confirmed public API parameter."
+      "source": "https://developers.googleblog.com/gemini-4-argon-for-robotics/",
+      "note": "Official Google launch post confirms paid-tier Gemini API availability."
     },
     {
       "id": "google-gemini-4-carbon",
@@ -1504,7 +1524,7 @@
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "unverified",
+      "apiAvailability": "Antigravity catalogue-only; public Gemini API model ID not verified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
@@ -1528,7 +1548,7 @@
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "unverified",
+      "apiAvailability": "Antigravity catalogue-only; public Gemini API model ID not verified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
@@ -1552,7 +1572,7 @@
         "apiLevels": [],
         "apiStatus": "unverified"
       },
-      "apiAvailability": "unverified",
+      "apiAvailability": "Antigravity catalogue-only; public Gemini API model ID not verified",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
@@ -1662,7 +1682,7 @@
       "family": "GPT",
       "variant": "4",
       "modelVersion": "gpt-4",
-      "lifecycle": "legacy",
+      "lifecycle": "retired",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1672,11 +1692,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "legacy / availability varies",
+      "apiAvailability": "shutdown",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
@@ -1686,7 +1706,7 @@
       "family": "GPT",
       "variant": "4 Turbo",
       "modelVersion": "gpt-4-turbo",
-      "lifecycle": "legacy",
+      "lifecycle": "retired",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1696,11 +1716,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "legacy / availability varies",
+      "apiAvailability": "shutdown 2026-10-23",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
@@ -1710,7 +1730,7 @@
       "family": "GPT",
       "variant": "4.1",
       "modelVersion": "gpt-4.1",
-      "lifecycle": "legacy",
+      "lifecycle": "deprecated",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1720,11 +1740,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "legacy / availability varies",
+      "apiAvailability": "deprecated; announced shutdown 2027-01-14",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
@@ -1734,7 +1754,7 @@
       "family": "GPT",
       "variant": "4o",
       "modelVersion": "gpt-4o",
-      "lifecycle": "legacy",
+      "lifecycle": "deprecated",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1744,11 +1764,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "legacy / availability varies",
+      "apiAvailability": "deprecated; announced shutdown 2027-01-14",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
@@ -1758,7 +1778,7 @@
       "family": "GPT",
       "variant": "5",
       "modelVersion": "gpt-5",
-      "lifecycle": "retired",
+      "lifecycle": "deprecated",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1768,11 +1788,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired in benchmark snapshot",
+      "apiAvailability": "deprecated; announced shutdown 2026-12-11",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
@@ -1782,7 +1802,7 @@
       "family": "GPT",
       "variant": "5.1",
       "modelVersion": "gpt-5.1",
-      "lifecycle": "retired",
+      "lifecycle": "deprecated",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1792,11 +1812,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired in benchmark snapshot",
+      "apiAvailability": "deprecated; model lifecycle listed in OpenAI catalogue",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
@@ -1806,7 +1826,7 @@
       "family": "GPT",
       "variant": "5.2",
       "modelVersion": "gpt-5.2",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1816,11 +1836,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired in benchmark snapshot",
+      "apiAvailability": "documented model; no shutdown announced in current deprecations list",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": ""
     },
     {
@@ -1830,7 +1850,7 @@
       "family": "GPT",
       "variant": "5.4",
       "modelVersion": "gpt-5.4",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1840,11 +1860,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired in benchmark snapshot",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": ""
     },
     {
@@ -1854,7 +1874,7 @@
       "family": "GPT",
       "variant": "5.5",
       "modelVersion": "gpt-5.5",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "none",
         "summary": "без отдельного переключателя",
@@ -1864,11 +1884,11 @@
         "apiLevels": [],
         "apiStatus": "не применяется"
       },
-      "apiAvailability": "retired in benchmark snapshot",
+      "apiAvailability": "active",
       "protocol": null,
       "supportsImages": false,
       "executionStatus": "catalogue_only",
-      "source": "https://llm-frontier.catalystneuro.com/models/",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": ""
     },
     {
@@ -1902,11 +1922,11 @@
         ],
         "apiStatus": "dated independent API inventory; verify exact current endpoint"
       },
-      "apiAvailability": "API доступность зависит от endpoint/даты",
+      "apiAvailability": "active",
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": "Уровни сохранены отдельно от уровней других поколений GPT."
     },
     {
@@ -1940,11 +1960,11 @@
         ],
         "apiStatus": "dated independent API inventory; verify exact current endpoint"
       },
-      "apiAvailability": "API доступность зависит от endpoint/даты",
+      "apiAvailability": "active",
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": "Уровни сохранены отдельно от уровней других поколений GPT."
     },
     {
@@ -1978,11 +1998,11 @@
         ],
         "apiStatus": "dated independent API inventory; verify exact current endpoint"
       },
-      "apiAvailability": "API доступность зависит от endpoint/даты",
+      "apiAvailability": "active",
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": "Уровни сохранены отдельно от уровней других поколений GPT."
     },
     {
@@ -2052,7 +2072,7 @@
       "family": "GPT",
       "variant": "6 Luna",
       "modelVersion": "gpt-6-luna",
-      "lifecycle": "legacy",
+      "lifecycle": "active",
       "reasoning": {
         "mode": "reasoning effort",
         "summary": "6 уровней: none → max",
@@ -2076,11 +2096,11 @@
         ],
         "apiStatus": "dated independent API inventory; verify exact current endpoint"
       },
-      "apiAvailability": "API доступность зависит от endpoint/даты",
+      "apiAvailability": "active",
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": ""
     },
     {
@@ -2156,8 +2176,32 @@
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": "Отдельная шкала Terra; не переносить на другие GPT-модели."
+    },
+    {
+      "id": "openai-gpt-6.1-sol",
+      "name": "GPT-6.1 Sol",
+      "org": "OpenAI",
+      "family": "GPT",
+      "variant": "6.1 Sol",
+      "modelVersion": "gpt-6.1-sol",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "not independently verified",
+        "summary": "Параметры reasoning не подтверждены для этой записи",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "not independently verified"
+      },
+      "apiAvailability": "active",
+      "protocol": "Responses API",
+      "supportsImages": true,
+      "executionStatus": "catalogue_only",
+      "source": "https://developers.openai.com/api/docs/models/all",
+      "note": "Officially listed model; kept catalogue-only until a dedicated runner adapter is configured."
     },
     {
       "id": "openai-gpt-6.2-astra",
@@ -2192,7 +2236,7 @@
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": ""
     },
     {
@@ -2228,7 +2272,7 @@
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/models/all",
       "note": ""
     },
     {
@@ -2262,7 +2306,7 @@
       "family": "o-series",
       "variant": "o3",
       "modelVersion": "o3",
-      "lifecycle": "retired",
+      "lifecycle": "deprecated",
       "reasoning": {
         "mode": "native reasoning / no confirmed effort selector",
         "summary": "отдельная шкала не подтверждена",
@@ -2272,11 +2316,11 @@
         "apiLevels": [],
         "apiStatus": "не установлено"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "deprecated; announced shutdown 2026-12-11",
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": "Точные уровни API не подтверждены в источнике отчёта."
     },
     {
@@ -2286,7 +2330,7 @@
       "family": "o-series",
       "variant": "o3-pro",
       "modelVersion": "o3-pro",
-      "lifecycle": "retired",
+      "lifecycle": "deprecated",
       "reasoning": {
         "mode": "native reasoning / no confirmed effort selector",
         "summary": "отдельная шкала не подтверждена",
@@ -2296,11 +2340,11 @@
         "apiLevels": [],
         "apiStatus": "не установлено"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "deprecated; announced shutdown 2026-12-11",
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://www.dydxfx.com/reports/2026-10-26-model-effort-benchmark.pdf",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
@@ -2320,11 +2364,11 @@
         "apiLevels": [],
         "apiStatus": "не установлено"
       },
-      "apiAvailability": "retired",
+      "apiAvailability": "shutdown 2026-10-23",
       "protocol": "Responses API",
       "supportsImages": true,
       "executionStatus": "catalogue_only",
-      "source": "https://developers.openai.com/api/docs/models",
+      "source": "https://developers.openai.com/api/docs/deprecations",
       "note": ""
     },
     {
