@@ -2737,3 +2737,20 @@ html[data-theme="holiday"] .chat-model-bar,html[data-theme="holiday"] .sb-bottom
   word-break: break-word;
 }
 .msg .bubble pre { overflow-x: auto; }
+
+/* WebKit needs an explicit paint boundary around long preformatted lines. */
+.msg .bubble pre {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  contain: paint;
+}
+.msg .bubble pre > code {
+  display: inline-block;
+  min-width: 100%;
+  max-width: none;
+  white-space: pre;
+}
