@@ -16,6 +16,7 @@ export function classifyProviderStatus(httpStatus,error){
  if(httpStatus>=200&&httpStatus<300)return 'ok';
  if(httpStatus===401||httpStatus===403)return 'auth_error';
  if(httpStatus===404)return 'model_not_found';
+ if(httpStatus===402)return 'plan_restricted';
  if(httpStatus===429)return 'rate_limited';
  if(httpStatus>=500)return 'provider_unavailable';
  if(httpStatus>=400)return 'request_rejected';
