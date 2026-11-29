@@ -67,9 +67,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
    check(escaped.length===0,viewport.name+': prose paints outside answer bubble: '+JSON.stringify(escaped.slice(0,4)));
   }
   await page.setViewportSize({width:320,height:720});await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));await page.waitForTimeout(120);
-  const enlarged=await page.evaluate(()=>({documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,composer:document.querySelector('#inputArea').getBoundingClientRect().toJSON(),send:document.querySelector('#sendBtn').getBoundingClientRect().toJSON()}));
+  const enlarged=await page.evaluate(()=>({width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,composer:document.querySelector('#inputArea').getBoundingClientRect().toJSON(),send:document.querySelector('#sendBtn').getBoundingClientRect().toJSON()}));
   check(enlarged.documentWidth<=321&&enlarged.bodyWidth<=321,'200% root text scaling causes horizontal overflow: '+JSON.stringify(enlarged));
-  check(enlarged.composer.bottom<=innerHeight+2&&enlarged.send.width>0&&enlarged.send.right<=innerWidth+1,'200% root text scaling makes composer unreachable: '+JSON.stringify(enlarged));
+  check(enlarged.composer.bottom<=enlarged.height+2&&enlarged.send.width>0&&enlarged.send.right<=enlarged.width+1,'200% root text scaling makes composer unreachable: '+JSON.stringify(enlarged));
   await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
   check(errors.length===0,'browser runtime errors: '+errors.join('; '));
   console.log('Deep responsive text-reflow matrix passed:',checks,'assertions across',viewports.length,'viewport profiles plus 200% text scaling.');
