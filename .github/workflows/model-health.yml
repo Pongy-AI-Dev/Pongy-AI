@@ -1,0 +1,40 @@
+name: Provider model health
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_api_requests:
+        description: Send one small live API request to each configured exact model (may incur provider usage).
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  provider-health:
+    if: ${{ inputs.confirm_api_requests == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Probe configured models
+        run: npm run benchmark:health -- --timeout 15000 --delay 250 --output provider-health.json
+        env:
+          PONGY_BENCH_API_KEY: ${{ secrets.PONGY_BENCH_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_BENCH_API_KEY: ${{ secrets.GEMINI_BENCH_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      - name: Upload provider health report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: provider-health-${{ github.run_id }}
+          path: provider-health.json
+          if-no-files-found: warn
+          retention-days: 7
