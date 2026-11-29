@@ -1,7 +1,35 @@
 [
   {
-    "id": "pongy-standard",
-    "label": "Pongy AI · Standard",
+    "id": "pongy-2-1-5-pro",
+    "label": "Pongy 2.1.5 Pro",
+    "model": "extra",
+    "baseUrl": "https://pongy-ai.devs.surf/v1",
+    "apiKeyEnv": "PONGY_BENCH_API_KEY",
+    "provider": "Pongy AI",
+    "comparisonMode": "product",
+    "plan": "Plus",
+    "maxTokens": 2048,
+    "temperature": 0,
+    "reasoningLevel": "middle",
+    "supportsImages": false
+  },
+  {
+    "id": "pongy-2-1-flash",
+    "label": "Pongy 2.1 Flash",
+    "model": "flash",
+    "baseUrl": "https://pongy-ai.devs.surf/v1",
+    "apiKeyEnv": "PONGY_BENCH_API_KEY",
+    "provider": "Pongy AI",
+    "comparisonMode": "product",
+    "plan": "Free",
+    "maxTokens": 2048,
+    "temperature": 0,
+    "reasoningLevel": "middle",
+    "supportsImages": false
+  },
+  {
+    "id": "pongy-2-free",
+    "label": "Pongy 2 Free",
     "model": "standard",
     "baseUrl": "https://pongy-ai.devs.surf/v1",
     "apiKeyEnv": "PONGY_BENCH_API_KEY",
@@ -11,7 +39,20 @@
     "maxTokens": 2048,
     "temperature": 0,
     "reasoningLevel": "middle",
-    "supportsImages": false,
-    "delayMs": 3200
+    "supportsImages": false
+  },
+  {
+    "id": "pongy-1-9-free-legacy",
+    "label": "Pongy 1.9 Free (legacy)",
+    "model": "low",
+    "baseUrl": "https://pongy-ai.devs.surf/v1",
+    "apiKeyEnv": "PONGY_BENCH_API_KEY",
+    "provider": "Pongy AI",
+    "comparisonMode": "product",
+    "plan": "Free · legacy",
+    "maxTokens": 2048,
+    "temperature": 0,
+    "reasoningLevel": "middle",
+    "supportsImages": false
   }
 ]
