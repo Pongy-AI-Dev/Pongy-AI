@@ -1,0 +1,5 @@
+task,owner,start_date,end_date,status
+Venue booking,Alex,2025-05-01,2025-05-03,Done
+Speaker confirmation,Blair,2025-05-02,2025-05-08,In progress
+Printed materials,Casey,2025-05-06,2025-05-10,Not started
+Accessibility review,Drew,2025-05-04,2025-05-07,Done

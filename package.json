@@ -12,7 +12,15 @@
     "check:release": "node tests/project-check.cjs --release",
     "build:pongx": "node scripts/build-pongx.cjs",
     "audit:project": "node scripts/audit-project.cjs",
-    "audit:project:json": "node scripts/audit-project.cjs --json"
+    "audit:project:json": "node scripts/audit-project.cjs --json",
+    "benchmark": "node benchmark/runner.mjs",
+    "test:benchmark": "node --test tests/benchmark-runner.test.js",
+    "benchmark:blind": "node benchmark/blind-review.mjs",
+    "benchmark:report": "node benchmark/report.mjs",
+    "benchmark:merge-review": "node benchmark/merge-reviews.mjs",
+    "benchmark:publish": "node benchmark/publish-results.mjs",
+    "benchmark:import": "node benchmark/external-suite.mjs --import",
+    "benchmark:external": "node benchmark/external-suite.mjs --run"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

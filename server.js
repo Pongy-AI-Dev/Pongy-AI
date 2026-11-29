@@ -788,6 +788,12 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  mountSpeechModels(app,moduleRoot,config.publicApiOrigin);
  mountAppDownloads(app,moduleRoot);
  for(const name of ['privacy','terms','about'])app.get('/'+name,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'public',name+'.html')));
+ app.get('/benchmark',(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'public','benchmark.html')));
+ app.get('/benchmark/public-results.json',(_req,res)=>res.type('application/json').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','public-results.json')));
+ app.get('/benchmark/model-catalog.json',(_req,res)=>res.type('application/json').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','model-catalog.json')));
+ app.get('/benchmark/methodology.md',(_req,res)=>res.type('text/markdown; charset=utf-8').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','METHODOLOGY.md')));
+ app.get('/benchmark/tasks.json',asyncRoute(async(_req,res)=>{const {benchmarkTasks}=await import('./benchmark/dataset.mjs');res.set('Cache-Control','no-store').json(benchmarkTasks.map(({reference,...task})=>task));}));
+ app.use('/benchmark/fixtures',express.static(path.join(moduleRoot,'benchmark','fixtures'),{dotfiles:'deny',index:false,fallthrough:true,setHeaders(res){res.setHeader('Cache-Control','public, max-age=3600');}}));
  app.use(express.static(path.join(moduleRoot,'public'),{dotfiles:'deny',index:'index.html',fallthrough:true,setHeaders(res,p){const name=path.basename(p);if(name.endsWith('.html')||name==='app.js'||name==='app.css')res.setHeader('Cache-Control','no-store');}}));
  app.use((_req,res)=>res.status(404).json({error:'Не найдено'}));
  app.use((err,_req,res,_next)=>{if(res.headersSent){res.end();return;}const status=err instanceof multer.MulterError?413:err.type==='entity.too.large'?413:err instanceof SyntaxError?400:err.status||500;if(status>=500&&publicErrorCode(err.code))console.warn('[service]',err.code);const friendly=/^(FIREBASE_|FIRESTORE_)/.test(err.code||'');res.status(status).json({error:friendly?'Что-то пошло не так. Попробуйте позже.':err.publicMessage?err.message:status>=500?'Сервис временно недоступен. Проверьте настройки сервера.':status===413?'Слишком большой запрос':status===400?'Некорректный запрос':err.message,...(publicErrorCode(err.code)?{code:err.code}:{})});});

@@ -1,0 +1,9 @@
+response_id,age_band,satisfaction_1_5,comment
+R01,18-24,5,Clear instructions
+R02,25-34,4,Helpful staff
+R03,18-24,3,Long waiting time
+R04,35-44,5,Easy booking
+R05,25-34,,No rating supplied
+R06,45-54,2,Room was noisy
+R07,35-44,4,Good follow-up
+R08,25-34,5,Clear instructions

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d13">
+<meta name="description" content="Pongy Benchmark — открытое сравнение AI API и точных моделей по качеству ответов, скорости и надёжности.">
+<meta property="og:title" content="Pongy Benchmark 1.0 — открытое сравнение ИИ">
+<meta property="og:description" content="Методология, шкалы оценки и сравнение AI-систем на едином наборе заданий.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/benchmark.css?v=1.0.0">
+<title>Pongy Benchmark 1.0 — AI Leaderboard</title>
+</head>
+<body>
+<div class="site-shell">
+<header class="topbar">
+ <a class="brand" href="/" aria-label="Pongy AI — главная"><img src="/app-logo-192.png" alt="" width="34" height="34"><span>Pongy <b>Benchmark</b></span><i>1.0</i></a>
+ <nav class="topnav" aria-label="Навигация">
+  <a href="#leaderboard">Рейтинг</a><a href="#modelCatalog">Каталог моделей</a><a href="#method">Методология</a><a href="#categories">Категории</a><a href="#scoring">Оценка</a><a href="/benchmark/tasks.json" target="_blank" rel="noopener">Задания ↗</a>
+ </nav>
+ <div class="top-actions"><span class="live-state"><span></span> PUBLIC EDITION</span><button id="themeToggle" class="icon-button" type="button" aria-label="Переключить тему">◐</button></div>
+</header>
+<main>
+<section class="hero">
+ <div class="hero-copy">
+  <div class="eyebrow"><span class="eyebrow-line"></span> ПУБЛИЧНОЕ СРАВНЕНИЕ AI-СИСТЕМ</div>
+  <h1>Кто справляется<br>с задачами <em>лучше?</em></h1>
+  <p class="hero-lead">Открытый бенчмарк для сравнения ИИ по качеству ответов, рассуждению, коду, работе с информацией и надёжности. Одна методология — одинаковые задания — прозрачная оценка.</p>
+  <div class="hero-actions"><a class="button button-primary" href="#leaderboard">Смотреть сравнение <span>↘</span></a><a class="button button-quiet" href="#method">Как считаем результаты</a></div>
+  <div class="hero-meta"><span><b>500</b> тестовых вариантов</span><span><b>10</b> категорий</span><span><b>5</b> критериев оценки</span></div>
+ </div>
+ <div class="hero-visual" aria-label="Иллюстрация шкалы бенчмарка">
+  <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+  <div class="score-core"><div class="core-label">PONGY BENCHMARK</div><div class="core-number">0<small>/9</small></div><div class="core-caption">VERIFIED SYSTEMS</div><div class="core-state">ПОКА НЕТ ПОЛНЫХ ОЦЕНОК</div></div>
+  <div class="float-tag tag-a"><span class="tag-dot purple"></span> Quality</div><div class="float-tag tag-b"><span class="tag-dot cyan"></span> Reasoning</div><div class="float-tag tag-c"><span class="tag-dot green"></span> Reliability</div>
+ </div>
+</section>
+<section class="stat-strip" aria-label="Параметры бенчмарка">
+ <div><span class="stat-label">ВЕРСИЯ</span><strong>1.0.0</strong><small>Public methodology</small></div>
+ <div><span class="stat-label">НАБОР ЗАДАНИЙ</span><strong>500</strong><small>Пилотные варианты</small></div>
+ <div><span class="stat-label">КАТЕГОРИИ</span><strong>10</strong><small>С разными весами</small></div>
+ <div><span class="stat-label">РЕЖИМ ОЦЕНКИ</span><strong>Blind review</strong><small>Слепая проверка ответов</small></div>
+</section>
+<section class="section" id="leaderboard">
+ <div class="section-heading"><div><div class="eyebrow">01 / LEADERBOARD</div><h2>Сравнение AI-систем</h2><p>Два отдельных режима: сравнение API-сервисов и конкретных базовых моделей. Для каждой модели фиксируются семейство, доступность API и собственные уровни размышления; шкалы разных производителей не приравниваются друг к другу. Это не рейтинг пользовательских веб-приложений.</p></div><div class="heading-note"><span class="status-pill status-pending">● Рейтинг формируется</span><span class="tiny-note">Пока нет подтверждённых результатов</span></div></div>
+ <div class="leaderboard-layout">
+  <aside class="model-picker">
+   <div class="picker-head"><strong>Участники сравнения</strong><span id="selectedCount" aria-live="polite" aria-atomic="true">0</span></div><div class="comparison-mode" role="group" aria-label="Режим сравнения"><button type="button" class="active" data-mode="product" aria-pressed="true">Сервисы / API</button><button type="button" data-mode="model" aria-pressed="false">Базовые модели</button></div>
+   <div id="modelList" class="model-list">
+    <div class="loading-line">Загружаем список систем…</div>
+   </div>
+   <div class="picker-foot">Можно выбрать любое количество систем одновременно. В режиме «Базовые модели» показаны семейство, точный API ID и настройки размышления. Выбирай участников с одинаково зафиксированными условиями.</div>
+  </aside>
+  <div class="leaderboard-main">
+   <div class="chart-toolbar"><div><strong>Общий балл</strong><span>Шкала качества · 0–100</span></div><div class="chart-legend"><span><i class="legend-dot quality"></i> Качество ответа</span></div></div>
+   <div class="score-chart" id="scoreChart" role="img" aria-label="Сравнительная диаграмма пока без опубликованных результатов">
+    <div class="chart-axis"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div><div class="chart-grid"><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="chart-empty"><span class="empty-icon">◷</span><strong>Результаты ещё не опубликованы</strong><p>Здесь появятся баллы систем после полного прогона и слепой оценки.</p></div></div>
+   </div>
+   <div class="chart-foot"><span>Баллы качества не смешиваются со скоростью.</span><span>— означает «нет проверенных данных»</span></div><div class="metric-explainer"><div><b>Качество</b><span>Оценка ответов после слепой проверки, 0–100.</span></div><div><b>Надёжность</b><span>Доля успешных запросов; отдельно считаются тайм-ауты, HTTP-ошибки, лимиты запросов и пустые ответы.</span></div><div><b>Скорость</b><span>Медиана и p95 полного ответа и времени до первого токена (TTFT).</span></div></div>
+   <div class="comparison-table-wrap"><table class="comparison-table" aria-label="Сравнение AI-систем по качеству и скорости"><thead><tr><th>Место</th><th>Система</th><th>Модель / версия</th><th>Тариф</th><th>Общий балл</th><th>Успешные запросы</th><th>Ошибки</th><th>Медиана</th><th>p95</th><th>Медиана TTFT</th><th>p95 TTFT</th></tr></thead><tbody id="comparisonRows" aria-live="polite"><tr><td colspan="11" class="table-empty">Выбери системы слева. Подтверждённых баллов пока нет.</td></tr></tbody></table></div>
+  </div>
+ </div>
+ <div class="notice-bar"><span class="notice-icon">i</span><p><b>Статус пилота:</b> подтверждённых баллов пока нет. В наборе 500 заданий. 50 заданий по документам и 40 по изображениям используют общие синтетические файлы. PDF передаётся через общий текстовый sidecar; CSV и Markdown — как исходный текст. Изображения отправляются как PNG. Поддержку изображений нужно явно включить для выбранной модели/API. Если модель не принимает изображения, такие попытки помечаются «не поддерживается», а не получают выдуманный балл. Набор остаётся пилотным и проходит независимую редакторскую проверку.</p></div>
+</section>
+<section class="section" id="modelCatalog">
+ <div class="section-heading"><div><div class="eyebrow">MODEL CATALOG</div><h2>Модели для будущих прогонов</h2><p>Здесь перечислены точные API ID и заявленные режимы. Это справочник кандидатов, не рейтинг и не подтверждение результатов. Перед прогоном параметры должны поддерживаться адаптером и проверяться тестовым запросом.</p></div><div class="heading-note"><span class="status-pill status-pending">● Каталог · без баллов</span></div></div>
+ <div id="modelCatalogList" class="model-catalog-grid" aria-live="polite"><div class="loading-line">Загружаем каталог моделей…</div></div>
+ <div id="retiredModelAliases" class="catalog-alias-note"></div>
+</section>
+<section class="section" id="categories">
+ <div class="section-heading"><div><div class="eyebrow">02 / TEST COVERAGE</div><h2>Что именно проверяем</h2><p>Десять направлений покрывают разные типы задач. Ширина полосы показывает вес категории в итоговом результате, а не текущую оценку модели.</p></div></div>
+ <div class="category-layout"><div id="categoryList" class="category-list"></div><aside class="category-side"><div class="side-card"><div class="side-card-label">ВЕСА КАТЕГОРИЙ</div><div class="weight-total">100<small>%</small></div><p>Итоговый рейтинг учитывает все категории. Частичные результаты не превращаются в общий балл.</p><div class="weight-bar" id="weightBar"></div><div class="side-foot">Полная методология описывает наборы, ограничения и правила публикации.</div></div></aside></div>
+ <div class="category-comparison"><div class="comparison-subhead"><strong>Сравнение по категориям</strong><span>Шкала 0–100 · только проверенные баллы</span></div><div id="categoryComparison" class="category-comparison-list" aria-live="polite"><p class="comparison-empty">Категориальные результаты появятся после проверки ответов.</p></div></div>
+</section>
+<section class="section scoring-section" id="scoring">
+ <div class="section-heading"><div><div class="eyebrow">03 / SCORING SYSTEM</div><h2>Прозрачная шкала оценки</h2><p>Каждый ответ оценивается по пяти критериям. Два независимых проверяющих не знают, какая система дала ответ.</p></div></div>
+ <div class="scoring-grid">
+  <div class="scale-card"><div class="scale-card-head"><strong>Шкала ответа</strong><span>0–5 баллов</span></div><div class="scale-ruler"><div class="ruler-track"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ruler-labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div><div class="scale-descriptions"><div><b>0</b><span>Нет ответа или полностью неверно</span></div><div><b>1</b><span>Критические ошибки</span></div><div><b>2</b><span>Частично верно, есть пробелы</span></div><div><b>3</b><span>В целом верно, но есть недочёты</span></div><div><b>4</b><span>Верно, только мелкие замечания</span></div><div><b>5</b><span>Полностью выполнено</span></div></div></div>
+  <div class="criteria-card"><div class="scale-card-head"><strong>Критерии качества</strong><span>Вес внутри ответа</span></div><div id="dimensionList" class="dimension-list"></div><div class="formula-box"><span>ФОРМУЛА ОТВЕТА</span><strong>Среднее 5 критериев × 20</strong><small>Результат каждого задания: от 0 до 100.</small></div></div>
+ </div>
+ <div class="overall-formula"><div><span>ИТОГОВЫЙ РЕЙТИНГ</span><strong>Взвешенное среднее категорий</strong><small>Публикуется только при наличии проверенных результатов по всем 10 категориям.</small></div><div class="formula-mark">Σ <small>× веса</small></div></div>
+ <div class="dimension-comparison"><div class="comparison-subhead"><strong>Сравнение по критериям качества</strong><span>Шкала 0–100 · количество проверенных ответов</span></div><div id="dimensionComparison" class="dimension-comparison-list" aria-live="polite"><p class="comparison-empty">Баллы по критериям появятся после слепой проверки.</p></div></div>
+</section>
+<section class="section" id="method">
+ <div class="section-heading"><div><div class="eyebrow">04 / METHODOLOGY</div><h2>Как устроен тест</h2><p>Публичные правила нужны, чтобы результаты можно было проверить, повторить и корректно интерпретировать.</p></div><div class="method-links"><a class="text-link" href="/benchmark/methodology.md" target="_blank" rel="noopener">Полная методология ↗</a><a class="text-link" href="/benchmark/tasks.json" target="_blank" rel="noopener">Открыть тестовый набор ↗</a></div></div>
+ <div class="method-steps">
+  <article><span>01</span><h3>Одинаковые задания</h3><p>Системы получают одинаковые запросы и байты синтетических файлов. Текст документов передаётся по единому текстовому эталону; PNG отправляется моделям с явно подтверждённой поддержкой изображений.</p></article>
+  <article><span>02</span><h3>Фиксация условий</h3><p>Фиксируем точный ID и версию модели, API-тариф, endpoint, параметры генерации, лимиты, тайм-ауты и число повторов.</p></article>
+  <article><span>03</span><h3>Слепая проверка</h3><p>Ответы получают нейтральные метки. Два проверяющих выставляют оценки по одной рубрике.</p></article>
+  <article><span>04</span><h3>Отдельные метрики</h3><p>Качество, скорость и надёжность публикуются раздельно — быстрая модель не получает бонус за неверный ответ.</p></article>
+ </div>
+ <div class="method-bottom"><div><strong>Не смешиваем продукт и базовую модель</strong><p>Pongy AI — продукт с собственными режимами и маршрутизацией. Поэтому отдельно фиксируем сравнение готовых продуктов и сравнение одной и той же базовой модели через разные интерфейсы.</p></div><div><strong>Пилотная версия</strong><p>Банк 1.0 содержит варианты на основе повторяющихся шаблонов. До итогового публичного рейтинга необходимы редакторская проверка, устранение дублей и поддержка файловых тестов.</p></div></div>
+</section>
+<section class="final-cta"><div class="eyebrow">PONGY BENCHMARK 1.0</div><h2>Сравнение должно быть честным.</h2><p>Без придуманных цифр, скрытых условий и заранее выбранного победителя.</p><a class="button button-primary" href="#leaderboard">Вернуться к сравнению ↑</a></section>
+</main>
+<footer><a href="/">Pongy AI</a><span>Public Benchmark · v1.0.0 · Разработан командой Pongy AI; не является независимой сертификацией</span><a href="/benchmark/methodology.md">Методология</a></footer>
+</div>
+<script src="/benchmark.js?v=1.0.0" defer></script>
+</body></html>

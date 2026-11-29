@@ -31,3 +31,19 @@ native/**/build/
 
 # Local verification logs
 .quality-logs/
+# Local benchmark credentials and generated results
+benchmark/targets.local.json
+benchmark-results.jsonl
+benchmark-report.json
+
+# Blind review mapping is private
+blind-review.jsonl
+reviewer-*.jsonl
+benchmark-blind-key.json
+benchmark-results.reviewed.jsonl
+benchmark-report.reviewed.json
+
+# External dataset downloads and generated objective runs stay local
+benchmark/external-cache/
+benchmark-external-results.jsonl
+benchmark-external-report.json
