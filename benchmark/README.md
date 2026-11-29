@@ -106,3 +106,14 @@ npm run benchmark:external -- --limit 100 --confirm-full
 ```
 
 The external runner defaults to the Pongy Standard API target only. Set `PONGY_BENCH_API_KEY` locally; no key is stored in this repository. Pongy's own `reasoningLevel` is passed separately from any provider's effort labels. External results are written to separate local files and do not overwrite the public leaderboard. IFEval is registered as a future suite, but is not advertised as executable until its official strict/loose evaluator is implemented. External model leaderboard scores are never copied into Pongy results.
+
+
+## External leaderboard references
+
+The public benchmark page also displays a separate snapshot of nine external benchmark leaderboards: MMLU-Pro, GPQA Diamond, AIME 2025, MMMU-Pro, Humanity's Last Exam, SWE-bench Verified, Terminal-Bench 2.1, LMArena Text English, and LiveCodeBench. The snapshot is stored in `benchmark/external/leaderboards.json` with source URL, snapshot/evaluation date, metric, configuration caveat and provenance status for each row.
+
+These values are reference observations only. They are never copied into `benchmark/public-results.json`, never treated as Pongy scores, and never averaged across unlike scales. Arena Elo measures human preference; SWE-bench and Terminal-Bench measure agent-plus-harness systems; vision and coding tests need their corresponding input/execution harnesses.
+
+Pongy reruns must use the same public task split and scoring rules wherever an executable adapter exists. At this snapshot, the MMLU-Pro importer is implemented; GPQA Diamond and AIME need importers, MMMU-Pro needs a verified image-capable route, and HLE needs its official answer extractor/judge. SWE-bench and Terminal-Bench require isolated agent environments; LiveCodeBench requires a code sandbox and hidden tests; LMArena cannot be replayed as a model-only test because its score comes from human pairwise votes. Do not mark any of these as Pongy-run until a real run is recorded.
+
+The local Pongy API run uses a personal API key created in account settings. Set it as `PONGY_BENCH_API_KEY` in the local environment; never commit it or paste it into chat. The current development workstation has no such environment variable, so no paid or authenticated requests have been sent.
