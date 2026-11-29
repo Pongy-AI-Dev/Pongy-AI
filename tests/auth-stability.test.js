@@ -15,7 +15,7 @@ test('verified Firebase sessions remain usable during a Firestore outage and log
  const config=loadConfig(env,dir);
  let firestoreStatus=503;
  const fetchImpl=async(url)=>{
-  if(String(url).includes('securetoken.googleapis.com'))return Response.json({id_token:'verified-id-token',refresh_token:'verified-refresh-token',expires_in:'3600',user_id:'firebase-user-1'});
+  if(String(url).includes('securetoken.googleapis.com'))return Response.json({id_token:'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.'+Buffer.from(JSON.stringify({aud:'fixture-project',iss:'https://securetoken.google.com/fixture-project',sub:'firebase-user-1'})).toString('base64url')+'.fixture-signature',refresh_token:'verified-refresh-token',expires_in:'3600',user_id:'firebase-user-1'});
   if(String(url).includes('identitytoolkit.googleapis.com/v1/accounts:lookup'))return Response.json({users:[{localId:'firebase-user-1',email:'fixture@example.test',emailVerified:true,createdAt:'1700000000000'}]});
   if(String(url).includes('firestore.googleapis.com'))return Response.json({error:{message:'unavailable'}},{status:firestoreStatus});
   throw Error('Unexpected fixture request '+url);
