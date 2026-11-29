@@ -17,7 +17,8 @@ const zip=new yazl.ZipFile();
 for(const relative of entries){
  const file=path.join(project,...relative.split('/'));
  if(!fs.existsSync(file)||!fs.statSync(file).isFile())throw new Error('Missing PongX package file: '+relative);
- zip.addFile(file,relative,{mtime:new Date('2026-01-01T00:00:00.000Z'),mode:0o100644});
+ const normalized=Buffer.from(fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n'),'utf8');
+ zip.addBuffer(normalized,relative,{mtime:new Date('2026-01-01T00:00:00.000Z'),mode:0o100644});
 }
 zip.end();
 (async()=>{
