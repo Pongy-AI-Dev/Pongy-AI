@@ -432,7 +432,7 @@ html[data-theme="holiday"] #settingsModal .appearance-select-trigger:hover{backg
 #inputInner>.modes .mode-btn{min-height:33px;padding:6px 10px;border-radius:10px;font-size:12px}
 #inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning,#nativeUpdateNotice,#pinnedMessages){position:relative;box-sizing:border-box;width:100%;max-width:100%;margin:0!important;padding:8px 14px!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;line-height:1.4}
 #inputInner>.input-box{position:relative;box-sizing:border-box;width:100%;margin:0!important;padding:7px 8px 9px!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-#inputInner .pongy-dismiss{top:50%;right:9px;transform:translateY(-50%)}
+
 #chatModelBar{display:flex;align-items:center;justify-content:flex-start;gap:11px;min-height:42px;padding:5px 16px;flex-wrap:wrap}
 #chatModelBar #smartBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:31px;padding:5px 9px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--fg2);font-size:12px}
 #chatModelBar #smartBtn.active{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 10%,var(--bg2));color:var(--accent)}

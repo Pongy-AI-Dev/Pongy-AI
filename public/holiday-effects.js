@@ -83,7 +83,7 @@
     else{if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(canvas){canvas.hidden=true;ctx.clearRect(0,0,innerWidth,innerHeight);}flakes=[];targets=[];piles=new WeakMap();}
   }
   function installDismissButtons(){
-    var selectors=['#chatLimitNotice','#nativeUpdateNotice','#serviceWarning','#pinnedMessages','[data-dismissible]'];
+    var selectors=['#chatLimitNotice','#nativeUpdateNotice','#pinnedMessages','[data-dismissible]:not(#serviceWarning)'];
     function add(el){
       if(!el||el.hidden||el.querySelector(':scope > .pongy-dismiss'))return;
       var b=document.createElement('button');b.type='button';b.className='pongy-dismiss';b.setAttribute('aria-label','Close notice');b.title='Close';
