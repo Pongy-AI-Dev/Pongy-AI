@@ -101,7 +101,7 @@ test("runner loads shared fixtures and uses provider-specific image payloads",()
  const runner=fs.readFileSync(path.join(root,"benchmark/runner.mjs"),"utf8");
  assert.match(runner,/function loadFixture/);
  assert.match(runner,/supportsImages!==true/);
- assert.match(runner,/image_url:\\{url:"data:"\\+fixture\\.mime\\+";base64,"\\+fixture\\.data\\}\\}/);
+ assert.match(runner,/image_url:\{url:"data:"\+fixture\.mime\+";base64,"\+fixture\.data\}\}/);
  assert.match(runner,/media_type:fixture\.mime/);
  assert.doesNotMatch(runner,/tasks=tasks\.filter\(t=>!t\.fixtureRequired\)/);
 });
@@ -187,7 +187,7 @@ test("summary ignores unrecognized task IDs and duplicate repeat numbers",()=>{
 });
 
 test("public publisher includes real metrics for newly compared base models",()=>{
- const current={status:"pilot",asOf:null,runs:0,overallScore:null,categories:[{id:"MAT"}],models:[]};
+ const current={status:"pilot",asOf:null,runs:0,overallScore:null,categories:[{id:"MAT"}],dimensions:[{id:"correctness"},{id:"completeness"},{id:"instructionFollowing"},{id:"clarity"},{id:"usefulness"}],models:[]};
  const report={generatedAt:"2026-11-28T20:00:00.000Z",systems:{
   "gpt-exact-id":{label:"GPT exact model",provider:"OpenAI",model:"gpt-exact-id",comparisonMode:"model",allCategoriesScored:false,qualityScore:null,successRate:99,medianLatencyMs:800,p95LatencyMs:1400,medianTtftMs:300,p95TtftMs:500,attempts:60,dimensionScores:{correctness:{score:92,reviewedAnswers:12}},categories:{MAT:{score:88,taskCoverage:25,expectedTasks:40,fullyRepeated:false}}}
  }};
@@ -231,7 +231,7 @@ test("base-model target template maps to public candidate IDs",()=>{
  const targets=JSON.parse(fs.readFileSync(path.join(root,"benchmark/targets.models.example.json"),"utf8"));
  const data=JSON.parse(fs.readFileSync(path.join(root,"benchmark/public-results.json"),"utf8"));
  assert.deepEqual(targets.map(x=>x.id),data.models.filter(x=>x.comparisonMode==="model").map(x=>x.id));
- assert.ok(targets.every(x=>x.comparisonMode==="model"&&x.model==="SET_EXACT_MODEL_ID"));
+ assert.ok(targets.every(x=>x.comparisonMode==="model"&&typeof x.model==="string"&&x.model!=="SET_EXACT_MODEL_ID"));assert.deepEqual(targets.map(x=>x.model),data.models.filter(x=>x.comparisonMode==="model").map(x=>x.modelVersion));
 });
 
 test("fixture coverage is explicit and all task rows have a declared execution path",()=>{
