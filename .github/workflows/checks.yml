@@ -137,7 +137,7 @@ jobs:
       - name: Install Chromium
         run: node node_modules/playwright/cli.js install --with-deps chromium
       - name: Run dedicated cross-account browser journey
-        run: node tests/account-boundary-browser-ui.cjs
+        run: node tests/account-boundary-browser.cjs
         env:
           BROWSER_ENGINE: chromium
   all-checks:
