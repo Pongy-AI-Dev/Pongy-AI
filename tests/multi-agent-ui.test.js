@@ -1,5 +1,6 @@
 
 import test from 'node:test';
+import {shouldUseMultiAgent} from '../lib/model-policy.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,11 @@ const history=fs.readFileSync(path.join(root,'public/local-history.js'),'utf8');
 test('manual multi-agent control is removed and complex or coding tasks are routed automatically',()=>{
  assert.doesNotMatch(html,/id="multiAgentBtn"/);
  assert.doesNotMatch(app,/multiAgentBtn|state\.multiAgent/);
- assert.match(ai,/const multiAgentRequested=profile!=='guest'&&\['complex','coding'\]\.includes\(profile\)/);
+ assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);
+ assert.equal(shouldUseMultiAgent('complex','Россия, математика 5 класс номер 345'),false);
+ assert.equal(shouldUseMultiAgent('complex','Подробно исследуй и сравни несколько архитектурных решений с проверкой рисков и ограничений.'),true);
+ assert.equal(shouldUseMultiAgent('coding','Write a small function'),true);
+ assert.equal(shouldUseMultiAgent('guest','Write a complex Python project'),false);
  assert.match(policy,/return 'coding'/);
  assert.match(policy,/'complex':'general'/);
 });
