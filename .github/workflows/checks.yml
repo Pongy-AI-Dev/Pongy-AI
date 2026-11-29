@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pongy-checks-${{ github.head_ref || github.ref_name }}
+  group: pongy-checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   structure:
