@@ -569,7 +569,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   if(req.body.voiceMode===true){req.body.smart=false;req.body.siteContext={...req.body.siteContext,reasoningLevel:'low'};}
   const ownApi=userApi.read(req.user.id),requestAI=ownApi?userApi.engine(ownApi):ai;if(ownApi&&req.body.mode==='image')return res.status(400).json({error:'Личный API подключён к текстовой модели. Для генерации изображений Pongy отключите личный API.',code:'USER_API_IMAGE_UNSUPPORTED'});
   req.selectedExtensions=extensions.selection(req.user.id,req.body.extensions);
-  const notificationPrefs=await getRecord(req,'preferences','main');
+  let notificationPrefs={};try{notificationPrefs=await getRecord(req,'preferences','main')||{};}catch(error){if(!['FIRESTORE_UNAVAILABLE','FIRESTORE_NOT_CONFIGURED'].includes(error?.code))throw error;console.warn('[chat] Firestore preferences unavailable; continuing with safe defaults');}
   res.once('finish',()=>{if(res.statusCode>=500)try{reminders.enqueueNotification(req.user.id,'error',req.body.locale,undefined,notificationPrefs?.notifications===true);void reminders.tick().catch(()=>{});}catch(_){}});
   if((config.maintenanceMode||control.state().maintenance||control.state().disabled)&&!isDeveloper(req.user))return res.status(503).json({error:'Maintenance',code:'MAINTENANCE'});
   const blockedDevice=deviceRestriction(req,req.user);if(blockedDevice)return res.status(403).json({error:'Доступ к ИИ на этом устройстве временно заблокирован. Смена аккаунта не снимает ограничение. Подайте апелляцию в поддержку.',code:'DEVICE_MODERATION_BLOCKED',until:blockedDevice.blocked_until});const moderationAccess=moderation.access(req.user.id);if(moderationAccess.banned||moderationAccess.restricted)return res.status(403).json({error:moderationAccess.banned?'Аккаунт заблокирован за нарушение правил пользования. Подайте апелляцию.':'Вам временно ограничен доступ к ИИ за нарушение правил пользования.',code:moderationAccess.banned?'MODERATION_BANNED':'AI_ACCESS_RESTRICTED'});
@@ -579,7 +579,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   const project=projectId?await workspaces.projectContext(req,projectId):null;
   if(projectId&&!project)return res.status(404).json({error:'Project not found',code:'PROJECT_NOT_FOUND'});
   req.activeProject=project;
-  const savedChat=validId(req.body.chatId)?await getRecord(req,'chats',req.body.chatId):null;
+  let savedChat=null;if(validId(req.body.chatId)){try{savedChat=await getRecord(req,'chats',req.body.chatId);}catch(error){if(!['FIRESTORE_UNAVAILABLE','FIRESTORE_NOT_CONFIGURED'].includes(error?.code))throw error;console.warn('[chat] Cloud chat history unavailable; using only the messages supplied with this request');}}
   if(savedChat&&(savedChat.project_id??null)!==(project?.id??null))return res.status(409).json({error:'Chat belongs to another project',code:'CHAT_PROJECT_MISMATCH'});
   req.savedChat=savedChat;
   const attachmentIds=[...(Array.isArray(req.body.attachments)?req.body.attachments:[]),...input.flatMap(m=>Array.isArray(m?.attachments)?m.attachments:[]),...(savedChat?.messages||[]).flatMap(m=>(m.attachments||[]).map(f=>f.id))].filter(validId);
