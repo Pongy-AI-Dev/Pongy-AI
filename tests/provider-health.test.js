@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {classifyProviderStatus,probeTarget,runHealthChecks,parseArgs} from '../benchmark/provider-health.mjs';
 
 const openai={id:'openai-test',provider:'OpenAI',model:'fixture-model',baseUrl:'https://api.example.test/v1',apiKeyEnv:'OPENAI_API_KEY'};
@@ -9,6 +10,7 @@ test('provider health classifies model/API failures as diagnostic statuses',()=>
  assert.equal(classifyProviderStatus(401),'auth_error');
  assert.equal(classifyProviderStatus(403),'auth_error');
  assert.equal(classifyProviderStatus(404),'model_not_found');
+ assert.equal(classifyProviderStatus(402),'plan_restricted');
  assert.equal(classifyProviderStatus(429),'rate_limited');
  assert.equal(classifyProviderStatus(503),'provider_unavailable');
  assert.equal(classifyProviderStatus(400),'request_rejected');
@@ -85,4 +87,23 @@ test('health CLI validates safe bounded options',()=>{
  assert.deepEqual(parseArgs(['--timeout','5000','--delay','0','--output','health.json']),{timeout:5000,delay:0,output:'health.json'});
  assert.throws(()=>parseArgs(['--timeout','10']),/between 1000 and 120000/);
  assert.throws(()=>parseArgs(['--unknown','x']),/Unknown option/);
+});
+
+const pongyTargets=JSON.parse(fs.readFileSync(new URL('../benchmark/targets.pongy.example.json',import.meta.url),'utf8'));
+test('Pongy provider health covers all four selectable model tiers through direct API calls',async()=>{
+ assert.deepEqual(pongyTargets.map(target=>target.model),['extra','flash','standard','low']);
+ assert.deepEqual(pongyTargets.map(target=>target.id),['pongy-2-1-5-pro','pongy-2-1-flash','pongy-2-free','pongy-1-9-free-legacy']);
+ const calls=[];
+ const report=await runHealthChecks(pongyTargets,{env:{PONGY_BENCH_API_KEY:'fixture-pongy-key'},delayMs:0,fetchImpl:async(url,options)=>{
+  const body=JSON.parse(options.body);calls.push({url,model:body.model});
+  if(body.model==='extra')return Response.json({error:{message:'Plus subscription required'}},{status:402});
+  return Response.json({choices:[{message:{content:'pongy-health-ok'}}]});
+ }});
+ assert.equal(report.targetCount,4);
+ assert.deepEqual(calls.map(row=>row.model),['extra','flash','standard','low']);
+ assert(calls.every(row=>row.url==='https://pongy-ai.devs.surf/v1/chat/completions'));
+ assert.equal(report.counts.ok,3);
+ assert.equal(report.counts.plan_restricted,1);
+ assert.equal(report.results.find(row=>row.id==='pongy-2-1-5-pro').status,'plan_restricted');
+ assert.equal(JSON.stringify(report).includes('fixture-pongy-key'),false);
 });
