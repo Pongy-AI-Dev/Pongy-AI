@@ -688,7 +688,7 @@ if(!resumeTarget)c.messages=c.messages.concat([{role:'user',text:text,createdAt:
 c.updatedAt=Date.now();
 syncChat(c);state.streaming=true;state.streamingChatId=chatId;window.dispatchEvent(new CustomEvent('pongy-chat-generation',{detail:{chatId:chatId,active:true}}));window.PongyVoiceMode?.pending(chatId);
 state.excluded=[];
-renderChats();renderMessages();updateTitle();updateSend();$('messages').scrollTop=$('messages').scrollHeight;requestAnimationFrame(function(){if(state.streaming&&state.streamingChatId===chatId)smoothFollowOutput()}); // Keep the new message anchored after layout settles.
+renderChats();renderMessages();updateTitle();updateSend();var messageArea=$('messages');stopFollowOutput();messageArea.scrollTop=messageArea.scrollHeight;requestAnimationFrame(function(){messageArea.scrollTop=messageArea.scrollHeight;if(state.streaming&&state.streamingChatId===chatId)smoothFollowOutput()}); // Anchor a newly sent message after the DOM has settled, even if the user was reading older messages.
 
 
 var system='You are Pongy, a kind personal assistant. '+(settings.nickname?'The user\'s name is '+settings.nickname+'. ':'')+(opts.smart?'Think step by step. ':'Answer briefly. ')+(opts.search?'Do not claim to have performed a web search.':'');
@@ -728,7 +728,7 @@ syncChat(cc);
 }
 state.streaming=false;state.abort=null;state.streamingChatId=null;window.dispatchEvent(new CustomEvent('pongy-chat-generation',{detail:{chatId:chatId,active:false}}));
 if(queuedSiteActions){var applyQueue=queuedSiteActions.splice(0);Promise.resolve().then(async function(){for(var i=0;i<applyQueue.length;i++){try{applyQueue[i].applied=!!(await applySiteAction(applyQueue[i]))}catch(e){applyQueue[i].applied=false}}var updated=chats.find(function(x){return x.id===chatId});if(updated){syncChat(updated);if(activeId===chatId)renderMessages()}})}
-void window.PongySettings?.refreshUsage();renderChats();renderMessages();updateTitle();updateSend();var messageArea=$('messages');if(messageArea)messageArea.scrollTop=messageArea.scrollHeight;if(last&&last.role==='assistant')window.PongyVoiceMode?.answer({chatId:chatId,text:last.text,error:!!last.meta?.error,interrupted:!!last.meta?.interrupted});
+void window.PongySettings?.refreshUsage();renderChats();renderMessages();updateTitle();updateSend();var messageArea=$('messages');if(messageArea){stopFollowOutput();messageArea.scrollTop=messageArea.scrollHeight;requestAnimationFrame(function(){if(messageArea.dataset.chatId===chatId&&!state.streaming){messageArea.scrollTop=messageArea.scrollHeight;requestAnimationFrame(function(){if(messageArea.dataset.chatId===chatId&&!state.streaming)messageArea.scrollTop=messageArea.scrollHeight;});}});}if(last&&last.role==='assistant')window.PongyVoiceMode?.answer({chatId:chatId,text:last.text,error:!!last.meta?.error,interrupted:!!last.meta?.interrupted});
 }
 
 // Reminder commands prepare a local form, not an AI promise or a scheduled mutation.
