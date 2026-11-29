@@ -117,3 +117,20 @@ These values are reference observations only. They are never copied into `benchm
 Pongy reruns must use the same public task split and scoring rules wherever an executable adapter exists. At this snapshot, the MMLU-Pro importer is implemented; GPQA Diamond and AIME need importers, MMMU-Pro needs a verified image-capable route, and HLE needs its official answer extractor/judge. SWE-bench and Terminal-Bench require isolated agent environments; LiveCodeBench requires a code sandbox and hidden tests; LMArena cannot be replayed as a model-only test because its score comes from human pairwise votes. Do not mark any of these as Pongy-run until a real run is recorded.
 
 The local Pongy API run uses a personal API key created in account settings. Set it as `PONGY_BENCH_API_KEY` in the local environment; never commit it or paste it into chat. The current development workstation has no such environment variable, so no paid or authenticated requests have been sent.
+
+
+## Provider availability checks (separate from benchmark scoring)
+
+The lightweight provider-health probe checks the eight currently configured exact endpoints: Pongy Standard plus seven underlying-model candidates across OpenAI, Google, Anthropic and DeepSeek. It sends one short text request per configured target (16-token output cap), sequentially, with a bounded timeout and no retries. It does not run the 500-task benchmark, assign quality scores, or publish leaderboard data.
+
+Run locally after setting the corresponding environment variables:
+
+```bash
+npm run benchmark:health -- --timeout 15000 --delay 250 --output provider-health.json
+```
+
+The default target list is targets.pongy.example.json plus targets.models.example.json. Missing credentials are recorded as not_configured. Provider/model outcomes such as model_not_found, auth_error, rate_limited, provider_unavailable, timeout, network_error, request_rejected and empty_response are diagnostic statuses; they do not make the command fail. Invalid local configuration or inability to write the report still fails the command.
+
+GitHub Actions also exposes a manual Provider model health workflow. It requires the explicit confirm_api_requests checkbox because live requests may count against provider usage. Add the relevant API credentials as repository Actions secrets; the workflow never prints or stores their values and uploads only a redacted status report as a short-lived artifact. The normal PR CI does not send paid model requests.
+
+These probes verify current API reachability for the eight configured targets only. The remaining catalogue entries are still catalogue_only until their exact IDs, provider protocol and request parameters are verified; they must not be reported as tested or available merely because they appear in the catalogue.
