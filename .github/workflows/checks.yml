@@ -73,6 +73,8 @@ jobs:
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=pongy_test_sink
           pactl set-default-sink pongy_test_sink
+          pactl load-module module-null-source source_name=pongy_test_source
+          pactl set-default-source pongy_test_source
       - run: npm run test:ui
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
