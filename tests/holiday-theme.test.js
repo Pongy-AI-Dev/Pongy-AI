@@ -29,7 +29,7 @@ test('all brand placements use the same original mark without a square tile',()=
 test('reasoning is placed with the model selector and multi-agent routing is automatic',()=>{
   assert.match(html,/<div id="chatModelBar" class="chat-model-bar">\s*<button class="mode-btn active" id="smartBtn"/);
   assert.doesNotMatch(html,/multiAgentBtn|multiAgentLabel/);assert.doesNotMatch(app,/multiAgent/);
-  assert.match(ai,/const multiAgentRequested=profile!=='guest'&&\['complex','coding'\]\.includes\(profile\)/);
+  assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);
   assert.equal(requestProfile([{role:'user',content:'Сравни три архитектуры и подготовь подробный анализ рисков'}]),'complex');
   assert.equal(requestProfile([{role:'user',content:'Research and compare these approaches'}]),'complex');
 });
