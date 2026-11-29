@@ -2693,3 +2693,29 @@ label:has(> input[type=checkbox]:not(.display-switch)),label.memory-setting:has(
 .site-proposal{padding:9px 11px;gap:8px;min-height:0;}
 .site-proposal button{min-height:32px;padding:6px 10px;line-height:1.2;}
 html[data-theme="holiday"] .chat-model-bar,html[data-theme="holiday"] .sb-bottom{position:relative;}
+
+/* Narrow-screen flex containment: long controls must not widen the page. */
+@media (max-width: 700px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  body { min-width: 0; }
+  #main {
+    width: 0;
+    min-width: 0;
+    max-width: 100vw;
+    flex: 1 1 0;
+  }
+  #topbar, #topbar .tb-left, #topbar .tb-actions,
+  #chatModelBar, #chatViewport, #messages,
+  #inputArea, #inputInner, .input-box, .modes {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #topbar .tb-actions { flex: 0 1 auto; }
+  #inputInner { width: 100%; }
+  .modes { flex-wrap: wrap; overflow-x: clip; }
+}
