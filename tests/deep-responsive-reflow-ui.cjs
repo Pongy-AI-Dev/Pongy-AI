@@ -54,7 +54,8 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
      if(!node.nodeValue.trim()||node.parentElement?.closest('pre,code,table,[contenteditable="true"]'))continue;
      const range=document.createRange();range.selectNodeContents(node);for(const r of range.getClientRects())if(r.width&&r.height)prose.push({left:r.left,right:r.right});
     }}
-    return {documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,answer:rect(answer),composer:rect(composer),input:rect(input),send:rect(send),prose,
+    const offenders=[...document.querySelectorAll('body *')].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className.slice(0,90):'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,overflowX:s.overflowX,whiteSpace:s.whiteSpace}}).filter(x=>x.right>innerWidth+1||x.left< -1||x.scrollWidth>x.clientWidth+2).sort((a,b)=>Math.max(b.right-innerWidth,b.scrollWidth-b.clientWidth)-Math.max(a.right-innerWidth,a.scrollWidth-a.clientWidth)).slice(0,12);
+    return {documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,offenders,answer:rect(answer),composer:rect(composer),input:rect(input),send:rect(send),prose,
      sendVisible:!!send&&getComputedStyle(send).display!=='none'&&getComputedStyle(send).visibility!=='hidden',
      composerVisible:!!composer&&getComputedStyle(composer).display!=='none'};
    });
