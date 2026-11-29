@@ -29,6 +29,10 @@ test('verified Firebase sessions remain usable during a Firestore outage and log
    const base='http://127.0.0.1:'+server.address().port,cookie='pongy_session='+token;
    const profile=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
    assert.equal(profile.status,200,'A verified, signed session should survive only a transient Firestore outage');
+   firestoreStatus=403;
+   const denied=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
+   assert.notEqual(denied.status,200,'Firestore permission errors must never be bypassed');
+   firestoreStatus=503;
    const logout=await fetch(base+'/api/logout',{method:'POST',headers:{Cookie:cookie}});
    assert.equal(logout.status,200,'Local logout must complete even if cloud session deletion is unavailable');
    const stale=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
