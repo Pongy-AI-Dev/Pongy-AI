@@ -54,7 +54,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
     check(await page.locator('#modelList .model-option').count()===5,'Service/API mode did not restore candidates');
     check((await page.locator('#selectedCount').textContent()).trim()==='0','Mode switch did not clear selection');
     check(await page.locator('.core-state').textContent()==='ПОКА НЕТ ПОЛНЫХ ОЦЕНОК','Page shows a result before verified data exists');
-    check((await page.locator('.core-number').textContent()).replace(/\s/g,'')==='0/9','Verified participant counter is incorrect');
+    check((await page.locator('.core-number').textContent()).replace(/\s/g,'')==='0/12','Verified participant counter is incorrect');
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal page overflow at width '+width);
     check(errors.length===0,'Page errors: '+errors.join('; '));
    }finally{await context.close();}
