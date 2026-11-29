@@ -18,8 +18,8 @@
   "pongx": {
    "name": "PongX-0.1.1-windows-x64.zip",
    "version": "0.1.1",
-   "sha256": "1786b9dfc00f0104449064bff9fee7e232174504473fbb49ee4115381a731625",
-   "bytes": 9269
+   "sha256": "e50054220519fbb4eebd364a503c94103dd560cc217ef8a6f451e11db26de31c",
+   "bytes": 9189
   }
  },
  "windowsEngine": "WebView2",
