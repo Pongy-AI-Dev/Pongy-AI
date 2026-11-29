@@ -2754,3 +2754,7 @@ html[data-theme="holiday"] .chat-model-bar,html[data-theme="holiday"] .sb-bottom
   max-width: none;
   white-space: pre;
 }
+
+/* Keep AI answers with code blocks at a usable width instead of shrink-wrapping to the code line. */
+.msg.ai .msg-content:has(.bubble pre) { width: 78%; }
+.msg.ai .msg-content:has(.bubble pre) > .bubble { width: 100%; box-sizing: border-box; }
