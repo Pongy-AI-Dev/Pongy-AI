@@ -17,7 +17,7 @@ test('private uploaded files are isolated across accounts for list, download, pr
  runtime.db.prepare('INSERT INTO files VALUES(?,?,?)').run(file.id,userA,JSON.stringify(file));
  const server=await new Promise(resolve=>{const instance=runtime.app.listen(0,'127.0.0.1',()=>resolve(instance));});
  const base='http://127.0.0.1:'+server.address().port;
- const call=(route,{cookie,method='GET',body}={})=>fetch(base+route,{method,headers:{...(cookie?{Cookie:cookie}:{}),...(body?{Origin:base,'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ const call=(route,{cookie,method='GET',body}={})=>fetch(base+route,{method,headers:{...(cookie?{Cookie:cookie}:{}),Origin:base,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  async function login(email){const response=await call('/api/login',{method:'POST',body:{email,password:'fixture-password'}});assert.equal(response.status,200);return response.headers.getSetCookie()[0].split(';')[0];}
  try{
   const owner=await login('file-owner@example.test'),other=await login('other-user@example.test');
