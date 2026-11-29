@@ -43,6 +43,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   await page.locator('#closeSettings').click();await page.locator('#settingsModal').waitFor({state:'hidden'});
   const download=await page.locator('#downloadAppTop').evaluate(el=>({width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,visible:getComputedStyle(el).display!=='none'}));
   if(download.visible&&(download.width<75||download.scrollWidth>download.clientWidth+1))throw Error('topbar download action is clipped: '+JSON.stringify(download));
+  for(const selector of ['#newChatBtn','#newNoteBtn']){await page.locator(selector).hover();const hover=await page.locator(selector).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,image:getComputedStyle(el).backgroundImage,color:getComputedStyle(el).color,transform:getComputedStyle(el).transform}));if(hover.bg==='rgba(0, 0, 0, 0)'||hover.image!=='none'||hover.color!=='rgb(255, 255, 255)')throw Error('holiday button hover loses its fill or readable text: '+selector+' '+JSON.stringify(hover));}
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(120);
   const header=await page.evaluate(()=>{const a=document.querySelector('#topbar .tb-left').getBoundingClientRect(),b=document.querySelector('#topbar .tb-actions').getBoundingClientRect(),t=document.querySelector('#topbar').getBoundingClientRect(),m=document.querySelector('#chatModelBar').getBoundingClientRect();return {overlap:a.right>b.left+1,stacked:m.top>=t.bottom-1,overflow:document.documentElement.scrollWidth>innerWidth+1};});
   if(header.overlap||!header.stacked||header.overflow)throw Error('mobile header rows overlap or overflow: '+JSON.stringify(header));
@@ -52,7 +53,6 @@ const polish=await page.evaluate(()=>{const buttons=['#newChatBtn','#newNoteBtn'
   if(!polish.stylesheet||polish.centerSpread>1.5)throw Error('polished stylesheet missing or topbar controls misaligned: '+JSON.stringify(polish));
 
   if(polish.buttons.some(b=>b.contrast<4.5||b.bg==='rgba(0, 0, 0, 0)'||b.image!=='none'))throw Error('new chat/note buttons lack contrast or stable fill: '+JSON.stringify(polish));
-  for(const selector of ['#newChatBtn','#newNoteBtn']){await page.locator(selector).hover();const hover=await page.locator(selector).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,image:getComputedStyle(el).backgroundImage,color:getComputedStyle(el).color,transform:getComputedStyle(el).transform}));if(hover.bg==='rgba(0, 0, 0, 0)'||hover.image!=='none'||hover.color!=='rgb(255, 255, 255)')throw Error('holiday button hover loses its fill or readable text: '+selector+' '+JSON.stringify(hover));}
     if(errors.length)throw Error('browser errors: '+errors.join('; '));
   console.log('Holiday theme UI passed: snow toggle/intensity, canvas, dismissible guest notice, clean model label, composer seam and scrollable sidebar.');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));runtime.close();fs.rmSync(dir,{recursive:true,force:true});}
