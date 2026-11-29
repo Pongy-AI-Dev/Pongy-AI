@@ -1,5 +1,7 @@
 name: Provider model health
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       confirm_api_requests:
@@ -11,7 +13,7 @@ permissions:
   contents: read
 jobs:
   provider-health:
-    if: ${{ inputs.confirm_api_requests == true }}
+    if: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[provider-health]')) || (github.event_name == 'workflow_dispatch' && inputs.confirm_api_requests == true) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
