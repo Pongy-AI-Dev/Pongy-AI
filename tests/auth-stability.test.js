@@ -34,7 +34,7 @@ test('verified Firebase sessions remain usable during a Firestore outage and log
    const denied=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
    assert.notEqual(denied.status,200,'Firestore permission errors must never be bypassed');
    firestoreStatus=503;
-   const logout=await fetch(base+'/api/logout',{method:'POST',headers:{Cookie:cookie}});
+   const logout=await fetch(base+'/api/logout',{method:'POST',headers:{Cookie:cookie,Origin:base}});
    assert.equal(logout.status,200,'Local logout must complete even if cloud session deletion is unavailable');
    const stale=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
    assert.equal(stale.status,401,'The local token version must revoke the cookie after logout');
