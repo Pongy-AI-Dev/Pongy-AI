@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
   test:
@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run check
       - name: Unit and integration tests
         shell: bash
@@ -76,7 +76,12 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Restore Playwright browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.engine }}-${{ hashFiles('package-lock.json') }}
       - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
       - name: Prepare virtual audio for real speech tests
         timeout-minutes: 15
@@ -113,10 +118,32 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
           include-hidden-files: true
+  deep-browser:
+    name: Deep browser isolation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Restore Chromium cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        run: node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Run dedicated cross-account browser journey
+        run: node tests/account-boundary-browser.cjs
+        env:
+          BROWSER_ENGINE: chromium
   all-checks:
     name: All checks
     if: ${{ always() }}
-    needs: [structure, security, test, browsers]
+    needs: [structure, security, test, browsers, deep-browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -126,12 +153,13 @@ jobs:
           SECURITY: ${{ needs.security.result }}
           TESTS: ${{ needs.test.result }}
           BROWSERS: ${{ needs.browsers.result }}
+          DEEP_BROWSER: ${{ needs.deep-browser.result }}
         shell: bash
         run: |
-          echo "Files: $STRUCTURE; dependency audit: $SECURITY; tests: $TESTS; browsers: $BROWSERS"
+          echo "Files: $STRUCTURE; dependency audit: $SECURITY; tests: $TESTS; browsers: $BROWSERS; deep browser: $DEEP_BROWSER"
           echo "## Project check results" >> "$GITHUB_STEP_SUMMARY"
           printf '| Files | Dependencies | Tests | Browsers |\n|---|---|---|---|\n| %s | %s | %s | %s |\n' "$STRUCTURE" "$SECURITY" "$TESTS" "$BROWSERS" >> "$GITHUB_STEP_SUMMARY"
-          for result in "$STRUCTURE" "$SECURITY" "$TESTS" "$BROWSERS"; do
+          for result in "$STRUCTURE" "$SECURITY" "$TESTS" "$BROWSERS" "$DEEP_BROWSER"; do
             if [ "$result" != "success" ]; then
               echo "A required check failed, was cancelled, or was skipped. Open the corresponding job."
               exit 1
