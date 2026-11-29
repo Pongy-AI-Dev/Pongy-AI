@@ -59,7 +59,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
      sendVisible:!!send&&getComputedStyle(send).display!=='none'&&getComputedStyle(send).visibility!=='hidden',
      composerVisible:!!composer&&getComputedStyle(composer).display!=='none'};
    });
-   check(layout.documentWidth<=viewport.width+1&&layout.bodyWidth<=viewport.width+1,viewport.name+': page gained horizontal overflow: '+JSON.stringify({documentWidth:layout.documentWidth,bodyWidth:layout.bodyWidth,width:viewport.width}));
+   check(layout.documentWidth<=viewport.width+1&&layout.bodyWidth<=viewport.width+1,viewport.name+': page gained horizontal overflow: '+JSON.stringify({documentWidth:layout.documentWidth,bodyWidth:layout.bodyWidth,width:viewport.width,offenders:layout.offenders}));
    check(layout.answer&&layout.answer.left>=-1&&layout.answer.right<=viewport.width+1,viewport.name+': answer bubble escaped viewport: '+JSON.stringify(layout.answer));
    check(layout.composerVisible&&layout.composer&&layout.composer.bottom<=viewport.height+2,viewport.name+': composer clipped or hidden: '+JSON.stringify(layout.composer));
    check(layout.input&&layout.input.left>=-1&&layout.input.right<=viewport.width+1,viewport.name+': composer input escaped viewport: '+JSON.stringify(layout.input));
