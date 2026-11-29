@@ -1,7 +1,7 @@
 'use strict';
 const {launchBrowser}=require('./browser.cjs');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-function colorChannels(value,label){const channels=value.match(/[\\d.]+/g);if(!channels||channels.length<3)throw Error('Could not parse '+label+' color: '+value);return channels.map(Number);}
+function colorChannels(value,label){const channels=value.match(/[\d.]+/g);if(!channels||channels.length<3)throw Error('Could not parse '+label+' color: '+value);return channels.map(Number);}
 (async()=>{
  const {createApp}=await import('../server.js'),{loadConfig}=await import('../lib/config.js'),{default:bcrypt}=await import('bcryptjs');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-holiday-ui-'));
