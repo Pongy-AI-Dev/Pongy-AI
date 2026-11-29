@@ -15,7 +15,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   const dataResponse=await fetch(base+'/benchmark/public-results.json'),taskResponse=await fetch(base+'/benchmark/tasks.json'),methodResponse=await fetch(base+'/benchmark/methodology.md');
   check(dataResponse.status===200,'Public results route failed');check(taskResponse.status===200,'Task bank route failed');check(methodResponse.status===200,'Methodology route failed');
   const publicData=await dataResponse.json(),publicTasks=await taskResponse.json();
-  check(publicData.models.length===9,'Expected product and base-model candidate groups');check(publicTasks.length===500,'Public task bank does not contain 500 pilot variants');
+  check(publicData.models.length===12,'Expected product and base-model candidate groups');check(publicTasks.length===500,'Public task bank does not contain 500 pilot variants');
   const catalogResponse=await fetch(base+'/benchmark/model-catalog.json');check(catalogResponse.status===200,'Public model catalogue route failed');const catalog=await catalogResponse.json();
   check(catalog.models.length===87,'Expected historical/current model catalogue');
   check(new Set(catalog.models.map(x=>x.id)).size===catalog.models.length,'Model IDs must be unique');
