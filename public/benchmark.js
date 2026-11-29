@@ -145,6 +145,7 @@ function renderModelCatalog(catalog){
    row={id:model.id,name:model.name,org:model.org,kind:"Базовая модель",status:"catalogue",detail:[model.family,model.variant,model.reasoning?.summary,model.lifecycle].filter(Boolean).join(" · "),comparisonMode:"model",modelVersion:model.modelVersion||"не опубликован",plan:model.apiAvailability==="active"?"API":"Историческая модель",score:null,quality:null,categoryScores:{LOG:null,MAT:null,COD:null,FACT:null,EDU:null,INST:null,DOC:null,IMG:null,LANG:null,ROB:null},metrics:null,attempts:0,settings:{family:model.family,variant:model.variant,reasoningMode:model.reasoning?.mode||"неизвестно",reasoningEffort:model.reasoning?.default||null,reasoningParameter:model.reasoning?.apiParameter||null,protocol:model.protocol||null,execution:model.executionStatus==="runnable"?"готовность адаптера подтверждена":"каталог; запуск не подтверждён",supportsImages:!!model.supportsImages}};
    data.models.push(row);
   }
+  if(selectedMode!=="model")selected.clear();
   selectedMode="model";
   document.querySelectorAll("[data-mode]").forEach(button=>{const active=button.dataset.mode==="model";button.classList.toggle("active",active);button.setAttribute("aria-pressed",active?"true":"false");});
   selected.add(model.id);
