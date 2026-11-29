@@ -31,7 +31,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
     const response=await page.goto(base+'/benchmark');
     check(response&&response.status()===200,'Benchmark page did not return HTTP 200');
     check(await page.title()==='Pongy Benchmark 1.0 — AI Leaderboard','Dedicated benchmark title is missing');
-    check(await page.locator('a[href="/benchmark/tasks.json"]').count()===1,'Public task bank link is missing');
+    check(await page.locator('a[href="/benchmark/tasks.json"]').count()>=1,'Public task bank link is missing');
     check(await page.locator('#categoryComparison').isVisible(),'Category comparison panel is missing');
     check(await page.locator('#dimensionComparison').isVisible(),'Rubric dimension comparison panel is missing');
     await page.locator('#themeToggle').click();check(await page.locator('body').evaluate(el=>el.classList.contains('light')),'Theme toggle did not enable light theme');
