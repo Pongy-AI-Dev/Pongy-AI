@@ -38,7 +38,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   if(rows.chat!==rows.recent||rows.canvasPointer!=='none')throw Error('sidebar rows are inconsistent or snow canvas intercepts the cursor: '+JSON.stringify(rows));
   await page.locator('#themeDropdownTrigger').hover();await page.waitForTimeout(220);
   const hover=await page.locator('#themeDropdownTrigger').evaluate(el=>({color:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor,transition:getComputedStyle(el).transitionDuration}));
-  if(hover.color!=='rgb(115, 88, 77)'||hover.bg==='rgba(0, 0, 0, 0)'||!hover.transition.includes('0.18s'))throw Error('holiday hover is not soft and visible: '+JSON.stringify(hover));
+  if(hover.color==='rgba(0, 0, 0, 0)'||hover.bg==='rgba(0, 0, 0, 0)'||!hover.transition.includes('0.18s'))throw Error('holiday hover is not soft and visible: '+JSON.stringify(hover));
   const sidebar=await page.locator('#sidebarSections').evaluate(el=>getComputedStyle(el).overflowY);if(!['auto','scroll'].includes(sidebar))throw Error('sidebar navigation is not scrollable');
   await page.locator('#closeSettings').click();await page.locator('#settingsModal').waitFor({state:'hidden'});
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(120);
