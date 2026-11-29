@@ -18,8 +18,9 @@ async function launchBrowser(){const {name,options}=getBrowserConfig(),browser=a
  // Ordinary suites intercept network requests and inject fixtures. A controlling Service Worker
  // can bypass page.route after reload (especially WebKit), invalidating those checks.
  // The dedicated offline suite explicitly opts back in and verifies the real worker.
+ if(name==='firefox'){const closeBrowser=browser.close.bind(browser),firefoxProcess=browser.process?.();browser.close=async()=>{let timer;try{await Promise.race([closeBrowser(),new Promise(resolve=>{timer=setTimeout(resolve,5000)})]);}finally{clearTimeout(timer);if(firefoxProcess&&!firefoxProcess.killed)firefoxProcess.kill();}};}
  const context=browser.newContext.bind(browser),page=browser.newPage.bind(browser);
- browser.newContext=opts=>context(contextOptions(opts));
+ browser.newContext=async opts=>{const ctx=await context(contextOptions(opts));if(name==='firefox'){const close=ctx.close.bind(ctx);ctx.close=async(...args)=>{try{return await close(...args)}catch(error){if(/Browser\.removeBrowserContext|_maybeDontRestoreTabs/.test(String(error&&error.message||error)))return;throw error;}};}return ctx;};
  browser.newPage=opts=>page(contextOptions(opts));
  return browser;}
 
