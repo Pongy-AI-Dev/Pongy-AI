@@ -2719,3 +2719,21 @@ html[data-theme="holiday"] .chat-model-bar,html[data-theme="holiday"] .sb-bottom
   #inputInner { width: 100%; }
   .modes { flex-wrap: wrap; overflow-x: clip; }
 }
+
+/* Long generated answers: constrain intrinsic table/code sizing inside narrow bubbles. */
+.msg .bubble :is(table, pre) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.msg .bubble table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.msg .bubble :is(th, td) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.msg .bubble pre { overflow-x: auto; }
