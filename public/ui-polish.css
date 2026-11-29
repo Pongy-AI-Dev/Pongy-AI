@@ -293,3 +293,19 @@ html[data-theme="holiday"] #notesEditor .note-save-row > button:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Final seasonal hover override: holiday effects are injected after static styles. */
+html[data-theme="holiday"] body #sidebar > #newChatBtn:hover,
+html[data-theme="holiday"] body #sidebar > #newNoteBtn:hover {
+  background-color: #a04457 !important;
+  background-image: none !important;
+  border-color: #8d3348 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html[data-theme="holiday"] body #sidebar > #newChatBtn:hover svg,
+html[data-theme="holiday"] body #sidebar > #newNoteBtn:hover svg {
+  color: #fff !important;
+  opacity: 1 !important;
+}
