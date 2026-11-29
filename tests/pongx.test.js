@@ -105,6 +105,7 @@ test('PongX release ZIP contains the exact current sources and matches its SHA-2
   const expected = ['bin/pongx.js', 'Install-PongX.ps1', 'package.json', 'PongX.cmd', 'README.md'];
   assert.deepEqual([...entries.keys()].sort(), [...expected].sort());
   for (const name of expected) {
-    assert.deepEqual(entries.get(name), fs.readFileSync(path.join('pongx', ...name.split('/'))), name + ' is stale in the release ZIP');
+    const expectedBytes = Buffer.from(fs.readFileSync(path.join('pongx', ...name.split('/')), 'utf8').replace(/\\r\\n?/g, '\\n'), 'utf8');
+    assert.deepEqual(entries.get(name), expectedBytes, name + ' is stale in the release ZIP');
   }
 });
