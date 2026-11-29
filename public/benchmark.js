@@ -185,11 +185,39 @@ function renderModelCatalog(catalog){
  });
  const retired=$("#retiredModelAliases");if(retired){retired.replaceChildren();(catalog.retiredAliases||[]).forEach(alias=>{const p=document.createElement("p");p.textContent=alias.alias+" — "+alias.note;const a=document.createElement("a");a.href=alias.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Источник ↗";p.append(" ",a);retired.appendChild(p);});}
 }
+function renderExternalBenchmarks(snapshot){
+ const root=$("#externalBenchmarkGrid");if(!root)return;
+ root.replaceChildren();
+ if(!snapshot||!Array.isArray(snapshot.benchmarks)||!snapshot.benchmarks.length){const empty=document.createElement("p");empty.className="loading-line";empty.textContent="Внешние результаты пока недоступны.";root.appendChild(empty);return;}
+ const labels={"adapter-ready":"Можно запускать Pongy после настройки ключа","adapter-pending":"Нужен адаптер набора и автооценка","capability-check":"Сначала проверить image input","agent-harness-required":"Нужен отдельный агентный стенд","not-replayable":"Нельзя воспроизвести без голосования Arena","harness-pending":"Нужен sandbox для проверки кода"};
+ snapshot.benchmarks.forEach(benchmark=>{
+  const card=document.createElement("article");card.className="external-benchmark-card";
+  const head=document.createElement("div");head.className="external-benchmark-head";
+  const title=document.createElement("h3");title.textContent=benchmark.name;
+  const area=document.createElement("span");area.className="external-benchmark-area";area.textContent=benchmark.area||"Внешний тест";
+  head.append(title,area);
+  const metric=document.createElement("div");metric.className="external-benchmark-metric";metric.textContent=(benchmark.metric||"Метрика")+ " · "+(benchmark.scale||benchmark.unit||"");
+  const description=document.createElement("p");description.className="external-benchmark-note";description.textContent=benchmark.methodNote||"";
+  const list=document.createElement("ol");list.className="external-benchmark-results";
+  (benchmark.results||[]).slice(0,7).forEach(item=>{
+   const row=document.createElement("li");
+   const model=document.createElement("span");model.className="external-benchmark-model";model.textContent=item.model;
+   const value=document.createElement("strong");value.className="external-benchmark-value";value.textContent=Number.isFinite(item.score)?(Number.isInteger(item.score)?String(item.score):item.score.toFixed(1))+(benchmark.unit==="Elo"?" Elo":"%"):"—";
+   const status=document.createElement("small");status.className="external-benchmark-status";status.textContent=[item.status,item.evaluated].filter(Boolean).join(" · ");
+   row.append(model,value,status);list.appendChild(row);
+  });
+  const footer=document.createElement("div");footer.className="external-benchmark-footer";
+  const pongy=document.createElement("p");pongy.textContent="Pongy: "+(labels[benchmark.pongyRun]||"статус не определён")+". "+(benchmark.pongyRunNote||"");
+  const source=document.createElement("a");source.href=benchmark.sourceUrl||"#";source.target="_blank";source.rel="noopener noreferrer";source.textContent="Источник: "+(benchmark.sourceName||"открыть") +" ↗";
+  footer.append(pongy,source);
+  card.append(head,metric,description,list,footer);root.appendChild(card);
+ });
+}
 async function init(){
  try{
-  const [res,catalogRes]=await Promise.all([fetch("/benchmark/public-results.json",{cache:"no-store"}),fetch("/benchmark/model-catalog.json",{cache:"no-store"})]);
+  const [res,catalogRes,external]=await Promise.all([fetch("/benchmark/public-results.json",{cache:"no-store"}),fetch("/benchmark/model-catalog.json",{cache:"no-store"}),fetch("/benchmark/external/leaderboards.json",{cache:"no-store"}).then(response=>response.ok?response.json():null).catch(()=>null)]);
   if(!res.ok||!catalogRes.ok)throw new Error("HTTP "+(!res.ok?res.status:catalogRes.status));
-  data=await res.json();const catalog=await catalogRes.json();renderModelCatalog(catalog);
+  data=await res.json();const catalog=await catalogRes.json();renderModelCatalog(catalog);renderExternalBenchmarks(external);
   renderModels();renderComparison();renderCategories();renderCategoryComparison();renderDimensions();renderDimensionComparison();
   if(Number.isFinite(data.runs)&&data.runs>0){const note=$(".tiny-note");if(note){const date=data.asOf?new Date(data.asOf):null;note.textContent=data.runs+" записей прогона"+(date&&!Number.isNaN(date.getTime())?" · обновлено "+date.toLocaleDateString("ru-RU"):"");}const status=$(".status-pill");if(status)status.textContent="● Есть прогоны";}
   const verified=(data.models||[]).filter(model=>Number.isFinite(model.score)).length;

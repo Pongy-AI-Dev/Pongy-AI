@@ -61,6 +61,7 @@ test("server exposes public benchmark data and methodology routes",()=>{
  assert.match(server,/app\.get\('\/benchmark'/);
  assert.match(server,/app\.get\('\/benchmark\/public-results\.json'/);
  assert.match(server,/app\.get\('\/benchmark\/methodology\.md'/);
+ assert.match(server,/app\.get\('\/benchmark\/external\/leaderboards\.json'/);
 });
 
 test("public scoring dimensions match the evaluator's equal-weight formula",()=>{
@@ -499,4 +500,24 @@ test("model catalogue separates verified candidates from benchmark results",()=>
  assert.ok(catalog.models.every(model=>model.executionStatus==="catalogue_only"&&model.source));
  assert.ok(catalog.retiredAliases.some(alias=>alias.alias==="deepseek-chat / deepseek-reasoner"&&alias.status==="retired"));
  const deepseekPro=catalog.models.find(model=>model.id==="deepseek-v4-pro");assert.equal(deepseekPro.lifecycle,"active");assert.equal(deepseekPro.modelVersion,"deepseek-v4-pro");
+});
+
+
+test("external leaderboard snapshots remain separate and source-tracked",()=>{
+ const file=path.join(root,"benchmark/external/leaderboards.json");
+ const snapshot=JSON.parse(fs.readFileSync(file,"utf8"));
+ assert.equal(snapshot.benchmarks.length,9);
+ assert.equal(snapshot.snapshotDate,"2026-11-29");
+ for(const benchmark of snapshot.benchmarks){
+  assert.ok(benchmark.id&&benchmark.name&&benchmark.sourceUrl&&benchmark.snapshotDate);
+  assert.ok(benchmark.metric&&benchmark.unit&&Array.isArray(benchmark.results));
+  assert.ok(benchmark.pongyRun&&benchmark.pongyRunNote);
+  assert.ok(benchmark.results.every(row=>typeof row.model==="string"&&Number.isFinite(row.score)&&typeof row.status==="string"));
+ }
+ const html=fs.readFileSync(path.join(root,"public/benchmark.html"),"utf8");
+ const script=fs.readFileSync(path.join(root,"public/benchmark.js"),"utf8");
+ assert.match(html,/id="externalBenchmarks"/);
+ assert.match(html,/id="externalBenchmarkGrid"/);
+ assert.match(script,/benchmark\/external\/leaderboards\.json/);
+ assert.match(script,/renderExternalBenchmarks/);
 });

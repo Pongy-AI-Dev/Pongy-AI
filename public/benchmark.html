@@ -16,7 +16,7 @@
 <header class="topbar">
  <a class="brand" href="/" aria-label="Pongy AI — главная"><img src="/app-logo-192.png" alt="" width="34" height="34"><span>Pongy <b>Benchmark</b></span><i>1.0</i></a>
  <nav class="topnav" aria-label="Навигация">
-  <a href="#leaderboard">Рейтинг</a><a href="#modelCatalog">Каталог моделей</a><a href="#method">Методология</a><a href="#categories">Категории</a><a href="#scoring">Оценка</a><a href="/benchmark/tasks.json" target="_blank" rel="noopener">Задания ↗</a>
+  <a href="#leaderboard">Рейтинг</a><a href="#externalBenchmarks">Внешние тесты</a><a href="#modelCatalog">Каталог моделей</a><a href="#method">Методология</a><a href="#categories">Категории</a><a href="#scoring">Оценка</a><a href="/benchmark/tasks.json" target="_blank" rel="noopener">Задания ↗</a>
  </nav>
  <div class="top-actions"><span class="live-state"><span></span> PUBLIC EDITION</span><button id="themeToggle" class="icon-button" type="button" aria-label="Переключить тему">◐</button></div>
 </header>
@@ -61,6 +61,11 @@
   </div>
  </div>
  <div class="notice-bar"><span class="notice-icon">i</span><p><b>Статус пилота:</b> подтверждённых баллов пока нет. В наборе 500 заданий. 50 заданий по документам и 40 по изображениям используют общие синтетические файлы. PDF передаётся через общий текстовый sidecar; CSV и Markdown — как исходный текст. Изображения отправляются как PNG. Поддержку изображений нужно явно включить для выбранной модели/API. Если модель не принимает изображения, такие попытки помечаются «не поддерживается», а не получают выдуманный балл. Набор остаётся пилотным и проходит независимую редакторскую проверку.</p></div>
+</section>
+<section class="section" id="externalBenchmarks">
+ <div class="section-heading"><div><div class="eyebrow">EXTERNAL LEADERBOARDS</div><h2>Результаты других бенчмарков</h2><p>Снимки из девяти публичных тестов и рейтингов. Это справочные результаты внешних запусков, а не собственные оценки Pongy и не единый общий рейтинг. У каждого теста своя шкала, версия и методика.</p></div><div class="heading-note"><span class="status-pill status-pending">● Внешние источники</span><span class="tiny-note">Срез на 29 ноября 2026</span></div></div>
+ <div id="externalBenchmarkGrid" class="external-benchmark-grid" aria-live="polite"><div class="loading-line">Загружаем внешние результаты…</div></div>
+ <div class="notice-bar"><span class="notice-icon">i</span><p><b>Как читать:</b> значения сравниваются только внутри одного и того же теста и совместимой конфигурации. Arena Elo — предпочтение людей; SWE-bench и Terminal-Bench — результаты агентных систем; мультимодальные тесты требуют image input. Пустое значение не означает нулевой результат. Pongy будет запускаться отдельно на тех же доступных наборах, с собственной отметкой версии и покрытия.</p></div>
 </section>
 <section class="section" id="modelCatalog">
  <div class="section-heading"><div><div class="eyebrow">MODEL CATALOG</div><h2>Модели для будущих прогонов</h2><p>Здесь перечислены точные API ID и заявленные режимы. Это справочник кандидатов, не рейтинг и не подтверждение результатов. Перед прогоном параметры должны поддерживаться адаптером и проверяться тестовым запросом.</p></div><div class="heading-note"><span class="status-pill status-pending">● Каталог · без баллов</span></div></div>

@@ -15,3 +15,10 @@
 - No public scores are claimed until real runs and human reviews are completed.
 
 This is a pilot release, not an independently validated academic benchmark. Changes to tasks, weights, or scoring rules must be recorded here and reflected in the benchmark version.
+
+
+## External leaderboard snapshot — 2026-11-29
+
+- Added a separate reference panel with nine public benchmark/leaderboard snapshots and source links.
+- Kept external model scores separate from Pongy Benchmark results; no cross-benchmark composite score is calculated.
+- Added explicit Pongy rerun readiness notes for dataset importers, image input, code sandbox and agent harness requirements.

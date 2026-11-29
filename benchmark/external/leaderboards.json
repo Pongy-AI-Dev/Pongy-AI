@@ -1,0 +1,210 @@
+{
+  "version": "1.0.0",
+  "snapshotDate": "2026-11-29",
+  "policy": "External leaderboard observations are contextual references only. They are never inserted into Pongy Benchmark scores or combined into one cross-benchmark total. Exact benchmark version, configuration, source date and evaluation setup remain attached to each result.",
+  "benchmarks": [
+    {
+      "id": "mmlu-pro",
+      "name": "MMLU-Pro",
+      "area": "Знания и рассуждение",
+      "metric": "Точность ответов",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-11-28",
+      "sourceName": "Benchmark Almanac · official leaderboard / Kaggle runs",
+      "sourceUrl": "https://www.benchmarkalmanac.com/benchmarks/mmlu-pro/",
+      "methodNote": "Сложный тест знаний с вариантами ответа по 14 предметным областям. В таблице — опубликованные лучшие результаты; настройки и дата запуска могут различаться.",
+      "pongyRun": "adapter-ready",
+      "pongyRunNote": "В проекте уже есть импортёр MMLU-Pro. Для запуска Pongy требуется личный Pongy API key в локальном окружении.",
+      "results": [
+        {"model":"Gemini 4 Carbon","score":93.5,"status":"Kaggle run","evaluated":"2026-11-03"},
+        {"model":"Gemini 4 Argon","score":93.2,"status":"Kaggle run","evaluated":"2026-10-09"},
+        {"model":"Claude Opus 5","score":91.7,"status":"Kaggle run","evaluated":"2026-07-27"},
+        {"model":"Gemini 3.1 Pro","score":91.3,"status":"Kaggle run"},
+        {"model":"Gemini 3.8 Flash","score":90.6,"status":"Kaggle run","evaluated":"2026-09-04"},
+        {"model":"GPT-6 Astra","score":89.8,"status":"Kaggle run","evaluated":"2026-10-21"},
+        {"model":"DeepSeek V4.1 Flash","score":86.3,"status":"Kaggle run"}
+      ]
+    },
+    {
+      "id": "gpqa-diamond",
+      "name": "GPQA Diamond",
+      "area": "Научное рассуждение",
+      "metric": "Точность ответов",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-11-15",
+      "sourceName": "evals.report · source-tracked leaderboard",
+      "sourceUrl": "https://evals.report/benchmarks/gpqa-diamond?tab=scores",
+      "methodNote": "Сложная выборка вопросов по физике, химии и биологии на уровне выпускников аспирантуры. Источник различает подтверждённые, официально заявленные и непроверенные результаты.",
+      "pongyRun": "adapter-pending",
+      "pongyRunNote": "Нужно добавить импортёр GPQA Diamond и автоматическую проверку multiple-choice ответов.",
+      "results": [
+        {"model":"GPT-6 Astra","score":96.0,"status":"Verified","evaluated":"2026-09-03"},
+        {"model":"Fugu","score":95.5,"status":"Verified","evaluated":"2026-06-15"},
+        {"model":"Fugu Ultra","score":95.5,"status":"Verified","evaluated":"2026-06-15"},
+        {"model":"GPT-5.4 Pro","score":94.6,"status":"Official","evaluated":"2026-03-05"},
+        {"model":"Claude Mythos Preview","score":94.6,"status":"Unverified","evaluated":"2026-04-07"},
+        {"model":"GPT-5.6 Sol","score":94.6,"status":"Verified","evaluated":"2026-07-09"},
+        {"model":"Kimi K3.1 Pro","score":94.2,"status":"Verified","evaluated":"2026-10-23"}
+      ]
+    },
+    {
+      "id": "aime-2025",
+      "name": "AIME 2025",
+      "area": "Математика",
+      "metric": "Точность решения",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-09-16",
+      "sourceName": "Kaggle Open Benchmarks · leaderboard",
+      "sourceUrl": "https://www.kaggle.com/benchmarks/open-benchmarks/aime-2025/leaderboard",
+      "methodNote": "Задачи математического конкурса AIME. Учитываются точные целочисленные ответы; при сравнении важно фиксировать число попыток и режим размышления.",
+      "pongyRun": "adapter-pending",
+      "pongyRunNote": "Нужно добавить импортёр заданий AIME 2025 и строгую проверку целочисленного ответа.",
+      "results": [
+        {"model":"GPT-5.5","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
+        {"model":"Claude Opus 4.8","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
+        {"model":"Grok 4.5","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
+        {"model":"Claude Opus 5","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
+        {"model":"GPT-6 Astra","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
+        {"model":"Gemini 3.5 Flash","score":96.7,"status":"Leaderboard","evaluated":"2026-09-16"},
+        {"model":"GPT-5.6 Sol","score":96.7,"status":"Leaderboard","evaluated":"2026-09-16"},
+        {"model":"GPT-6.1 Terra","score":93.3,"status":"Leaderboard","evaluated":"2026-09-16"}
+      ]
+    },
+    {
+      "id": "mmmu-pro",
+      "name": "MMMU-Pro",
+      "area": "Мультимодальность",
+      "metric": "Точность ответов",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-11-26",
+      "sourceName": "Village LLM Atlas · official MMMU-Pro leaderboard snapshot",
+      "sourceUrl": "https://atlas.village.dev/benchmarks/mmmu-pro",
+      "methodNote": "Университетские вопросы по 30 предметам, где для ответа требуется изображение. Настройки модели и режим изображения должны совпадать; текстовый прогон не является эквивалентом.",
+      "pongyRun": "capability-check",
+      "pongyRunNote": "Выполнять только после подтверждения image input для точного Pongy API route; иначе задачи помечаются unsupported.",
+      "results": [
+        {"model":"GPT-6.2 Astra","score":89.5,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
+        {"model":"Gemini 4 Carbon","score":89.2,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
+        {"model":"Gemini 4 Argon","score":88.3,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
+        {"model":"Claude Opus 5.5","score":87.7,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
+        {"model":"GPT-6 Astra","score":86.9,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
+        {"model":"Gemini 3.1 Pro","score":80.5,"status":"Leaderboard snapshot","evaluated":"2026-11-26"}
+      ]
+    },
+    {
+      "id": "hle",
+      "name": "Humanity's Last Exam",
+      "area": "Экспертные знания",
+      "metric": "Доля верных ответов",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-11-25",
+      "sourceName": "Scale AI SEAL · official leaderboard",
+      "sourceUrl": "https://labs.scale.com/leaderboard/humanitys_last_exam",
+      "methodNote": "Экспертные вопросы по науке, математике и гуманитарным дисциплинам. Значения приведены для опубликованной мультимодальной таблицы; метод автоматической проверки и confidence intervals описаны источником.",
+      "pongyRun": "adapter-pending",
+      "pongyRunNote": "Нужны официальный набор HLE и согласованный extractor/judge; не подменять автоматическую проверку приблизительным совпадением текста.",
+      "results": [
+        {"model":"GPT-6 Astra","score":54.8,"status":"Official leaderboard","evaluated":"2026-09"},
+        {"model":"Claude Fable 5.1","score":46.5,"status":"Official leaderboard","evaluated":"2026-09"},
+        {"model":"Gemini 3.1 Pro","score":46.4,"status":"Official leaderboard","evaluated":"2026-04"},
+        {"model":"Claude Sonnet 5.5","score":46.1,"status":"Official leaderboard","evaluated":"2026-10"},
+        {"model":"Gemini 3.8 Flash","score":44.5,"status":"Official leaderboard","evaluated":"2026-09"},
+        {"model":"GPT-5.4 Pro","score":44.3,"status":"Official leaderboard","evaluated":"2026-03"},
+        {"model":"Muse Spark","score":40.6,"status":"Official leaderboard","evaluated":"2026"}
+      ]
+    },
+    {
+      "id": "swe-bench-verified",
+      "name": "SWE-bench Verified",
+      "area": "Программирование и агенты",
+      "metric": "Решённые задачи",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-11-08",
+      "sourceName": "SWE-bench · official leaderboard",
+      "sourceUrl": "https://www.swebench.com/verified",
+      "methodNote": "500 проверенных реальных GitHub issue. Результат зависит от агента, инструментов и версии harness; это оценка системы «модель + агент», а не чистой модели.",
+      "pongyRun": "agent-harness-required",
+      "pongyRunNote": "Нельзя честно повторить обычным чат-запросом: нужен изолированный репозиторий, терминал, тестовый harness и агентный цикл.",
+      "results": [
+        {"model":"Claude 4.5 Opus","score":79.2,"status":"Sonar Foundation Agent","evaluated":"2025-12-05"},
+        {"model":"Claude 4.5 Opus","score":79.2,"status":"live-SWE-agent","evaluated":"2025-12-15"},
+        {"model":"Doubao-Seed-Code","score":78.8,"status":"TRAE","evaluated":"2025-09-28"},
+        {"model":"Gemini 3 Pro Preview","score":77.4,"status":"live-SWE-agent","evaluated":"2025-11-20"},
+        {"model":"Claude 4 Sonnet","score":76.8,"status":"EPAM AI/Run Developer Agent","evaluated":"2025-08-04"}
+      ]
+    },
+    {
+      "id": "terminal-bench-2.1",
+      "name": "Terminal-Bench 2.1",
+      "area": "Агентные задачи",
+      "metric": "Успешность выполнения",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-11-15",
+      "sourceName": "evals.report · source-tracked leaderboard",
+      "sourceUrl": "https://evals.report/benchmarks/terminal-bench?tab=scores",
+      "methodNote": "Задачи в воспроизводимых терминальных окружениях. Показатель относится к агентной системе и зависит от инструментов, контейнера и версии harness.",
+      "pongyRun": "agent-harness-required",
+      "pongyRunNote": "Требуется полноценный terminal-agent harness; одиночный API prompt не даёт сопоставимого результата.",
+      "results": [
+        {"model":"SWE-2","score":92.8,"status":"Verified","evaluated":"2026-09-10"},
+        {"model":"GPT-5.6 Sol Ultra","score":91.9,"status":"Verified","evaluated":"2026-07-09"},
+        {"model":"DeepSeek V4.1 Flash","score":90.6,"status":"Verified","evaluated":"2026-09-10"},
+        {"model":"MiMo-V2.6 Pro","score":89.9,"status":"Verified","evaluated":"2026-09-21"},
+        {"model":"SWE-2 Flash","score":89.2,"status":"Verified","evaluated":"2026-11-04"},
+        {"model":"Muse Spark 1.3","score":88.8,"status":"Verified","evaluated":"2026-09-02"}
+      ]
+    },
+    {
+      "id": "lmarena-english",
+      "name": "LMArena Text · English",
+      "area": "Предпочтение пользователей",
+      "metric": "Arena Elo",
+      "unit": "Elo",
+      "scale": "Elo · выше лучше",
+      "snapshotDate": "2026-11-28",
+      "sourceName": "Arena leaderboard dataset · mirrored snapshot",
+      "sourceUrl": "https://phaseo.app/benchmarks/lmarena-text-english",
+      "methodNote": "Анонимные попарные сравнения ответов пользователями. Elo отражает предпочтение аудитории, а не проверенную фактическую точность.",
+      "pongyRun": "not-replayable",
+      "pongyRunNote": "Нельзя воспроизвести рейтинг тем же способом без пользовательских голосований и полного набора Arena.",
+      "results": [
+        {"model":"Gemini 4 Carbon","score":1524,"status":"Arena English slice","evaluated":"2026-11-28"},
+        {"model":"Gemini 4 Argon","score":1521,"status":"Arena English slice","evaluated":"2026-11-28"},
+        {"model":"Claude Opus 5.5","score":1513,"status":"Arena English slice","evaluated":"2026-11-28"},
+        {"model":"Claude Fable 5","score":1513,"status":"Arena English slice","evaluated":"2026-11-28"},
+        {"model":"Gemini 4 Neon","score":1504,"status":"Arena English slice","evaluated":"2026-11-28"},
+        {"model":"Claude Fable 5.1","score":1502,"status":"Arena English slice","evaluated":"2026-11-28"}
+      ]
+    },
+    {
+      "id": "livecodebench",
+      "name": "LiveCodeBench",
+      "area": "Программирование",
+      "metric": "Доля задач с пройденными тестами",
+      "unit": "%",
+      "scale": "0–100 · выше лучше",
+      "snapshotDate": "2026-11-29",
+      "sourceName": "Vals AI · LiveCodeBench leaderboard",
+      "sourceUrl": "https://www.benchleader.com/benchmarks/vals_livecodebench",
+      "methodNote": "Соревновательные задачи, опубликованные после cutoff модели, проверяются скрытыми тестами. Окно задач меняется со временем; сравнивать можно только совпадающие версии и периоды.",
+      "pongyRun": "harness-pending",
+      "pongyRunNote": "Нужен безопасный sandbox для исполнения кода и официальный набор скрытых тестов; без него балл не рассчитывается.",
+      "results": [
+        {"model":"Claude Fable 5.1","score":90.5,"status":"Vals AI run","evaluated":"2026-09-01"},
+        {"model":"Claude Fable 5","score":89.8,"status":"Vals AI run","evaluated":"2026-09-01"},
+        {"model":"Gemini 3.8 Flash","score":89.5,"status":"Vals AI run","evaluated":"2026-09-01"},
+        {"model":"Claude Opus 5","score":89.0,"status":"Vals AI run","evaluated":"2026-09-01"},
+        {"model":"Gemini 3.1 Pro","score":88.5,"status":"Vals AI run","evaluated":"2026-09-01"},
+        {"model":"Qwen3.8 Max","score":87.8,"status":"Vals AI run","evaluated":"2026-09-01"},
+        {"model":"DeepSeek V4 Pro","score":87.5,"status":"Vals AI run","evaluated":"2026-09-01"}
+      ]
+    }
+  ]
+}
