@@ -65,7 +65,7 @@ jobs:
       - run: npm ci
       - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
       - name: Prepare virtual audio for speech tests
-        if: matrix.engine == 'chromium'
+        if: matrix.engine != 'webkit'
         timeout-minutes: 15
         shell: bash
         run: |
