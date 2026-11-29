@@ -202,9 +202,11 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
   if(claim.sid&&store.enabled){
    if(!claim.fr||typeof claim.fuid!=='string'||typeof claim.email!=='string')return rejectAuth(req,res,401,{error:'Сеанс завершён.'});
    const checked=await firebase.checkSession(claim.fr,claim.fuid,claim.email);req.firebaseIdToken=checked.idToken;req.accountCreatedAt=checked.createdAt;req.firebaseEmailVerified=checked.emailVerified===true;
-   const saved=await store.get(claim.fuid,checked.idToken,'sessions',claim.sid);if(!saved||saved.email!==claim.email||saved.expires_at<=now())return rejectAuth(req,res,401,{error:'Сеанс завершён. Войдите снова.'});
    user=db.prepare('SELECT * FROM users WHERE firebase_uid=?').get(claim.fuid);
    if(!user){const existing=db.prepare('SELECT * FROM users WHERE email=?').get(claim.email);if(existing)return rejectAuth(req,res,401,{error:'Войдите повторно для связывания аккаунта.'});const info=db.prepare('INSERT INTO users(email,email_verified,firebase_uid) VALUES(?,1,?)').run(claim.email,claim.fuid);user=db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid);}
+   if(!user||claim.v!==(user.token_version||0)||user.email.toLowerCase()!==claim.email.toLowerCase())return rejectAuth(req,res,401,{error:'Сеанс завершён. Войдите снова.'});
+   let saved,cloudSessionUnavailable=false;try{saved=await store.get(claim.fuid,checked.idToken,'sessions',claim.sid);}catch(error){if(error?.code!=='FIRESTORE_UNAVAILABLE')throw error;cloudSessionUnavailable=true;console.warn('[auth] Firestore session check temporarily unavailable; signed session and Firebase refresh token verified');}
+   if(!cloudSessionUnavailable&&(!saved||saved.email!==claim.email||saved.expires_at<=now()))return rejectAuth(req,res,401,{error:'Сеанс завершён. Войдите снова.'});
    req.cloudSession=claim.sid;
    if(checked.refreshToken!==checked.previous){const renewed=jwt.sign({...claim,id:user.id,fr:firebase.seal(checked.refreshToken,claim.fuid)},config.jwtSecret,{algorithm:'HS256'});res.cookie('pongy_session',renewed,{...cookieOptions,maxAge:Math.max(0,claim.exp*1000-Date.now())});}
   }else{
@@ -338,7 +340,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   }
   await bcrypt.compare(password,dummyHash);return res.status(401).json({error:'Неверная почта или пароль'});
  }));
- app.post('/api/logout',auth,asyncRoute(async(req,res)=>{db.prepare('DELETE FROM reminder_push WHERE user_id=?').run(req.user.id);if(req.cloudSession)await store.del(req.user.firebase_uid,req.firebaseIdToken,'sessions',req.cloudSession);db.prepare('UPDATE users SET token_version=token_version+1 WHERE id=?').run(req.user.id);res.clearCookie('pongy_session',{...cookieOptions,maxAge:undefined});res.json({ok:true});}));
+ app.post('/api/logout',auth,asyncRoute(async(req,res)=>{db.prepare('DELETE FROM reminder_push WHERE user_id=?').run(req.user.id);db.prepare('UPDATE users SET token_version=token_version+1 WHERE id=?').run(req.user.id);if(req.cloudSession)try{await store.del(req.user.firebase_uid,req.firebaseIdToken,'sessions',req.cloudSession);}catch(error){console.warn('[auth/logout] cloud session cleanup deferred:',String(error?.code||'FIRESTORE_ERROR'));}res.clearCookie('pongy_session',{...cookieOptions,maxAge:undefined});res.json({ok:true});}));
  app.get('/api/me',auth,(req,res)=>res.json(publicUser(req.user)));
  app.put('/api/me',auth,(req,res)=>{const nickname=req.body?.nickname;if(typeof nickname!=='string'||nickname.length>32)return res.status(400).json({error:'Никнейм должен содержать не более 32 символов'});db.prepare('UPDATE users SET nickname=? WHERE id=?').run(nickname,req.user.id);res.json({ok:true});});
  app.post('/api/password/send-code',authLimit,mailLimit,asyncRoute(async(req,res)=>{
