@@ -63,6 +63,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
    check(layout.documentWidth<=viewport.width+1&&layout.bodyWidth<=viewport.width+1,viewport.name+': page gained horizontal overflow: '+JSON.stringify({documentWidth:layout.documentWidth,bodyWidth:layout.bodyWidth,width:viewport.width,offenders:layout.offenders,containers:layout.containers}));
    check(layout.answer&&layout.answer.left>=-1&&layout.answer.right<=viewport.width+1,viewport.name+': answer bubble escaped viewport: '+JSON.stringify(layout.answer));
    check(layout.answer&&layout.answer.width>viewport.width*.45,viewport.name+': answer bubble collapsed around a long code block: '+JSON.stringify(layout.answer));
+   if(viewport.width<=700)check(layout.containers.find(item=>item.selector==='#sidebar')?.position==='fixed',viewport.name+': narrow viewport kept desktop sidebar in document flow');
    check(layout.composerVisible&&layout.composer&&layout.composer.bottom<=viewport.height+2,viewport.name+': composer clipped or hidden: '+JSON.stringify(layout.composer));
    check(layout.input&&layout.input.left>=-1&&layout.input.right<=viewport.width+1,viewport.name+': composer input escaped viewport: '+JSON.stringify(layout.input));
    check(layout.sendVisible&&layout.send&&layout.send.width>0&&layout.send.left>=-1&&layout.send.right<=viewport.width+1,viewport.name+': send action unreachable: '+JSON.stringify(layout.send));
