@@ -64,7 +64,7 @@ export async function probeTarget(target,{env=process.env,fetchImpl=fetch,timeou
   const response=await fetchImpl(shape.endpoint,{method:'POST',headers:shape.headers,body:JSON.stringify(shape.payload),signal:AbortSignal.timeout(timeoutMs)});
   const latencyMs=Math.round(performance.now()-started);
   let body=null,raw='';
-  try{body=await response.json();}catch{try{raw=await response.text();}catch{}}
+  try{raw=await response.text();try{body=JSON.parse(raw);}catch{}}catch{}
   const status=classifyProviderStatus(response.status,null);
   if(status!=='ok')return {...base,status,httpStatus:response.status,latencyMs,message:safeError(body?.error?.message||body?.error||body?.message||raw||response.statusText,apiKey)};
   const answer=extractAnswer(body,shape.anthropic);
