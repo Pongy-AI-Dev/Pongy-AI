@@ -6,3 +6,38 @@ test('Google OAuth sets a secure state cookie behind the Render proxy and classi
 test('OAuth diagnostics expose safe categories, never raw provider errors',()=>{assert.equal(googleFailureCode({message:'token=secret'}),'GOOGLE_LOGIN_FAILED');assert.equal(googleFailureCode({name:'TokenError',message:'client_secret=secret'}),'GOOGLE_PROVIDER_ERROR');assert.equal(googleFailureCode({code:'FIRESTORE_PERMISSION_DENIED'}),'FIRESTORE_PERMISSION_DENIED');assert.equal(publicErrorCode('SQLITE_CONSTRAINT_UNIQUE'),false);assert(publicErrorCode('INVALID_CREDENTIALS'));assert(publicErrorCode('FIRESTORE_PERMISSION_DENIED'))});
 test('Firestore distinguishes denied access from missing database',async()=>{for(const [status,code]of [[403,'FIRESTORE_PERMISSION_DENIED'],[404,'FIRESTORE_NOT_CONFIGURED']]){const store=new CloudStore({firestoreEnabled:true,firebaseProject:'fixture',jwtSecret:'fixture-history-encryption-key-'.repeat(2)},async()=>Response.json({error:'raw-private-error'},{status}));await assert.rejects(store.set('uid','fixture-token','preferences','main',{}),e=>e.code===code&&!e.message.includes('raw-private-error'))}});
 test('Firebase provider configuration errors retain a safe diagnostic code',async()=>{const fb=new FirebaseAuth({firebaseKey:'fixture-key',firebaseProject:'fixture',jwtSecret:'fixture-secret'},async()=>Response.json({error:{message:'CONFIGURATION_NOT_FOUND'}},{status:400}));await assert.rejects(fb.signIn('fixture@example.test','fixture-password'),e=>e.code==='FIREBASE_CONFIGURATION')});
+
+
+test('verified Firebase sessions remain usable during a Firestore outage and logout revokes them locally',async()=>{
+ const {default:jwt}=await import('jsonwebtoken');
+ const {FirebaseAuth}=await import('../lib/firebase.js');
+ const dir=folder(),env={DATA_DIR:dir,FIREBASE_API_KEY:'fixture-key',FIREBASE_PROJECT_ID:'fixture-project',FIREBASE_FIRESTORE_ENABLED:'true',JWT_SECRET:'fixture-jwt-'.repeat(4),SESSION_SECRET:'fixture-session-'.repeat(4)};
+ const config=loadConfig(env,dir);
+ let firestoreStatus=503;
+ const fetchImpl=async(url)=>{
+  if(String(url).includes('securetoken.googleapis.com'))return Response.json({id_token:'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.'+Buffer.from(JSON.stringify({aud:'fixture-project',iss:'https://securetoken.google.com/fixture-project',sub:'firebase-user-1'})).toString('base64url')+'.fixture-signature',refresh_token:'verified-refresh-token',expires_in:'3600',user_id:'firebase-user-1'});
+  if(String(url).includes('identitytoolkit.googleapis.com/v1/accounts:lookup'))return Response.json({users:[{localId:'firebase-user-1',email:'fixture@example.test',emailVerified:true,createdAt:'1700000000000'}]});
+  if(String(url).includes('firestore.googleapis.com'))return Response.json({error:{message:'unavailable'}},{status:firestoreStatus});
+  throw Error('Unexpected fixture request '+url);
+ };
+ const runtime=createApp({config,fetchImpl});
+ try{
+  const user=runtime.db.prepare('INSERT INTO users(email,email_verified,firebase_uid) VALUES(?,1,?)').run('fixture@example.test','firebase-user-1');
+  const userId=Number(user.lastInsertRowid),firebase=new FirebaseAuth(config,fetchImpl);
+  const token=jwt.sign({id:userId,v:0,fuid:'firebase-user-1',fr:firebase.seal('verified-refresh-token','firebase-user-1'),sid:'cloud-session-1',email:'fixture@example.test'},config.jwtSecret,{algorithm:'HS256',issuer:'pongy-server',audience:'pongy-web',expiresIn:'30d'});
+  const server=await new Promise(resolve=>{const s=runtime.app.listen(0,'127.0.0.1',()=>resolve(s));});
+  try{
+   const base='http://127.0.0.1:'+server.address().port,cookie='pongy_session='+token;
+   const profile=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
+   assert.equal(profile.status,200,'A verified, signed session should survive only a transient Firestore outage');
+   firestoreStatus=403;
+   const denied=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
+   assert.notEqual(denied.status,200,'Firestore permission errors must never be bypassed');
+   firestoreStatus=503;
+   const logout=await fetch(base+'/api/logout',{method:'POST',headers:{Cookie:cookie,Origin:base}});
+   assert.equal(logout.status,200,'Local logout must complete even if cloud session deletion is unavailable');
+   const stale=await fetch(base+'/api/me',{headers:{Cookie:cookie}});
+   assert.equal(stale.status,401,'The local token version must revoke the cookie after logout');
+  }finally{await new Promise(resolve=>server.close(resolve));}
+ }finally{runtime.close();fs.rmSync(dir,{recursive:true,force:true});}
+});

@@ -424,3 +424,51 @@ html[data-layout=mobile] .msg-actions .msg-act>span{display:none!important;}
 
 html[data-theme="holiday"] #settingsModal .appearance-select-trigger{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease!important;}
 html[data-theme="holiday"] #settingsModal .appearance-select-trigger:hover{background:rgba(166,82,43,.075)!important;color:var(--fg2)!important;border-color:rgba(185,122,78,.22)!important;box-shadow:none!important;}
+
+
+/* Unified composer shell: notices and input share one continuous frame. */
+#inputInner{display:flex!important;flex-direction:column!important;gap:0!important;box-sizing:border-box;width:min(100%,1100px)!important;max-width:1100px!important;margin:0 auto!important;padding:0!important;border:1px solid var(--border)!important;border-radius:20px!important;background:var(--bg3)!important;overflow:visible!important;box-shadow:0 5px 22px rgba(0,0,0,.055)!important}
+#inputInner>.modes{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0!important;padding:9px 12px 5px!important;border:0!important;border-radius:0!important;background:transparent!important}
+#inputInner>.modes .mode-btn{min-height:33px;padding:6px 10px;border-radius:10px;font-size:12px}
+#inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning,#nativeUpdateNotice,#pinnedMessages){position:relative;box-sizing:border-box;width:100%;max-width:100%;margin:0!important;padding:8px 14px!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;line-height:1.4}
+#inputInner>.input-box{position:relative;box-sizing:border-box;width:100%;margin:0!important;padding:7px 8px 9px!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+
+#chatModelBar{display:flex;align-items:center;justify-content:flex-start;gap:11px;min-height:42px;padding:5px 16px;flex-wrap:wrap}
+#chatModelBar #smartBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:31px;pointer-events:auto;padding:5px 9px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--fg2);font-size:12px}
+#chatModelBar #smartBtn.active{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 10%,var(--bg2));color:var(--accent)}
+#chatModelBar #smartBtn svg{width:14px;height:14px;flex:0 0 14px}
+#chatModelBar #chatModelName{flex:0 1 auto;min-width:0}
+html[data-theme="holiday"] #inputInner{border-color:#d6e0e9!important;background:linear-gradient(145deg,#fff,#f7f9fc)!important;box-shadow:0 5px 18px rgba(42,72,110,.07)!important}
+html[data-theme="holiday"] #inputInner>.modes,html[data-theme="holiday"] #inputInner>.input-box{background:transparent!important;border:0!important}
+html[data-theme="holiday"] #inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning,#nativeUpdateNotice,#pinnedMessages){border-top-color:rgba(110,139,174,.16)!important}
+html[data-theme="holiday"] #chatModelBar{background:transparent;border-bottom:1px solid rgba(110,139,174,.15)}
+html[data-theme="holiday"] #chatModelBar #smartBtn{background:rgba(255,255,255,.72);border-color:#d6e0e9;color:#526987}
+html[data-theme="holiday"] #chatModelBar #smartBtn.active{background:#eaf1f8;border-color:#aabed2;color:#385c7e}
+html[data-theme="holiday"] .chat-model-bar::before,html[data-theme="holiday"] .sb-bottom::after,html[data-theme="holiday"] .input-box::after,html[data-theme="holiday"] .welcome-inner::before,html[data-theme="holiday"] .welcome-inner::after,html[data-theme="holiday"] #newChatBtn::after{opacity:.28!important;filter:none!important}
+@media(max-width:700px){
+ #inputArea{padding:6px 9px calc(8px + env(safe-area-inset-bottom,0px))!important}
+ #inputInner{width:100%!important;max-width:100%!important;border-radius:16px!important}
+ #inputInner>.modes{gap:5px;padding:7px 9px 4px!important}
+ #inputInner>.modes .mode-btn{min-height:31px;padding:5px 8px;font-size:11.5px}
+ #inputInner>.input-box{padding:6px 6px 8px!important}
+ #inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning,#nativeUpdateNotice,#pinnedMessages){padding:7px 11px!important;font-size:12px}
+ #chatModelBar{gap:7px;min-height:40px;padding:4px 10px}
+ #chatModelBar #chatModelName{font-size:14px!important}
+ #chatModelBar #smartBtn{min-height:29px;padding:4px 8px;font-size:11.5px}
+}
+
+
+/* All transient composer notices use the same inner edge and the same continuous shell. */
+#inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){box-sizing:border-box;width:100%;max-width:100%;margin:0!important;padding:8px 14px!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#inputInner>#voiceHelp{position:relative;padding-right:52px!important}
+#inputInner>#voiceMeter,#inputInner>#musicBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#inputInner>#replyPreview{display:flex;align-items:center;gap:8px}
+#inputInner>#attachmentPreview{display:flex;flex-wrap:wrap;max-height:150px;overflow:auto}
+#inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview)[hidden]{display:none!important}
+#inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){line-height:1.4}
+#inputInner>#slowdownNotice{border-radius:0!important}
+html[data-theme="holiday"] #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){border-top-color:rgba(110,139,174,.16)!important}
+@media(max-width:700px){
+ #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){padding:7px 11px!important;font-size:12px}
+ #inputInner>#voiceHelp{padding-right:48px!important}
+}

@@ -1,4 +1,6 @@
+
 import test from 'node:test';
+import {shouldUseMultiAgent} from '../lib/model-policy.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,44 +9,44 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
 const ai=fs.readFileSync(path.join(root,'lib/ai.js'),'utf8');
+const policy=fs.readFileSync(path.join(root,'lib/model-policy.js'),'utf8');
 const orchestrator=fs.readFileSync(path.join(root,'lib/agent-orchestrator.js'),'utf8');
 const activity=fs.readFileSync(path.join(root,'public/activity.js'),'utf8');
-const server=fs.readFileSync(path.join(root,'server.js'),'utf8');
 const history=fs.readFileSync(path.join(root,'public/local-history.js'),'utf8');
-
-test('multi-agent mode is a visible, persistent user choice and is off unless explicitly enabled',()=>{
-  assert.match(html,/id="multiAgentBtn"/);
-  assert.match(app,/state\.multiAgent=!state\.multiAgent/);
-  assert.match(app,/multiAgent:state\.multiAgent===true/);
-  assert.match(app,/state\.multiAgent=v\.multiAgent===true/);
-  assert.match(history,/multiAgent:input\.aiChoices\?\.multiAgent===true/);
-  assert.match(server,/multiAgent:choices\.multiAgent===true/);
+test('manual multi-agent control is removed and complex or coding tasks are routed automatically',()=>{
+ assert.doesNotMatch(html,/id="multiAgentBtn"/);
+ assert.doesNotMatch(app,/multiAgentBtn|state\.multiAgent/);
+ assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);
+ assert.equal(shouldUseMultiAgent('complex','Россия, математика 5 класс номер 345'),false);
+ assert.equal(shouldUseMultiAgent('complex','Подробно исследуй и сравни несколько архитектурных решений с проверкой рисков и ограничений.'),true);
+ assert.equal(shouldUseMultiAgent('coding','Write a small function'),true);
+ assert.equal(shouldUseMultiAgent('guest','Write a complex Python project'),false);
+ assert.match(policy,/return 'coding'/);
+ assert.match(policy,/'complex':'general'/);
 });
-
-test('multi-agent planner and reviewer are opt-in, bounded and have a normal-route fallback',()=>{
-  assert.match(ai,/const multiAgentRequested=req\.body\?\.siteContext\?\.multiAgent===true/);
-  assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,12000\)\)/);
-  assert.match(ai,/agent_fallback/);
-  assert.match(ai,/Independent multi-agent handoff \(planner \+ reviewer\)/);
+test('automatic planner and reviewer handoff is bounded and has a normal-route fallback',()=>{
+ assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,12000\)\)/);
+ assert.match(ai,/agent_fallback/);
+ assert.match(ai,/Independent multi-agent handoff \(planner \+ reviewer\)/);
+ assert.match(orchestrator,/const planner = candidates\[1\]/);
+ assert.match(orchestrator,/const reviewer = candidates\[2\] \|\| candidates\[0\]/);
 });
-
-test('enabled multi-agent mode reviews the completed draft and applies repair before artifact packaging',()=>{
-  const reviewer=ai.indexOf('reviewAndRepairAnswer({models,workerModel:model');
-  const packaging=ai.indexOf('onAnswer(finalDraft');
-  assert.ok(reviewer>=0,'completed-answer reviewer is wired into the AI response flow');
-  assert.ok(packaging>reviewer,'review and repair happen before onAnswer packages artifacts');
-  assert.ok(ai.includes("quality?.revised&&typeof quality.answer==='string'"));
-  assert.match(ai,/write\('replace',\{text:finalDraft\}\)/);
-  assert.match(orchestrator,/agent_review_result/);
+test('completed drafts are independently reviewed before artifact packaging',()=>{
+ const reviewer=ai.indexOf('reviewAndRepairAnswer({models,workerModel:model');
+ const packaging=ai.indexOf('onAnswer(finalDraft');
+ assert.ok(reviewer>=0,'completed-answer reviewer is wired into the AI response flow');
+ assert.ok(packaging>reviewer,'review and repair happen before onAnswer packages artifacts');
+ assert.ok(ai.includes("quality?.revised&&typeof quality.answer==='string'"));
+ assert.match(ai,/write\('replace',\{text:finalDraft\}\)/);
+ assert.match(orchestrator,/agent_review_result/);
 });
-
 test('activity timeline distinguishes final review, worker repair and unresolved verification',()=>{
-  assert.match(activity,/entry\.type==='agent_repair_start'/);
-  assert.match(activity,/entry\.type==='agent_repair_done'/);
-  assert.match(activity,/entry\.type==='agent_review_result'/);
-  assert.match(activity,/Проверка готового ответа/);
-  assert.match(activity,/Исправление по замечаниям рецензента/);
-  assert.match(app,/agent_repair_start/);
-  assert.match(history,/agent_review_result/);
-  assert.match(history,/result_reviewer','worker/);
+ assert.match(activity,/entry\.type==='agent_repair_start'/);
+ assert.match(activity,/entry\.type==='agent_repair_done'/);
+ assert.match(activity,/entry\.type==='agent_review_result'/);
+ assert.match(activity,/Проверка готового ответа/);
+ assert.match(activity,/Исправление по замечаниям рецензента/);
+ assert.match(app,/agent_repair_start/);
+ assert.match(history,/agent_review_result/);
+ assert.match(history,/result_reviewer','worker/);
 });
