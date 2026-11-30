@@ -772,9 +772,9 @@ var composerMode='chat',uploadSkillSelected=false;
 function positionComposerMenu(){
  var menu=$('composerMenu');if(!menu||menu.hidden)return;
  var rect=$('attachBtn').getBoundingClientRect(),viewport=window.visualViewport,w=viewport?viewport.width:innerWidth,h=viewport?viewport.height:innerHeight,top=viewport?viewport.offsetTop:0,left=viewport?viewport.offsetLeft:0;
- menu.style.left=Math.max(left+8,Math.min(rect.left,left+w-menu.offsetWidth-8))+'px';
- menu.style.bottom=Math.max(8,innerHeight-Math.min(rect.top-8,top+h-8))+'px';
- menu.style.maxHeight=Math.max(44,rect.top-top-16)+'px';
+ var available=Math.max(44,rect.top-top-16),height=Math.min(menu.scrollHeight,available),menuTop=Math.max(top+8,Math.min(rect.top-height-8,top+h-height-8));
+ menu.style.position='fixed';menu.style.left=Math.max(left+8,Math.min(rect.left,left+w-menu.offsetWidth-8))+'px';
+ menu.style.top=menuTop+'px';menu.style.bottom='auto';menu.style.maxHeight=available+'px';
 }
 function closeComposerMenu(){if(!$('composerMenu'))return;$('composerMenu').hidden=true;$('attachBtn').setAttribute('aria-expanded','false');}
 window.addEventListener('resize',positionComposerMenu);window.visualViewport?.addEventListener('resize',positionComposerMenu);window.visualViewport?.addEventListener('scroll',positionComposerMenu);
