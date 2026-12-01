@@ -472,3 +472,119 @@ html[data-theme="holiday"] #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#rep
  #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){padding:7px 11px!important;font-size:12px}
  #inputInner>#voiceHelp{padding-right:48px!important}
 }
+
+/* Consistent composer, model menu and compact footer spacing. */
+body:not(.voice-mode) #inputArea{border-top:0!important;padding-top:4px!important;padding-bottom:max(4px,env(safe-area-inset-bottom,0px))!important}
+#inputInner{border:1px solid var(--border)!important;border-radius:16px!important;background:var(--bg2)!important;box-shadow:0 4px 18px rgba(0,0,0,.045)!important;overflow:visible}
+#inputInner>.modes{display:flex;align-items:center;gap:7px;margin:0!important;padding:7px 12px 5px!important;background:transparent!important;border:0!important;border-radius:16px 16px 0 0!important}
+#inputInner>.input-box{border:0!important;border-radius:0 0 16px 16px!important;background:transparent!important}
+#inputInner>.input-box #userInput{background:transparent}
+#agentBtn,#agentPopup{display:none!important}
+.footer-status{font-size:11px;line-height:1.3;text-align:center;color:var(--fg2);margin:1px 0 0;min-height:0}
+.footer-text{font-size:10.5px;line-height:1.3;text-align:center;margin:2px 0 0!important;color:var(--fg2)}
+.legal-links{gap:2px 8px!important;padding:1px 4px!important;line-height:1.25!important}
+.chat-model-popup{max-width:min(370px,calc(100vw - 24px));max-height:min(65vh,520px);overflow-y:auto;overscroll-behavior:contain}
+.chat-model-option-row{display:flex;align-items:center;gap:4px;min-width:0}
+.chat-model-option-row>.chat-model-option{flex:1;min-width:0}
+.chat-model-thinking-toggle{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--fg2);cursor:pointer}
+.chat-model-thinking-toggle:hover,.chat-model-thinking-toggle[aria-expanded=true]{background:var(--hover);border-color:var(--border);color:var(--fg)}
+.chat-model-thinking-toggle:disabled{opacity:.35;cursor:not-allowed}
+.chat-model-thinking-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 6px 9px;margin:0 0 5px;border-bottom:1px solid var(--border)}
+.chat-model-thinking-menu[hidden]{display:none!important}
+.chat-model-thinking-option{display:grid;gap:2px;min-width:0;min-height:46px;padding:7px 9px;text-align:left;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--fg)}
+.chat-model-thinking-option>span{font-size:12px;font-weight:650;line-height:1.25}
+.chat-model-thinking-option>small{font-size:10px;line-height:1.25;color:var(--fg2)}
+.chat-model-thinking-option[aria-pressed=true]{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 9%,var(--bg));color:var(--accent-h,var(--fg))}
+.chat-model-thinking-option:disabled{opacity:.4;cursor:not-allowed}
+#historyRetry{min-height:34px!important;padding:7px 11px!important;border-radius:999px!important;font-size:12px!important;line-height:1.2!important;box-shadow:0 3px 12px rgba(0,0,0,.1)!important}
+.direct-support-launcher{position:static!important;right:auto;bottom:auto;z-index:auto;width:40px;height:40px;min-width:40px;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--fg2);box-shadow:none}
+@media(max-width:700px){
+ #inputArea{padding:3px 8px max(4px,env(safe-area-inset-bottom,0px))!important}
+ #inputInner{border-radius:15px!important}
+ #inputInner>.modes{gap:5px;padding:5px 8px 3px!important}
+ #inputInner>.input-box{padding:5px 6px 6px!important}
+ #inputInner>.modes .mode-btn{min-height:32px;padding:5px 9px;font-size:11.5px}
+ .footer-status{margin-top:1px}
+ .footer-text{margin-top:1px!important}
+ .legal-links{gap:1px 7px!important;padding:1px 3px!important}
+ #topbar .tb-actions .direct-support-launcher{position:static;right:auto;bottom:auto;z-index:auto;width:40px;height:40px;min-width:40px;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--fg2);box-shadow:none}
+ #topbar .tb-actions .direct-support-launcher:hover{background:var(--hover);color:var(--fg)}
+ #directSupport{right:0;bottom:0;width:0;height:0}
+ #directSupportPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;bottom:auto;width:min(380px,calc(100vw - 20px));height:min(570px,calc(100dvh - env(safe-area-inset-top,0px) - 72px));min-height:300px}
+}
+html[data-theme="holiday"] #topbar,html[data-theme="holiday"] .chat-model-bar,html[data-theme="holiday"] .sb-head{background:linear-gradient(100deg,#fffaf1,#f8efe2)!important;border-bottom:1px solid rgba(155,103,63,.22)!important}
+html[data-theme="holiday"] #inputInner{border-color:#dfc8b0!important;background:linear-gradient(180deg,#fffdf8,#fbf3e8)!important;box-shadow:0 6px 20px rgba(104,67,39,.08),inset 0 1px rgba(255,255,255,.85)!important}
+html[data-theme="holiday"] #inputInner>.modes{background:transparent!important;border:0!important}
+html[data-theme="holiday"] #inputInner>.input-box{background:transparent!important;border-top:0!important}
+html[data-theme="holiday"] #inputInner .mode-btn{color:#665747!important;border-color:rgba(155,103,63,.18)!important;background:rgba(255,255,255,.52)!important}
+html[data-theme="holiday"] #inputInner .mode-btn.active{color:#285f43!important;border-color:#b9d0b6!important;background:#e9f1e5!important}
+html[data-theme="holiday"] #chatModelName{color:#285f43!important}
+html[data-theme="holiday"] .chat-model-popup{background:#fffaf2!important;border-color:#dfc8b0!important;color:#45392f!important}
+html[data-theme="holiday"] .chat-model-option.active{background:#e9f1e5!important;color:#285f43!important}
+html[data-theme="holiday"] .chat-model-thinking-option[aria-pressed=true]{background:#e9f1e5!important;border-color:#b9d0b6!important;color:#285f43!important}
+html[data-theme="holiday"] #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){border-top-color:rgba(155,103,63,.2)!important}
+html[data-theme="holiday"] .chat-model-bar::before,html[data-theme="holiday"] .sb-bottom::after,html[data-theme="holiday"] .input-box::after{content:none!important;display:none!important}
+
+/* Archive mode is a focused view: keep the brand/search controls and show only archived chats. */
+body.archive-mode #sidebar>.sb-new-chat,
+body.archive-mode #sidebar>.sb-new-note,
+body.archive-mode #sidebar:not(.search-open)>.sb-search,
+body.archive-mode #sidebar>.sb-workspace-nav,
+body.archive-mode #sidebar #sidebarProjectsSection,
+body.archive-mode #sidebar #sidebarNotesSection,
+body.archive-mode #sidebar #sidebarRecentSection,
+body.archive-mode #sidebar #sidebarChatsSection>.sb-section-label{display:none!important}
+body.archive-mode #sidebar #sidebarSections{display:flex!important;flex:1 1 auto;min-height:0;overflow-y:auto}
+body.archive-mode #sidebar #sidebarChatsSection{display:flex!important;flex:1 1 auto;flex-direction:column;min-height:0}
+body.archive-mode #sidebar #chatList{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-height:0;overflow-y:auto}
+body.archive-mode #sidebar .sb-head #archiveChatsBtn{display:grid!important;place-items:center;flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--fg2)}
+body.archive-mode #sidebar .sb-head #archiveChatsBtn span:last-child{display:none}
+body.archive-mode #sidebar .sb-head #archiveChatsBtn:hover{background:var(--hover);color:var(--fg)}
+body.archive-mode #sidebar .sb-bottom{display:none!important}
+body.archive-mode #sidebar .sb-head{display:flex;align-items:center;gap:8px}
+body.archive-mode #sidebar .sb-head #brandTitle{flex:1;min-width:0}
+body.archive-mode #sidebar .chat-empty{margin:18px 10px;padding:16px;text-align:center;color:var(--fg2);border:1px dashed var(--border);border-radius:12px}
+#directSupportLauncher[hidden]{display:none!important}
+
+/* Direct support: draggable panel, quiet controls and compact message-copy action. */
+#directSupportPanel{position:fixed;right:22px;bottom:76px;left:auto;top:auto}
+.direct-support-head{cursor:grab;user-select:none;-webkit-user-select:none}
+.direct-support-head:active{cursor:grabbing}
+.direct-support-head>button:focus-visible,.direct-support-copy:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 58%,transparent);outline-offset:2px;box-shadow:none}
+.direct-support-head>button:hover{background:var(--hover);color:var(--fg);border-radius:8px}
+.direct-support-copy{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;padding:4px;border:0;border-radius:7px;background:transparent;color:var(--fg2);cursor:pointer}
+.direct-support-copy:hover{background:var(--hover);color:var(--fg)}
+.direct-support-copy.copied{color:var(--success,var(--accent))}
+.direct-support-meta{gap:7px;min-height:25px}
+@media(max-width:700px){#directSupportPanel{top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;bottom:auto;width:min(380px,calc(100vw - 20px));height:min(570px,calc(100dvh - env(safe-area-inset-top,0px) - 72px));min-height:300px}}
+
+/* Keep right-side toolbar actions on top if a narrow title area reaches their hit targets. */
+#topbar .tb-left{position:relative;z-index:0;min-width:0}
+#topbar .tb-actions{position:relative;z-index:1}
+
+#topbar .tb-left{pointer-events:none}
+#topbar .tb-left #menuBtn{pointer-events:auto}
+
+/* Mobile toolbar: keep the complete action strip inside its own hit area. */
+@media(max-width:600px){
+ #topbar .tb-left{flex:0 1 auto!important;min-width:44px}
+ #topbar .tb-actions{max-width:75%!important;justify-content:flex-start!important;gap:0!important}
+ #topbar .tb-actions>button{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important}
+}
+@media(max-width:360px){
+ #topbar .tb-left{min-width:40px}
+ #topbar .tb-actions{max-width:75%!important}
+ #topbar .tb-actions>button{width:36px!important;min-width:36px!important;height:40px!important;min-height:40px!important;flex-basis:36px!important}
+}
+
+/* Subscription amount: compact typography with a stable label/value baseline. */
+#subBody .pay-amount{align-items:center;min-height:44px;padding:10px 12px;gap:12px;line-height:1.3}
+#subBody .pay-amount-label{flex:1 1 auto;min-width:0;font-size:12px;font-weight:600;line-height:1.3;color:var(--fg2)}
+#subBody .pay-price-values{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0;flex-wrap:wrap;text-align:right}
+#subBody .pay-price-values strong{font-size:16px!important;font-weight:700;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}
+#subBody .pay-price-values del{font-size:11px;font-weight:500;line-height:1.2;color:var(--fg2)}
+#subBody .pay-price-values .renewal-badge{font-size:10px;font-weight:650;line-height:1.2;padding:3px 7px;white-space:nowrap}
+#subBody .pay-submit.unavailable{opacity:.68;cursor:not-allowed}
+@media(max-width:520px){#subBody .pay-amount{padding:9px 10px;gap:8px}#subBody .pay-price-values{gap:6px}#subBody .pay-price-values strong{font-size:15px!important}}
+
+@media(max-width:600px){#topbar .tb-actions>button{margin:0!important}}

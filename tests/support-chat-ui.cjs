@@ -13,16 +13,16 @@ const {launchBrowser}=require('./browser.cjs');
  page.on('pageerror',error=>errors.push(error.message));
  try{
   const base='http://127.0.0.1:'+server.address().port;
-  await page.goto(base,{waitUntil:'domcontentloaded'});
+  const unauthContext=await browser.newContext(),unauth=await unauthContext.newPage();await unauth.route('**/api/local-developer/session',route=>route.fulfill({status:403,contentType:'application/json',body:'{"error":"Not available"}'}));await unauth.goto(base,{waitUntil:'domcontentloaded'});await unauth.locator('#authScreen.show').waitFor({timeout:10000});if(!await unauth.locator('#directSupportLauncher').isHidden())throw Error('support launcher must stay hidden during authentication');await unauthContext.close();await page.goto(base,{waitUntil:'domcontentloaded'});
   const login=await page.evaluate(async()=>{const r=await fetch('/api/local-developer/session',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:'{}'});return r.status});
   if(login!==200)throw Error('local developer test login failed: '+login);
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(async()=>{try{return (await fetch('/api/me',{credentials:'include'})).ok}catch{return false}},{timeout:10000});await page.waitForTimeout(250);if(accountProductRequests.length)throw Error('admin guest session requested account-only product or notes data: '+accountProductRequests.join(', '));
+  await page.waitForFunction(async()=>{try{return (await fetch('/api/me',{credentials:'include'})).ok}catch{return false}},{timeout:10000});await page.waitForTimeout(250);if(accountProductRequests.length)throw Error('admin guest session requested account-only product or notes data: '+accountProductRequests.join(', '));if(await page.locator('#directSupportLauncher').isHidden())throw Error('support launcher did not appear after a validated session');if(!await page.locator('#directSupportLauncher').evaluate(el=>!!el.closest('#topbar .tb-actions')))throw Error('support launcher is not in the top toolbar');
   await page.locator('#directSupportLauncher').click();
   await page.waitForFunction(()=>!document.querySelector('#directSupportPanel').hidden);
   await page.waitForFunction(()=>document.querySelectorAll('#directSupportMessages article').length>=1,{timeout:10000});
   let messages=await page.locator('#directSupportMessages').innerText();
-  if(!messages.includes('Здравствуйте, здесь вы можете оставить прямое обращение'))throw Error('support welcome message is missing');
+  if(!messages.includes('Здравствуйте, здесь вы можете оставить прямое обращение'))throw Error('support welcome message is missing');if(await page.locator('#directSupportMessages .direct-support-copy svg').count()<1)throw Error('message copy icon is missing');if(await page.locator('#directSupportPanel').evaluate(el=>getComputedStyle(el).position)!=='fixed')throw Error('support panel must be independently movable');const panel=page.locator('#directSupportPanel'),before=await panel.boundingBox(),head=page.locator('.direct-support-head'),headBox=await head.boundingBox();await page.mouse.move(headBox.x+headBox.width/2,headBox.y+headBox.height/2);await page.mouse.down();await page.mouse.move(headBox.x+headBox.width/2-30,headBox.y+headBox.height/2-20,{steps:3});await page.mouse.up();const after=await panel.boundingBox();if(!after||Math.abs(after.x-before.x)<10||Math.abs(after.y-before.y)<5)throw Error('support panel drag did not move the panel: before='+JSON.stringify(before)+' after='+JSON.stringify(after));
   await page.locator('#directSupportInput').fill('Проверка чата прямой связи');
   await page.locator('#directSupportSend').click();
   await page.waitForFunction(()=>document.querySelector('#directSupportMessages')?.innerText.includes('Ожидайте, поддержка может ответить вам в течение 72 часов'),{timeout:10000});
@@ -35,8 +35,8 @@ const {launchBrowser}=require('./browser.cjs');
   await page.waitForFunction(()=>document.querySelector('#directSupportMessages')?.innerText.includes('Ответ агента Pongy AI'),{timeout:10000});
   await page.locator('#directSupportModes [data-mode="user"]').click();
   await page.waitForFunction(()=>document.querySelector('#directSupportMessages')?.innerText.includes('Ответ агента Pongy AI'),{timeout:10000});
-  if(errors.length)throw Error('browser errors: '+errors.join('; '));
-  console.log('Direct Support browser integration passed: user welcome, user submission, 72-hour acknowledgement, developer inbox, agent reply and user-side reply delivery.');
+  await page.setViewportSize({width:390,height:844});if(await page.locator('#directSupportLauncher').evaluate(el=>getComputedStyle(el).position)!=='static')throw Error('mobile support icon is not aligned in the top toolbar');if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('support UI caused mobile horizontal overflow');if(errors.length)throw Error('browser errors: '+errors.join('; '));
+  console.log('Direct Support browser integration passed: session-gated top-toolbar launcher, copy icons, mobile alignment, user submission, developer inbox and reply delivery.');
  }finally{
   await browser.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));runtime.close();fs.rmSync(dir,{recursive:true,force:true});
  }

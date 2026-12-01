@@ -804,5 +804,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const config=loadConfig(process.env,moduleRoot),runtime=createApp({config,policyAnalyzerEnabled:true});const server=runtime.app.listen(config.port,()=>{console.log('Pongy server listening on port '+config.port);console.log('AI: '+(aiConfigured(config)?'configured (provider availability not guaranteed)':'not configured — configure an AI provider on the server'));console.log('Policy review: '+(config.openrouterKey||config.geminiEnabled&&config.geminiKey||config.deepseekEnabled&&config.deepseekAllowPaid&&config.deepseekKey?'AI classifier enabled':'AI classifier unavailable; deterministic safeguards active'));console.log('SBP payments: not configured');if(config.openrouterKey){const controller=new AbortController();runtime.ai.models(controller.signal).catch(()=>{});}});
+ // Bound slow HTTP clients and excessive keep-alive reuse. Edge DDoS filtering still belongs at the proxy/WAF layer.
+ server.requestTimeout=120_000;server.headersTimeout=15_000;server.keepAliveTimeout=5_000;server.maxHeadersCount=100;server.maxRequestsPerSocket=100;
  const shutdown=()=>{server.close(()=>{runtime.close();process.exit(0);});setTimeout(()=>process.exit(1),10000).unref();};process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);
 }
