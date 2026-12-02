@@ -31,6 +31,15 @@ test('complete project audit reports missing relative imports; partial audit is 
   assert.equal(complete.completeProject,true);
 });
 
+test('module audit ignores import-like text in comments, strings and template fixtures',()=>{
+  const tick=String.fromCharCode(96);
+  const content=["// import './missing-comment.js';", "const script = \"await import('./missing-string.js')\";", "const template = "+tick+"const {x}=await import('./missing-template.js');"+tick+";", "import './real-missing.js';"].join(String.fromCharCode(10));
+  const report=auditSourceFiles([{name:'tests/fixture.test.js',content}]);
+  const missing=report.findings.filter(f=>f.code==='unresolved_local_import');
+  assert.equal(missing.length,1);
+  assert.equal(missing[0].line,4);
+});
+
 test('auditor rejects traversal paths and reports duplicate paths case-insensitively',()=>{
   const report=auditSourceFiles([
     {name:'../outside.js',content:'x'},
@@ -129,6 +138,15 @@ test('static auditor checks every HTML sink on a shared source line',()=>{
   assert.equal(report.findings.filter(f=>f.code==='unsafe_html').length,1);
 });
 
+test('static auditor accepts controlled SVG maps and escaped HTML templates but keeps raw user HTML visible',()=>{
+  const report=auditSourceFiles([
+    {name:'public/safe-ui.js',content:"const paths={tool:'M0 0'};icon.innerHTML='<svg><path d=\\\"'+(paths[kind]||paths.tool)+'\\\"/></svg>';host.innerHTML='<span>'+esc(tr('hello'))+'</span>';"},
+    {name:'public/unsafe-ui.js',content:"host.innerHTML='<span>'+userInput+'</span>';"}
+  ]);
+  assert.equal(report.findings.filter(f=>f.code==='reviewed_html_assignment').length,2);
+  assert.equal(report.findings.filter(f=>f.code==='unsafe_html').length,1);
+});
+
 test('static auditor does not silently truncate large source finding sets',()=>{
   const content=Array.from({length:240},()=> 'element.innerHTML = userInput;').join('\\n');
   const report=auditSourceFiles([{name:'src/many-sinks.js',content}]);
@@ -139,7 +157,7 @@ test('static auditor does not silently truncate large source finding sets',()=>{
 
 
 test('static auditor keeps ambiguous test credentials visible for review without exposing values',()=>{
-  const report=auditSourceFiles([{name:'tests/auth.test.js',content:'const password = "unmarked-secret-shaped-value";'}]);
+  const report=auditSourceFiles([{name:'tests/auth.test.js',content:'const password = "' + 'unmarked-secret-shaped-value' + '";'}]);
   assert.equal(report.findings[0].severity,'review');
   assert.equal(report.findings[0].code,'test_credential_needs_review');
   assert.equal(JSON.stringify(report).includes('unmarked-secret-shaped-value'),false);

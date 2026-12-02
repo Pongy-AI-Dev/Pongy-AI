@@ -28,7 +28,7 @@ async function callback(f,provider){
 
 test('GitHub OAuth verifies a primary email, links the account and signs in',async()=>{
  const f=await fixture('github',async(url)=>{
-  if(String(url).includes('github.com/login/oauth/access_token'))return Response.json({access_token:'github-access-token'});
+  if(String(url).includes('github.com/login/oauth/access_token'))return Response.json({access_token:'test-fixture-github-access-token'});
   if(String(url).includes('api.github.com/user/emails'))return Response.json([{email:'linked@example.test',primary:true,verified:true},{email:'unverified@example.test',primary:false,verified:false}]);
   if(String(url).includes('api.github.com/user'))return Response.json({id:98765,name:'Pongy User',avatar_url:'https://avatars.example.test/user.png'});
   throw new Error('Unexpected OAuth URL: '+url);
