@@ -110,3 +110,45 @@ test('PongX release ZIP contains the exact current sources and matches its SHA-2
     assert.deepEqual(entries.get(name), expectedBytes, name + ' is stale in the release ZIP');
   }
 });
+
+
+test('PongX refuses insecure remote origins but permits loopback development', () => {
+  const insecure = spawnSync(process.execPath, [cli, '--version'], {encoding: 'utf8', env: {...process.env, PONGY_ORIGIN: 'http://example.test'}});
+  assert.notEqual(insecure.status, 0);
+  assert.match(insecure.stderr, /HTTPS|localhost/i);
+  const local = spawnSync(process.execPath, [cli, '--version'], {encoding: 'utf8', env: {...process.env, PONGY_ORIGIN: 'http://127.0.0.1:4173'}});
+  assert.equal(local.status, 0, local.stderr);
+});
+
+test('PongX validates API endpoints and refuses HTTP redirects on credential-bearing requests', () => {
+  assert(source.includes('function normalizeApiEndpoint(value,expectedOrigin)'));
+  assert(source.includes("normalizeApiEndpoint(process.env.PONGY_API_ENDPOINT"));
+  assert(source.includes('normalizeApiEndpoint(status.endpoint)'));
+  assert(source.includes('normalizeApiEndpoint(key.endpoint,apiOrigin)'));
+  assert.equal((source.match(/redirect:'error'/g)||[]).length,4);
+  const readme=fs.readFileSync('pongx/README.md','utf8');
+  assert.match(readme,/PongX 0\.1\.1/);
+  assert.match(readme,/require HTTPS/);
+  assert.match(readme,/reject redirects/);
+});
+
+
+test('PongX rejects insecure API endpoint overrides before opening an authenticated session', () => {
+  const invalid = spawnSync(process.execPath, [cli], {encoding: 'utf8', input: '/quit\n', env: {...process.env, PONGY_API_KEY: 'fixture-token', PONGY_API_ENDPOINT: 'http://example.test/v1/chat/completions'}});
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /HTTPS|localhost/i);
+  const local = spawnSync(process.execPath, [cli], {encoding: 'utf8', input: '/quit\n', env: {...process.env, PONGY_API_KEY: 'fixture-token', PONGY_ORIGIN: 'http://127.0.0.1:4173', PONGY_API_ENDPOINT: 'http://127.0.0.1:4173/v1/chat/completions'}});
+  assert.equal(local.status, 0, local.stderr);
+});
+
+
+test('PongX pins API-key traffic to the configured API origin while allowing the separate HTTPS API host', () => {
+  assert(source.includes('url.origin!==expectedOrigin'));
+  assert(source.includes('normalizeApiEndpoint(saved.endpoint,apiOrigin)'));
+  assert(source.includes('normalizeApiEndpoint(key.endpoint,apiOrigin)'));
+  const crossOrigin = spawnSync(process.execPath, [cli], {encoding: 'utf8', input: '/quit\n', env: {...process.env, PONGY_API_KEY: 'fixture-token', PONGY_ORIGIN: 'https://pongy.example', PONGY_API_ORIGIN: 'https://api.pongy.example', PONGY_API_ENDPOINT: 'https://api.pongy.example/v1/chat/completions'}});
+  assert.equal(crossOrigin.status, 0, crossOrigin.stderr);
+  const mismatch = spawnSync(process.execPath, [cli], {encoding: 'utf8', input: '/quit\n', env: {...process.env, PONGY_API_KEY: 'fixture-token', PONGY_ORIGIN: 'https://pongy.example', PONGY_API_ORIGIN: 'https://api.pongy.example', PONGY_API_ENDPOINT: 'https://attacker.example/v1/chat/completions'}});
+  assert.notEqual(mismatch.status, 0);
+  assert.match(mismatch.stderr, /PONGY_API_ORIGIN/i);
+});
