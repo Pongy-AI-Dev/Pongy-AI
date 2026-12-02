@@ -27,6 +27,8 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   for(const width of [320,390,1280]){
    const context=await browser.newContext({viewport:{width,height:844}});
    const page=await context.newPage(),errors=[];
+   await page.route('**/benchmark/model-catalog.json',async route=>{const response=await route.fetch();const value=await response.json();value.models[0].source='javascript:alert(1)';value.retiredAliases[0].source='data:text/html,<script>alert(1)</script>';await route.fulfill({response,body:JSON.stringify(value)});});
+   await page.route('**/benchmark/external/leaderboards.json',async route=>{const response=await route.fetch();const value=await response.json();value.benchmarks[0].sourceUrl='javascript:alert(1)';await route.fulfill({response,body:JSON.stringify(value)});});
    page.on('pageerror',error=>errors.push(error.message));
    try{
     const response=await page.goto(base+'/benchmark');
@@ -48,6 +50,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
     check(await page.locator('#comparisonRows tr').count()===3,'Initial selected participants are not shown');
     check(await page.locator('#modelCatalogList .model-catalog-card').count()===87,'Full model catalogue cards are not rendered');
     check(await page.locator('#modelCatalogList .catalog-add-button').count()===87,'Each model needs its own add/remove control');
+    const unsafeLinks=await page.evaluate(()=>({model:document.querySelector('#modelCatalogList .model-catalog-card a')?.getAttribute('href'),retired:document.querySelector('#retiredModelAliases a')?.getAttribute('href'),external:document.querySelector('#externalBenchmarkGrid .external-benchmark-card a')?.getAttribute('href')}));
+    check(unsafeLinks.model==='#'&&unsafeLinks.retired==='#'&&unsafeLinks.external==='#','Untrusted benchmark source URLs must reject javascript: and data: schemes');
+    check(await page.locator('#externalBenchmarkGrid .external-benchmark-card a').nth(1).evaluate(a=>a.protocol==='https:'),'Valid HTTPS benchmark sources must remain available');
     check(await page.locator('#modelCatalogList select:not(:disabled)').count()>0,'No model-specific reasoning levels are selectable');
     await page.locator('#modelCatalogList .catalog-add-button').nth(0).click();
     await page.waitForFunction(()=>document.querySelectorAll('#modelList .model-option').length===8);

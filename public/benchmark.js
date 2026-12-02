@@ -7,6 +7,7 @@ let selectedMode="product";
 let data=null;
 const visibleModels=()=>((data?.models)||[]).filter(m=>(m.comparisonMode||"product")===selectedMode);
 const fmtMs=v=>Number.isFinite(v)?(v>=1000?(v/1000).toFixed(2)+" с":Math.round(v)+" мс"):"—";
+function safeExternalHref(value){try{const url=new URL(String(value||""),location.origin);return url.protocol==="https:"?url.href:"#";}catch{return "#";}}
 function formatReliability(r){if(!r)return "";const bits=[];if(r.timeouts)bits.push("тайм-ауты "+r.timeouts);if(r.rateLimits)bits.push("429 "+r.rateLimits);if(r.httpErrors)bits.push("HTTP-ошибки "+r.httpErrors);if(r.emptyResponses)bits.push("пустые ответы "+r.emptyResponses);if(r.otherErrors)bits.push("прочие "+r.otherErrors);if(r.unsupportedTasks)bits.push("не поддерживаются "+r.unsupportedTasks);return bits.length?"Ошибки: "+bits.join(" · "):"Ошибок нет";}
 function formatSettings(settings){if(!settings)return "";const bits=[];if(settings.family)bits.push("семейство "+settings.family);if(settings.variant)bits.push(settings.variant);if(settings.reasoningMode)bits.push(settings.reasoningMode);if(settings.reasoningEffort)bits.push("размышление "+settings.reasoningEffort);if(settings.reasoningParameter)bits.push(settings.reasoningParameter);if(settings.protocol)bits.push(settings.protocol);if(settings.execution)bits.push(settings.execution);if(Number.isInteger(settings.maxTokens))bits.push(settings.maxTokens+" токенов");if(settings.temperature===null||settings.temperature===false)bits.push("без temperature");else if(Number.isFinite(settings.temperature))bits.push("temp "+settings.temperature);if(Number.isFinite(settings.timeoutMs))bits.push("тайм-аут "+Math.round(settings.timeoutMs/1000)+" с");if(Number.isFinite(settings.delayMs))bits.push("пауза "+(settings.delayMs/1000).toFixed(1)+" с");if(settings.region)bits.push(settings.region);if(typeof settings.supportsImages==="boolean")bits.push(settings.supportsImages?"image input":"без image input");return bits.length?"Параметры прогона: "+bits.join(" · "):"";}
 function renderModels(){
@@ -178,12 +179,12 @@ function renderModelCatalog(catalog){
   const note=document.createElement("p");note.className="model-catalog-note";note.textContent=model.note||"";
   const footer=document.createElement("div");footer.className="model-catalog-footer";
   const badge=document.createElement("span");badge.className="catalog-only-badge";badge.textContent=model.executionStatus==="runnable"?"Адаптер запуска проверен":"Без результата Pongy";
-  const link=document.createElement("a");link.href=model.source||model.evidence?.[0]?.url||"#";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Источник данных ↗";
+  const link=document.createElement("a");link.href=safeExternalHref(model.source||model.evidence?.[0]?.url);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Источник данных ↗";
   const add=document.createElement("button");add.type="button";add.className="catalog-add-button";add.textContent=selected.has(model.id)?"Убрать из сравнения −":"Добавить +";add.dataset.modelId=model.id;add.setAttribute("aria-pressed",selected.has(model.id)?"true":"false");
   add.addEventListener("click",()=>{if(selected.has(model.id)){selected.delete(model.id);renderModels();renderComparison();renderCategoryComparison();renderDimensionComparison();add.textContent="Добавить +";add.setAttribute("aria-pressed","false");}else{addCatalogModel(model);add.textContent="Убрать из сравнения −";add.setAttribute("aria-pressed","true");}});
   footer.append(badge,link);card.append(head,title,id,meta,controls,parameter,note,footer,add);root.appendChild(card);
  });
- const retired=$("#retiredModelAliases");if(retired){retired.replaceChildren();(catalog.retiredAliases||[]).forEach(alias=>{const p=document.createElement("p");p.textContent=alias.alias+" — "+alias.note;const a=document.createElement("a");a.href=alias.source;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Источник ↗";p.append(" ",a);retired.appendChild(p);});}
+ const retired=$("#retiredModelAliases");if(retired){retired.replaceChildren();(catalog.retiredAliases||[]).forEach(alias=>{const p=document.createElement("p");p.textContent=alias.alias+" — "+alias.note;const a=document.createElement("a");a.href=safeExternalHref(alias.source);a.target="_blank";a.rel="noopener noreferrer";a.textContent="Источник ↗";p.append(" ",a);retired.appendChild(p);});}
 }
 function renderExternalBenchmarks(snapshot){
  const root=$("#externalBenchmarkGrid");if(!root)return;
@@ -208,7 +209,7 @@ function renderExternalBenchmarks(snapshot){
   });
   const footer=document.createElement("div");footer.className="external-benchmark-footer";
   const pongy=document.createElement("p");pongy.textContent="Pongy: "+(labels[benchmark.pongyRun]||"статус не определён")+". "+(benchmark.pongyRunNote||"");
-  const source=document.createElement("a");source.href=benchmark.sourceUrl||"#";source.target="_blank";source.rel="noopener noreferrer";source.textContent="Источник: "+(benchmark.sourceName||"открыть") +" ↗";
+  const source=document.createElement("a");source.href=safeExternalHref(benchmark.sourceUrl);source.target="_blank";source.rel="noopener noreferrer";source.textContent="Источник: "+(benchmark.sourceName||"открыть") +" ↗";
   footer.append(pongy,source);
   card.append(head,metric,description,list,footer);root.appendChild(card);
  });

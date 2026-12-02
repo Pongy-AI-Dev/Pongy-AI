@@ -18,6 +18,7 @@
   var VISIBLE_LIMIT = 5;
   var $ = (id) => document.getElementById(id),
     tr = (ru, en) => (ctx?.lang() === "ru" ? ru : en);
+  var esc = (value) => String(value ?? "").replace(/[&<>\"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"})[ch]);
   var icons = {
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>',
     filter:
@@ -174,9 +175,9 @@
         : tr("Развернуть", "Show all");
       more.innerHTML =
         "<span>" +
-        moreLabel +
+        esc(moreLabel) +
         " (" +
-        list.length +
+        esc(list.length) +
         ')</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
       more.onclick = function () {
         listExpanded = !listExpanded;
@@ -449,14 +450,14 @@
     button.innerHTML =
       icons.bell +
       "<span>" +
-      tr(
+      esc(tr(
         permission === "denied"
           ? "Уведомления заблокированы"
           : "Разрешить уведомления",
         permission === "denied"
           ? "Notifications blocked"
           : "Enable notifications",
-      ) +
+      )) +
       "</span>";
     if (permission === "denied" && root.PongyAndroid)
       status.textContent = tr(

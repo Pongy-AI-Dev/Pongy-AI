@@ -8,7 +8,10 @@ import {Writable} from 'node:stream';
 import {spawnSync} from 'node:child_process';
 
 const VERSION='0.1.1';
-const ORIGIN=(process.env.PONGY_ORIGIN||'https://pongy-ai.devs.surf').replace(/\/+$/,'');
+function secureUrl(url){const host=url.hostname.toLowerCase(),loopback=host==='localhost'||host==='127.0.0.1'||host==='[::1]'||host==='::1';return url.protocol==='https:'||(url.protocol==='http:'&&loopback);}
+function normalizeOrigin(value){let url;try{url=new URL(String(value||''));}catch{throw new Error('Enter a valid HTTPS Pongy address. HTTP is allowed only for localhost.');}if(!secureUrl(url)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw new Error('Use an HTTPS Pongy address. HTTP is allowed only for localhost.');return url.origin;}
+function normalizeApiEndpoint(value,expectedOrigin){let url;try{url=new URL(String(value||''));}catch{throw new Error('The Pongy API endpoint is invalid.');}if(!secureUrl(url)||(expectedOrigin&&url.origin!==expectedOrigin)||url.username||url.password||url.pathname.replace(/\/+$/,'')!=='/v1/chat/completions'||url.search||url.hash)throw new Error('The Pongy API endpoint must use HTTPS and /v1/chat/completions; when configured, its origin must match PONGY_API_ORIGIN.');return url.origin+'/v1/chat/completions';}
+const ORIGIN=normalizeOrigin(process.env.PONGY_ORIGIN||'https://pongy-ai.devs.surf');
 const APP_DIR=path.join(process.env.APPDATA||path.join(os.homedir(),'AppData','Roaming'),'PongX');
 const AUTH_FILE=path.join(APP_DIR,'auth.dat');
 const BACKUP_DIR=path.join(APP_DIR,'backups');
@@ -43,31 +46,32 @@ function saveCredential(value){
  fs.writeFileSync(temp,encrypted+NL,{encoding:'utf8',mode:0o600});fs.renameSync(temp,AUTH_FILE);
 }
 function loadCredential(){
- if(process.env.PONGY_API_KEY)return {token:process.env.PONGY_API_KEY,endpoint:process.env.PONGY_API_ENDPOINT||ORIGIN+'/v1/chat/completions'};
+ if(process.env.PONGY_API_KEY){const apiOrigin=normalizeOrigin(process.env.PONGY_API_ORIGIN||ORIGIN);return {token:process.env.PONGY_API_KEY,apiOrigin,endpoint:normalizeApiEndpoint(process.env.PONGY_API_ENDPOINT||apiOrigin+'/v1/chat/completions',apiOrigin)};}
  if(!fs.existsSync(AUTH_FILE))return null;
- try{return JSON.parse(unprotect(fs.readFileSync(AUTH_FILE,'utf8')))}catch{throw new Error('Cannot unlock the saved credential for this Windows account. Run "pongx login" again.')}
+ try{const saved=JSON.parse(unprotect(fs.readFileSync(AUTH_FILE,'utf8')));if(!saved||typeof saved.token!=='string'||!saved.token.trim())throw new Error();const origin=normalizeOrigin(saved.origin||ORIGIN),apiOrigin=normalizeOrigin(saved.apiOrigin||new URL(normalizeApiEndpoint(saved.endpoint)).origin);return {...saved,origin,apiOrigin,endpoint:normalizeApiEndpoint(saved.endpoint,apiOrigin)};}catch{throw new Error('Cannot unlock the saved credential or validate its endpoint for this Windows account. Run "pongx login" again.')}
 }
 async function login(){
  console.log(cyan(NL+'PongX · secure account connection'));
- const origin=(await ask('Pongy address ['+ORIGIN+']: ')).trim().replace(/\/+$/,'')||ORIGIN;
+ const origin=normalizeOrigin((await ask('Pongy address ['+ORIGIN+']: ')).trim()||ORIGIN);
  const email=(await ask('Email: ')).trim();if(!email)throw new Error('Email is required.');
  const password=await askSecret('Password (hidden): ');
- const response=await fetch(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({email,password}),signal:AbortSignal.timeout(45000)});
+ const response=await fetch(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({email,password}),redirect:'error',signal:AbortSignal.timeout(45000)});
  const body=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(body.error||body.message||'Sign-in failed. Check the account and email verification.');
  const setCookies=response.headers.getSetCookie?.()||[response.headers.get('set-cookie')||''];
  const cookie=setCookies.map(x=>x.split(';')[0]).filter(Boolean).join('; ');
  if(!cookie)throw new Error('The server did not issue a session cookie.');
- const statusResponse=await fetch(origin+'/api/api-key',{headers:{Origin:origin,Cookie:cookie},signal:AbortSignal.timeout(30000)});
+ const statusResponse=await fetch(origin+'/api/api-key',{headers:{Origin:origin,Cookie:cookie},redirect:'error',signal:AbortSignal.timeout(30000)});
  if(!statusResponse.ok)throw new Error('Could not check API-key status.');
  const status=await statusResponse.json();
+ const advertisedEndpoint=normalizeApiEndpoint(status.endpoint),apiOrigin=new URL(advertisedEndpoint).origin;
  const confirmation=status.connected?'An API key already exists. Rotating it invalidates other integrations. Rotate now? [y/N]: ':'Create a Pongy API key for PongX? [y/N]: ';
  const answer=(await ask(confirmation)).trim().toLowerCase();
  if(!['y','yes','да'].includes(answer)){console.log(yellow('No key was created or changed. You can use PONGY_API_KEY to connect an existing key.'));return;}
- const keyResponse=await fetch(origin+'/api/api-key',{method:'POST',headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(30000)});
+ const keyResponse=await fetch(origin+'/api/api-key',{method:'POST',headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(30000)});
  const key=await keyResponse.json().catch(()=>({}));
  if(!keyResponse.ok||typeof key.token!=='string'||typeof key.endpoint!=='string')throw new Error(key.error||'The server could not issue an API key.');
- saveCredential({token:key.token,endpoint:key.endpoint,origin:origin,createdAt:Date.now()});
+ saveCredential({token:key.token,endpoint:normalizeApiEndpoint(key.endpoint,apiOrigin),origin,apiOrigin,createdAt:Date.now()});
  console.log(green('Connected. A new Pongy API key was created and encrypted with Windows DPAPI.'));
  console.log(muted('The password was not saved. The key is stored for this Windows user only.'));
 }
@@ -184,7 +188,7 @@ async function runTests(){
 const SYSTEM='You are PongX, the coding assistant inside the user-selected local project. Work only inside the supplied workspace. Never ask to read or change passwords, API keys, .env files, credentials, private keys, .git data or dependency folders. Never claim that you ran commands. Do not execute shell commands. When a code change is needed, return ONLY valid JSON with this exact shape: {"message":"short explanation","changes":[{"path":"relative/path","content":"complete new file content"}]}. Use forward-slash relative paths. Keep paths inside the workspace. Do not return partial patches; provide complete file contents. If no file changes are needed, return {"message":"answer","changes":[]}.';
 async function askAI(prompt,credential){
  const messages=[{role:'system',content:SYSTEM+NL+NL+projectContext()},...history.slice(-8),{role:'user',content:prompt}];
- const response=await fetch(credential.endpoint,{method:'POST',headers:{Authorization:'Bearer '+credential.token,'Content-Type':'application/json'},body:JSON.stringify({model:'standard',reasoningLevel:'high',locale:'ru',stream:false,messages}),signal:AbortSignal.timeout(120000)});
+ const response=await fetch(credential.endpoint,{method:'POST',headers:{Authorization:'Bearer '+credential.token,'Content-Type':'application/json'},body:JSON.stringify({model:'standard',reasoningLevel:'high',locale:'ru',stream:false,messages}),redirect:'error',signal:AbortSignal.timeout(120000)});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||data.error?.code||'Pongy request failed ('+response.status+').');
  const answer=data.choices?.[0]?.message?.content;if(typeof answer!=='string'||!answer.trim())throw new Error('Pongy returned an empty response.');return answer.trim();
 }

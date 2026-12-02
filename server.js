@@ -202,9 +202,11 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
   if(claim.sid&&store.enabled){
    if(!claim.fr||typeof claim.fuid!=='string'||typeof claim.email!=='string')return rejectAuth(req,res,401,{error:'Сеанс завершён.'});
    const checked=await firebase.checkSession(claim.fr,claim.fuid,claim.email);req.firebaseIdToken=checked.idToken;req.accountCreatedAt=checked.createdAt;req.firebaseEmailVerified=checked.emailVerified===true;
-   const saved=await store.get(claim.fuid,checked.idToken,'sessions',claim.sid);if(!saved||saved.email!==claim.email||saved.expires_at<=now())return rejectAuth(req,res,401,{error:'Сеанс завершён. Войдите снова.'});
    user=db.prepare('SELECT * FROM users WHERE firebase_uid=?').get(claim.fuid);
    if(!user){const existing=db.prepare('SELECT * FROM users WHERE email=?').get(claim.email);if(existing)return rejectAuth(req,res,401,{error:'Войдите повторно для связывания аккаунта.'});const info=db.prepare('INSERT INTO users(email,email_verified,firebase_uid) VALUES(?,1,?)').run(claim.email,claim.fuid);user=db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid);}
+   if(!user||claim.v!==(user.token_version||0)||user.email.toLowerCase()!==claim.email.toLowerCase())return rejectAuth(req,res,401,{error:'Сеанс завершён. Войдите снова.'});
+   let saved,cloudSessionUnavailable=false;try{saved=await store.get(claim.fuid,checked.idToken,'sessions',claim.sid);}catch(error){if(error?.code!=='FIRESTORE_UNAVAILABLE')throw error;cloudSessionUnavailable=true;console.warn('[auth] Firestore session check temporarily unavailable; signed session and Firebase refresh token verified');}
+   if(!cloudSessionUnavailable&&(!saved||saved.email!==claim.email||saved.expires_at<=now()))return rejectAuth(req,res,401,{error:'Сеанс завершён. Войдите снова.'});
    req.cloudSession=claim.sid;
    if(checked.refreshToken!==checked.previous){const renewed=jwt.sign({...claim,id:user.id,fr:firebase.seal(checked.refreshToken,claim.fuid)},config.jwtSecret,{algorithm:'HS256'});res.cookie('pongy_session',renewed,{...cookieOptions,maxAge:Math.max(0,claim.exp*1000-Date.now())});}
   }else{
@@ -338,7 +340,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   }
   await bcrypt.compare(password,dummyHash);return res.status(401).json({error:'Неверная почта или пароль'});
  }));
- app.post('/api/logout',auth,asyncRoute(async(req,res)=>{db.prepare('DELETE FROM reminder_push WHERE user_id=?').run(req.user.id);if(req.cloudSession)await store.del(req.user.firebase_uid,req.firebaseIdToken,'sessions',req.cloudSession);db.prepare('UPDATE users SET token_version=token_version+1 WHERE id=?').run(req.user.id);res.clearCookie('pongy_session',{...cookieOptions,maxAge:undefined});res.json({ok:true});}));
+ app.post('/api/logout',auth,asyncRoute(async(req,res)=>{db.prepare('DELETE FROM reminder_push WHERE user_id=?').run(req.user.id);db.prepare('UPDATE users SET token_version=token_version+1 WHERE id=?').run(req.user.id);if(req.cloudSession)try{await store.del(req.user.firebase_uid,req.firebaseIdToken,'sessions',req.cloudSession);}catch(error){console.warn('[auth/logout] cloud session cleanup deferred:',String(error?.code||'FIRESTORE_ERROR'));}res.clearCookie('pongy_session',{...cookieOptions,maxAge:undefined});res.json({ok:true});}));
  app.get('/api/me',auth,(req,res)=>res.json(publicUser(req.user)));
  app.put('/api/me',auth,(req,res)=>{const nickname=req.body?.nickname;if(typeof nickname!=='string'||nickname.length>32)return res.status(400).json({error:'Никнейм должен содержать не более 32 символов'});db.prepare('UPDATE users SET nickname=? WHERE id=?').run(nickname,req.user.id);res.json({ok:true});});
  app.post('/api/password/send-code',authLimit,mailLimit,asyncRoute(async(req,res)=>{
@@ -569,7 +571,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   if(req.body.voiceMode===true){req.body.smart=false;req.body.siteContext={...req.body.siteContext,reasoningLevel:'low'};}
   const ownApi=userApi.read(req.user.id),requestAI=ownApi?userApi.engine(ownApi):ai;if(ownApi&&req.body.mode==='image')return res.status(400).json({error:'Личный API подключён к текстовой модели. Для генерации изображений Pongy отключите личный API.',code:'USER_API_IMAGE_UNSUPPORTED'});
   req.selectedExtensions=extensions.selection(req.user.id,req.body.extensions);
-  const notificationPrefs=await getRecord(req,'preferences','main');
+  let notificationPrefs={};try{notificationPrefs=await getRecord(req,'preferences','main')||{};}catch(error){if(!['FIRESTORE_UNAVAILABLE','FIRESTORE_NOT_CONFIGURED'].includes(error?.code))throw error;console.warn('[chat] Firestore preferences unavailable; continuing with safe defaults');}
   res.once('finish',()=>{if(res.statusCode>=500)try{reminders.enqueueNotification(req.user.id,'error',req.body.locale,undefined,notificationPrefs?.notifications===true);void reminders.tick().catch(()=>{});}catch(_){}});
   if((config.maintenanceMode||control.state().maintenance||control.state().disabled)&&!isDeveloper(req.user))return res.status(503).json({error:'Maintenance',code:'MAINTENANCE'});
   const blockedDevice=deviceRestriction(req,req.user);if(blockedDevice)return res.status(403).json({error:'Доступ к ИИ на этом устройстве временно заблокирован. Смена аккаунта не снимает ограничение. Подайте апелляцию в поддержку.',code:'DEVICE_MODERATION_BLOCKED',until:blockedDevice.blocked_until});const moderationAccess=moderation.access(req.user.id);if(moderationAccess.banned||moderationAccess.restricted)return res.status(403).json({error:moderationAccess.banned?'Аккаунт заблокирован за нарушение правил пользования. Подайте апелляцию.':'Вам временно ограничен доступ к ИИ за нарушение правил пользования.',code:moderationAccess.banned?'MODERATION_BANNED':'AI_ACCESS_RESTRICTED'});
@@ -579,7 +581,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   const project=projectId?await workspaces.projectContext(req,projectId):null;
   if(projectId&&!project)return res.status(404).json({error:'Project not found',code:'PROJECT_NOT_FOUND'});
   req.activeProject=project;
-  const savedChat=validId(req.body.chatId)?await getRecord(req,'chats',req.body.chatId):null;
+  let savedChat=null;if(validId(req.body.chatId)){try{savedChat=await getRecord(req,'chats',req.body.chatId);}catch(error){if(!['FIRESTORE_UNAVAILABLE','FIRESTORE_NOT_CONFIGURED'].includes(error?.code))throw error;console.warn('[chat] Cloud chat history unavailable; using only the messages supplied with this request');}}
   if(savedChat&&(savedChat.project_id??null)!==(project?.id??null))return res.status(409).json({error:'Chat belongs to another project',code:'CHAT_PROJECT_MISMATCH'});
   req.savedChat=savedChat;
   const attachmentIds=[...(Array.isArray(req.body.attachments)?req.body.attachments:[]),...input.flatMap(m=>Array.isArray(m?.attachments)?m.attachments:[]),...(savedChat?.messages||[]).flatMap(m=>(m.attachments||[]).map(f=>f.id))].filter(validId);
@@ -802,5 +804,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const config=loadConfig(process.env,moduleRoot),runtime=createApp({config,policyAnalyzerEnabled:true});const server=runtime.app.listen(config.port,()=>{console.log('Pongy server listening on port '+config.port);console.log('AI: '+(aiConfigured(config)?'configured (provider availability not guaranteed)':'not configured — configure an AI provider on the server'));console.log('Policy review: '+(config.openrouterKey||config.geminiEnabled&&config.geminiKey||config.deepseekEnabled&&config.deepseekAllowPaid&&config.deepseekKey?'AI classifier enabled':'AI classifier unavailable; deterministic safeguards active'));console.log('SBP payments: not configured');if(config.openrouterKey){const controller=new AbortController();runtime.ai.models(controller.signal).catch(()=>{});}});
+ // Bound slow HTTP clients and excessive keep-alive reuse. Edge DDoS filtering still belongs at the proxy/WAF layer.
+ server.requestTimeout=120_000;server.headersTimeout=15_000;server.keepAliveTimeout=5_000;server.maxHeadersCount=100;server.maxRequestsPerSocket=100;
  const shutdown=()=>{server.close(()=>{runtime.close();process.exit(0);});setTimeout(()=>process.exit(1),10000).unref();};process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);
 }

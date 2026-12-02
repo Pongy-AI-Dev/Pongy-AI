@@ -35,6 +35,7 @@ const {launchBrowser}=require('./browser.cjs');
     await page.waitForFunction(()=>{const e=document.querySelector('#authScreen');return !!e&&getComputedStyle(e).display!=='none';},null,{timeout:15000});
     for(const [name,width,height] of sizes){
       await page.setViewportSize({width,height});
+      await page.waitForFunction(()=>document.documentElement.dataset.layout === (innerWidth<=1024 ? "mobile" : "desktop"),null,{timeout:5000});
       await page.waitForTimeout(80);
       const metrics=await page.evaluate(()=>{
         const auth=document.querySelector('#authScreen'),box=auth?.querySelector('.auth-box'),r=box?.getBoundingClientRect();

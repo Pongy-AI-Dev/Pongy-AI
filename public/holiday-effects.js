@@ -2,7 +2,7 @@
   'use strict';
   var canvas,ctx,raf=0,enabled=false,intensity=55,theme='light',flakes=[],targets=[],last=0,lastTargets=0;
   var pointer={x:-9999,y:-9999,vx:0,vy:0},piles=new WeakMap(),reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var SURFACES='#sidebar,#topbar,#chatModelBar,#inputArea,.welcome-inner,.bubble,.modal-box,.workspace-box,.settings-section,.chat-item,.sb-section,.site-proposal,.holiday-effects-controls,.sb-bottom,#chatLimitNotice,#slowdownNotice,.note-scroll,#notesEditor';
+  var SURFACES='#topbar,#chatModelBar,#inputInner';
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
   function size(){if(!canvas)return;var dpr=Math.min(window.devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);lastTargets=0;}
   function makeCanvas(){
@@ -28,9 +28,9 @@
     lastTargets=performance.now();
   }
   function spawn(x,y){
-    return {x:x==null?Math.random()*innerWidth:x,y:y==null?-10:y,vx:(Math.random()-.5)*.42,vy:reduced?0:.65+Math.random()*1.25,r:.8+Math.random()*1.9,phase:Math.random()*6.28,life:0};
+    return {x:x==null?Math.random()*innerWidth:x,y:y==null?-10:y,vx:(Math.random()-.5)*.42,vy:reduced?0:.45+Math.random()*.85,r:.6+Math.random()*1.15,phase:Math.random()*6.28,life:0};
   }
-  function fill(){var count=Math.round(85+intensity*2.05);while(flakes.length<count)flakes.push(spawn());if(flakes.length>count)flakes.length=count;}
+  function fill(){var count=Math.round(42+intensity*.65);while(flakes.length<count)flakes.push(spawn());if(flakes.length>count)flakes.length=count;}
   function pileFor(el){var pile=piles.get(el);if(!pile){pile=[];piles.set(el,pile);}return pile;}
   function pileDepth(pile,x,r){
     var depth=0;
@@ -69,7 +69,7 @@
       }
       if(hit){
         hit.pile.push({x:hit.x,depth:hit.depth,r:p.r});
-        if(hit.pile.length>190)hit.pile.splice(0,hit.pile.length-160);
+        if(hit.pile.length>70)hit.pile.splice(0,hit.pile.length-55);
         p.x=Math.random()*innerWidth;p.y=-8-Math.random()*innerHeight*.18;p.vx=(Math.random()-.5)*.5;p.vy=.55+Math.random()*.85;
       }
       if(p.y>innerHeight+12||p.x<-14||p.x>innerWidth+14){p.x=Math.random()*innerWidth;p.y=-8-Math.random()*30;p.vx=(Math.random()-.5)*.4;p.vy=.65+Math.random()*1.2;}
@@ -83,7 +83,7 @@
     else{if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(canvas){canvas.hidden=true;ctx.clearRect(0,0,innerWidth,innerHeight);}flakes=[];targets=[];piles=new WeakMap();}
   }
   function installDismissButtons(){
-    var selectors=['#chatLimitNotice','#nativeUpdateNotice','#serviceWarning','#pinnedMessages','[data-dismissible]'];
+    var selectors=['#chatLimitNotice','#nativeUpdateNotice','#pinnedMessages','[data-dismissible]:not(#serviceWarning)'];
     function add(el){
       if(!el||el.hidden||el.querySelector(':scope > .pongy-dismiss'))return;
       var b=document.createElement('button');b.type='button';b.className='pongy-dismiss';b.setAttribute('aria-label','Close notice');b.title='Close';
