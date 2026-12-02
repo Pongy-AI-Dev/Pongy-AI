@@ -979,7 +979,7 @@ html[data-motion=reduced] .settings-section,html[data-motion=reduced] .notificat
 #subBody h3{margin:0 0 calc(6px * var(--ui-scale,1));font-size:calc(19px * var(--ui-scale,1));font-weight:800}
 .pay-amount{display:flex;align-items:baseline;justify-content:space-between;gap:calc(12px * var(--ui-scale,1));margin:calc(14px * var(--ui-scale,1)) 0 calc(12px * var(--ui-scale,1));padding:calc(12px * var(--ui-scale,1)) calc(14px * var(--ui-scale,1));border:calc(1px * var(--ui-scale,1)) solid var(--border);border-radius:calc(12px * var(--ui-scale,1));background:var(--bg3);font-size:calc(13px * var(--ui-scale,1));color:var(--fg2)}
 .pay-amount strong{font-size:calc(20px * var(--ui-scale,1));font-weight:800;color:var(--fg)}
-.pay-stage{margin-top:calc(14px * var(--ui-scale,1));display:flex;flex-direction:column;gap:calc(10px * var(--ui-scale,1))}
+.pay-stage{margin-top:calc(14px * var(--ui-scale,1));display:flex;flex-direction:column;gap:calc(10px * var(--ui-scale,1))}.pay-stage[hidden]{display:none!important}
 .pay-stage-head{display:flex;align-items:center;gap:calc(10px * var(--ui-scale,1));font-size:calc(14px * var(--ui-scale,1))}
 .pay-method-back{width:calc(32px * var(--ui-scale,1));height:calc(32px * var(--ui-scale,1));display:grid;place-items:center;border:calc(1px * var(--ui-scale,1)) solid var(--border);border-radius:calc(9px * var(--ui-scale,1));background:transparent;color:var(--fg2);cursor:pointer}
 .pay-method-back:hover{color:var(--accent);border-color:var(--accent)}
