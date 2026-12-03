@@ -65,7 +65,9 @@ test('Firestore backup configuration fails closed when credentials or stable key
   assert.equal(config.firestoreSqliteBackupEnabled,true);
   assert.equal(config.firestoreBackupIntervalMs,300000);
   assert.equal(config.historyEncryptionKeyExplicit,true);
-  const generatedKeyConfig=loadConfig({...valid,HISTORY_ENCRYPTION_KEY:''},root);\n  assert.equal(generatedKeyConfig.historyEncryptionKeyExplicit,false);\n  assert.ok(generatedKeyConfig.historyEncryptionKey.length>=32);
+  const generatedKeyConfig=loadConfig({...valid,HISTORY_ENCRYPTION_KEY:''},root);
+  assert.equal(generatedKeyConfig.historyEncryptionKeyExplicit,false);
+  assert.ok(generatedKeyConfig.historyEncryptionKey.length>=32);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
