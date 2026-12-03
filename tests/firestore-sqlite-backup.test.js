@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {loadConfig} from '../lib/config.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -49,4 +53,18 @@ test('backup validates snapshot ID and encrypts bytes before Firestore upload',a
  const stored=[...docs.values()].find(doc=>doc.fields?.payload?.stringValue);
  assert.ok(stored);
  assert.notEqual(stored.fields.payload.stringValue,input.toString('base64').slice(0,480000));
+});
+
+test('Firestore backup configuration fails closed when credentials or stable keys are missing',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-firestore-config-'));
+ try{
+  assert.throws(()=>loadConfig({FIRESTORE_SQLITE_BACKUP_ENABLED:'true'},root),/FIREBASE_PROJECT_ID/);
+  const serviceAccount=JSON.stringify({client_email:'backup@example.iam.gserviceaccount.com',private_key:'test-private-key',token_uri:'https://oauth2.googleapis.com/token'});
+  const valid={FIRESTORE_SQLITE_BACKUP_ENABLED:'true',FIREBASE_PROJECT_ID:'pongy-project',FIRESTORE_BACKUP_SERVICE_ACCOUNT_JSON:serviceAccount,FIRESTORE_BACKUP_ENCRYPTION_KEY:'backup-encryption-key-'.repeat(2),JWT_SECRET:'jwt-secret-for-backup-test-'.repeat(2),SESSION_SECRET:'session-secret-for-backup-test-'.repeat(2),HISTORY_ENCRYPTION_KEY:'history-key-for-backup-test-'.repeat(2),FRONTEND_URL:'https://pongy-ai.devs.surf'};
+  const config=loadConfig(valid,root);
+  assert.equal(config.firestoreSqliteBackupEnabled,true);
+  assert.equal(config.firestoreBackupIntervalMs,300000);
+  assert.equal(config.historyEncryptionKeyExplicit,true);
+  assert.throws(()=>loadConfig({...valid,HISTORY_ENCRYPTION_KEY:''},root),/HISTORY_ENCRYPTION_KEY/);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
