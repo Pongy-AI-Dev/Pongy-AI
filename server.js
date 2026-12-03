@@ -813,7 +813,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const persistentKey=await recovery.loadOrCreateHistoryEncryptionKey(config.historyEncryptionKey,{explicit:config.historyEncryptionKeyExplicit});
   config.historyEncryptionKey=persistentKey.key;
   const restored=await recovery.restoreIfMissing(config.databasePath);
-  if(restored.reason==='no_backup')throw new Error('Firestore backup is enabled but no verified SQLite snapshot exists. Refusing to start with an empty database; restore or upload the initial snapshot first.');
+  if(restored.reason==='no_backup')console.warn('[storage] No verified Firestore snapshot exists yet; bootstrapping a new SQLite database. The first encrypted snapshot will be written immediately after database initialization.');
   if(restored.restored)console.log('[storage] Restored verified SQLite snapshot '+restored.id+' ('+restored.bytes+' bytes).');
  }
  const runtime=createApp({config,policyAnalyzerEnabled:true});
