@@ -43,7 +43,7 @@ test('backup validates snapshot ID and encrypts bytes before Firestore upload',a
   throw new Error('Unexpected request '+options.method+' '+path);
  };
  const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),fetchImpl,now:()=>1770000000000});
- const input=Buffer.from('database fixture '.repeat(50000));
+ const input=Buffer.concat([Buffer.from('SQLite format 3\\0'),Buffer.alloc(16),Buffer.from('database fixture '.repeat(50000))]);
  const uploaded=await backup.upload(input);
  assert.equal(uploaded.bytes,input.length);
  assert.ok(uploaded.parts>1);
