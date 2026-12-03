@@ -3,7 +3,7 @@ import {isFreeId,zeroPriceModel,modelOrder,requestProfile,PAID_MODELS_ENABLED} f
 import {FreeAI} from '../lib/ai.js';import {quickConversation,CONVERSATION_PROMPT} from '../lib/conversation.js';
 import {createTools} from '../lib/tools.js';
 const main='nvidia/nemotron-3.5-super-vl:free';
-function ready(preferences=[],count=6){const ai=new FreeAI({modelPreferences:preferences,maxAiAttempts:count},async()=>{throw Error('No metadata fetch expected')});ai.expires=Date.now()+10000;ai.catalog=[...new Set([...modelOrder(),...modelOrder('coding')])].map(id=>({id,vision:!id.includes('laguna'),tools:true,reasoning:true,context:1000000}));return ai}
+function ready(preferences=[],count=6){const ai=new FreeAI({openrouterKey:'fixture-key',modelPreferences:preferences,maxAiAttempts:count},async()=>{throw Error('No metadata fetch expected')});ai.expires=Date.now()+10000;ai.catalog=[...new Set([...modelOrder(),...modelOrder('coding')])].map(id=>({id,vision:!id.includes('laguna'),tools:true,reasoning:true,context:1000000}));return ai}
 test('free identity and every live pricing dimension must be explicitly zero',()=>{
  assert(isFreeId(main));assert(isFreeId('openrouter/free'));assert(!isFreeId('openrouter/auto'));assert(!PAID_MODELS_ENABLED);
  const row={id:main,pricing:{prompt:'0',completion:'0'}};assert(zeroPriceModel(row));
@@ -19,7 +19,7 @@ test('expanded free pool caps at sixteen unique candidates; free router stays re
  ai.config.modelPreferences=['paid/model','google/gemma-4-31b-it:free'];assert.equal((await ai.models(null))[0],'google/gemma-4-31b-it:free');ai.catalog.push({id:'paid/model',context:1000000,tools:true});assert(!(await ai.models(null)).includes('paid/model'));
 });
 test('live paid extras and paid owner hints never reach the completions endpoint',async()=>{
- const ai=new FreeAI({modelPreferences:['fake:free'],maxAiAttempts:6,modelCacheMs:1000},async()=>Response.json({data:[{id:'fake:free',pricing:{prompt:'0',completion:'0',request:'.01'}},{id:main,pricing:{prompt:'0',completion:'0'},architecture:{input_modalities:['text','image'],output_modalities:['text']}}]}));const ids=await ai.models(null);assert.equal(ids[0],main);assert(!ids.includes('fake:free'));
+ const ai=new FreeAI({openrouterKey:'fixture-key',modelPreferences:['fake:free'],maxAiAttempts:6,modelCacheMs:1000},async()=>Response.json({data:[{id:'fake:free',pricing:{prompt:'0',completion:'0',request:'.01'}},{id:main,pricing:{prompt:'0',completion:'0'},architecture:{input_modalities:['text','image'],output_modalities:['text']}}]}));const ids=await ai.models(null);assert.equal(ids[0],main);assert(!ids.includes('fake:free'));
 });
 test('local greetings are warm, bounded and never grant developer status from a nickname',()=>{
  const s=quickConversation('Привет!',{nickname:'<script>\n**Admin**',email:'other@example.test',email_verified:1});assert.match(s,/Чем могу помочь/);assert(!s.includes('<'));assert(!s.includes('разработчика'));assert.equal(quickConversation('Привет! Напиши код',{}),null);assert.equal(quickConversation('Поч?',{}),null);
