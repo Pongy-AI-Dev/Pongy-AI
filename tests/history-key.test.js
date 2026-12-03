@@ -16,6 +16,8 @@ test('cloud history encryption key is generated once and survives JWT secret rot
   assert.equal(rotated.historyEncryptionKey,first.historyEncryptionKey);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+test('Render storage diagnostics distinguish a relative data folder from an absolute storage path',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-storage-diagnostics-'));try{const relative=loadConfig({RENDER:'true',DATA_DIR:'data'},dir);assert.equal(relative.render,true);assert.equal(relative.absoluteStoragePathConfigured,false);assert.equal(relative.stableSecrets,false);assert.equal(relative.historyEncryptionKeyExplicit,false);const absolute=loadConfig({RENDER:'true',DATA_DIR:path.join(dir,'persistent'),JWT_SECRET:'stable-jwt-secret-'.repeat(3),SESSION_SECRET:'stable-session-secret-'.repeat(3),HISTORY_ENCRYPTION_KEY:'stable-history-key-'.repeat(3)},dir);assert.equal(absolute.absoluteStoragePathConfigured,true);assert.equal(absolute.stableSecrets,true);assert.equal(absolute.historyEncryptionKeyExplicit,true);}finally{fs.rmSync(dir,{recursive:true,force:true});}});
+
 test('explicit history encryption key is accepted only at the required strength',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-history-key-env-'));
  try{
