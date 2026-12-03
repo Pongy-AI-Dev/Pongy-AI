@@ -65,6 +65,34 @@ test('Firestore backup configuration fails closed when credentials or stable key
   assert.equal(config.firestoreSqliteBackupEnabled,true);
   assert.equal(config.firestoreBackupIntervalMs,300000);
   assert.equal(config.historyEncryptionKeyExplicit,true);
-  assert.throws(()=>loadConfig({...valid,HISTORY_ENCRYPTION_KEY:''},root),/HISTORY_ENCRYPTION_KEY/);
+  const generatedKeyConfig=loadConfig({...valid,HISTORY_ENCRYPTION_KEY:''},root);\n  assert.equal(generatedKeyConfig.historyEncryptionKeyExplicit,false);\n  assert.ok(generatedKeyConfig.historyEncryptionKey.length>=32);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+
+test('persistent history key is encrypted in Firestore and reused across instances',async()=>{
+ const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048}),docs=new Map();
+ const fetchImpl=async(url,options={})=>{
+  if(String(url)==='https://oauth2.googleapis.com/token')return Response.json({access_token:'fixture-token',expires_in:3600});
+  const parsed=new URL(url),base='/v1/projects/pongy-project/databases/(default)/documents',pathname=parsed.pathname.replace(base,'');
+  if(options.method==='POST'&&pathname==='/pongySystem'){
+   const id=parsed.searchParams.get('documentId'),key='/pongySystem/'+id;
+   if(docs.has(key))return new Response('',{status:409});
+   docs.set(key,JSON.parse(options.body));return Response.json({name:key});
+  }
+  if(options.method==='GET'){
+   const value=docs.get(pathname);return value?Response.json({name:pathname,fields:value.fields}):new Response('',{status:404});
+  }
+  throw new Error('Unexpected request '+options.method+' '+pathname);
+ };
+ const options={projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-wrapping-key-'.repeat(3),fetchImpl};
+ const first=new FirestoreSqliteBackup(options),original='generated-history-key-'.repeat(3);
+ const created=await first.loadOrCreateHistoryEncryptionKey(original);
+ assert.equal(created.created,true);assert.equal(created.key,original);
+ const stored=docs.get('/pongySystem/pongyHistoryEncryptionKey');
+ assert.ok(stored.fields.ciphertext.stringValue);assert.notEqual(stored.fields.ciphertext.stringValue,Buffer.from(original).toString('base64'));
+ const second=new FirestoreSqliteBackup(options),reused=await second.loadOrCreateHistoryEncryptionKey('different-local-generated-key-'.repeat(2));
+ assert.equal(reused.created,false);assert.equal(reused.key,original);
+ await assert.rejects(second.loadOrCreateHistoryEncryptionKey('different-explicit-history-key-'.repeat(2),{explicit:true}),/does not match/);
+ await assert.rejects(new FirestoreSqliteBackup({...options,encryptionKey:'wrong-wrapping-key-'.repeat(3)}).loadOrCreateHistoryEncryptionKey(original),/cannot be decrypted/);
 });
