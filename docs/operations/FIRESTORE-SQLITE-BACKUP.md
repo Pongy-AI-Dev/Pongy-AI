@@ -9,7 +9,8 @@ Set these directly in the Render service's Environment page; never commit them o
 - `FIRESTORE_SQLITE_BACKUP_ENABLED=true`
 - `FIRESTORE_BACKUP_SERVICE_ACCOUNT_JSON`: complete Google service-account JSON. The service account needs Firestore access to the project's `(default)` database (Cloud Datastore User is sufficient for document reads/writes/deletes).
 - `FIRESTORE_BACKUP_ENCRYPTION_KEY`: a separately generated random secret of at least 32 characters. Keep a second copy in a password manager; losing it makes backups unrecoverable.
-- `JWT_SECRET` and `SESSION_SECRET`: stable secrets, configured separately in Render.\n- `HISTORY_ENCRYPTION_KEY` may remain unset: Pongy generates it on first startup and stores an AES-256-GCM encrypted copy in Firestore, wrapped by `FIRESTORE_BACKUP_ENCRYPTION_KEY`. On later starts it restores the same key before opening history. If an explicit Render value is set later, it must exactly match the stored key. Never rotate `FIRESTORE_BACKUP_ENCRYPTION_KEY` without first migrating the wrapped key and all snapshots.
+- `JWT_SECRET` and `SESSION_SECRET`: stable secrets, configured separately in Render.
+- `HISTORY_ENCRYPTION_KEY` may remain unset: Pongy generates it on first startup and stores an AES-256-GCM encrypted copy in Firestore, wrapped by `FIRESTORE_BACKUP_ENCRYPTION_KEY`. On later starts it restores the same key before opening history. If an explicit Render value is set later, it must exactly match the stored key. Never rotate `FIRESTORE_BACKUP_ENCRYPTION_KEY` without first migrating the wrapped key and all snapshots.
 
 The backup service account must belong to the same Firebase/Google Cloud project as `FIREBASE_PROJECT_ID`. Firestore Security Rules do not replace IAM for service-account requests; grant only the required database access.
 
