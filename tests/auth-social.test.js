@@ -17,7 +17,7 @@ async function fixture(provider,fetchImpl,extra={}){
 function cookie(response,name){const value=response.headers.getSetCookie().find(item=>item.startsWith(name+'='));assert(value,'missing '+name+' cookie');return value.split(';',1)[0];}
 async function callback(f,provider){
  const start=await fetch(f.base+'/auth/'+provider,{redirect:'manual'});assert.equal(start.status,302);
- const authorize=new URL(start.headers.get('location'));const state=authorize.searchParams.get('state');
+ const authorize=new URL(start.headers.get('location'));assert.equal(authorize.searchParams.get('redirect_uri'),f.config.githubCallback,'authorization and token exchange must use the exact same callback URL');const state=authorize.searchParams.get('state');
  assert(state&&state.length>=32,'OAuth state missing or too short');
  const session=cookie(start,'pongy_oauth_state'),result=await fetch(f.base+'/auth/'+provider+'/callback?code=fixture-code&state='+encodeURIComponent(state),{headers:{Cookie:session},redirect:'manual'});
  assert.equal(result.status,302);assert.match(result.headers.get('location'),new RegExp('oauth_login='+provider));
@@ -39,6 +39,11 @@ test('GitHub OAuth verifies a primary email, links the account and signs in',asy
   assert.equal(user.email,'linked@example.test');assert.equal(f.runtime.db.prepare('SELECT github_id FROM users WHERE id=?').get(existing).github_id,'98765');
   assert.equal(f.runtime.db.prepare('SELECT COUNT(*) AS count FROM users').get().count,1);
  }finally{await f.close();}
+});
+
+test('GitHub OAuth starts on the registered callback host so its state cookie survives the round trip',async()=>{
+ const f=await fixture('github',async()=>Response.json({}));
+ try{f.config.githubCallback='https://auth.example.test/auth/github/callback';const r=await fetch(f.base+'/auth/github',{redirect:'manual'});assert.equal(r.status,302);assert.equal(r.headers.get('location'),'https://auth.example.test/auth/github');assert.equal(r.headers.get('set-cookie'),null);}finally{await f.close();}
 });
 
 test('Yandex login is removed while Google and GitHub remain configurable',async()=>{
