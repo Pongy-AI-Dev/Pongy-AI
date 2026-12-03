@@ -809,6 +809,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
  const config=loadConfig(process.env,moduleRoot);
  if(config.firestoreSqliteBackupEnabled){
   const recovery=new FirestoreSqliteBackup({projectId:config.firebaseProject,serviceAccount:config.firestoreBackupServiceAccountJson,encryptionKey:config.firestoreBackupEncryptionKey});
+  const persistentKey=await recovery.loadOrCreateHistoryEncryptionKey(config.historyEncryptionKey,{explicit:config.historyEncryptionKeyExplicit});
+  config.historyEncryptionKey=persistentKey.key;
   const restored=await recovery.restoreIfMissing(config.databasePath);
   if(restored.reason==='no_backup')throw new Error('Firestore backup is enabled but no verified SQLite snapshot exists. Refusing to start with an empty database; restore or upload the initial snapshot first.');
   if(restored.restored)console.log('[storage] Restored verified SQLite snapshot '+restored.id+' ('+restored.bytes+' bytes).');
