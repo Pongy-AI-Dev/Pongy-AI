@@ -27,6 +27,15 @@ The backup service account must belong to the same Firebase/Google Cloud project
 
 Do not deploy this feature to an existing Render Free service until a complete first snapshot of its *currently running* SQLite database has been uploaded and verified. Render Free's filesystem is ephemeral; a deploy can replace the instance and its local database before the new backup code gets a chance to run. The first snapshot must therefore be captured from the currently running instance or by exporting its database before the first deployment. Never enable automatic restore against an empty Firestore backup collection until this migration is complete.
 
+## Manual backup and restore
+
+With the required environment variables configured in a trusted environment:
+
+- Create a snapshot of an accessible SQLite database: `node scripts/firestore-sqlite-backup.mjs backup [database-path]`
+- Restore into a missing database path: `node scripts/firestore-sqlite-backup.mjs restore [database-path]`
+
+The restore command refuses to overwrite a non-empty database. Do not copy a live SQLite database file without its WAL state; use SQLite's online backup API or take the source offline and checkpoint it first.
+
 ## Recovery
 
 A missing local database can be restored from the newest verified Firestore snapshot before the application opens SQLite. Existing non-empty databases are never overwritten. Keep the encryption key and service-account credentials outside the repository.
