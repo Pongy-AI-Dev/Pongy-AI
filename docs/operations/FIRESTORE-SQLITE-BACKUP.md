@@ -9,9 +9,15 @@ Set these directly in the Render service's Environment page; never commit them o
 - `FIRESTORE_SQLITE_BACKUP_ENABLED=true`
 - `FIRESTORE_BACKUP_SERVICE_ACCOUNT_JSON`: complete Google service-account JSON. The service account needs Firestore access to the project's `(default)` database (Cloud Datastore User is sufficient for document reads/writes/deletes).
 - `FIRESTORE_BACKUP_ENCRYPTION_KEY`: a separately generated random secret of at least 32 characters. Keep a second copy in a password manager; losing it makes backups unrecoverable.
-- `JWT_SECRET`, `SESSION_SECRET`, and `HISTORY_ENCRYPTION_KEY`: stable secrets, configured separately in Render.
+- `JWT_SECRET` and `SESSION_SECRET`: stable secrets, configured separately in Render.\n- `HISTORY_ENCRYPTION_KEY` may remain unset: Pongy generates it on first startup and stores an AES-256-GCM encrypted copy in Firestore, wrapped by `FIRESTORE_BACKUP_ENCRYPTION_KEY`. On later starts it restores the same key before opening history. If an explicit Render value is set later, it must exactly match the stored key. Never rotate `FIRESTORE_BACKUP_ENCRYPTION_KEY` without first migrating the wrapped key and all snapshots.
 
 The backup service account must belong to the same Firebase/Google Cloud project as `FIREBASE_PROJECT_ID`. Firestore Security Rules do not replace IAM for service-account requests; grant only the required database access.
+
+## Persistent history encryption key
+
+When Firestore backup mode is enabled, startup initializes a dedicated `pongySystem/pongyHistoryEncryptionKey` document. The generated history key is encrypted with AES-256-GCM using a key derived from `FIRESTORE_BACKUP_ENCRYPTION_KEY`; only the encrypted envelope is stored in Firestore. Startup retrieves and authenticates this envelope before the app begins using encrypted history. A conflicting explicit `HISTORY_ENCRYPTION_KEY` or an incorrect wrapping key causes startup to fail closed.
+
+This protects the key across Render Free restarts after the first successful initialization. It does not recover an older key that was already lost before initialization. The first successful run must still have access to the existing local secrets file or the original explicit environment key. Keep `FIRESTORE_BACKUP_ENCRYPTION_KEY` in Render and in a separate secure backup; losing it makes the stored history key and SQLite snapshots unrecoverable.
 
 ## Behavior
 
