@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 c413caa82e50af3cac1dbed48c7635227083ebaa8f759014d6b0486f83b01671  .env.example
+=======
+e2b1cafa5259c2dfb5af3b527998a3480bd516bd85f0f8a211a75e3bbfb55c22  .env.example
+>>>>>>> origin/pr/19-final
 39d334a0b8b7d2752b87a63899396f656c4782db0bd97aad84dc0885e2567ea4  .gitattributes
 0c416b00f2c6dab05583df7a759f057367e27814a217e68b393eb0732c9b9104  .github/workflows/build-android.yml
 a1d454ce93bd980c036500cc8e07c330854a3dcc272016081a659079b4363070  .github/workflows/build-windows.yml
@@ -57,6 +61,7 @@ f3605e5a921d93dfd1dc8ae0ad0d36b81d8111d9df8f7731697b6338230167f5  docs/PROJECT-Q
 c9f4c46089b8f80ee1037cf5124cc676b75c6bbd2cd2a64011727b5f0845bb86  docs/guides/FREE-VOICES.md
 1a0fe1fb1400a64e3481062f743a43c07933922ec589c01694c792e070509a86  docs/guides/GOOGLE-OAUTH-PONGY.md
 53d5de8d63050cc9422680ba6fb8bd58c4d0ce1f1fbcb58c596e51695aeeccab  docs/guides/SECURITY-ENCRYPTION.md
+fad517709fb701aca3d1e5e7cd82a71a6e7abaf1fd226c8e058c121fc9e0ea50  docs/operations/FIRESTORE-SQLITE-BACKUP.md
 298009748b3ee39544d274f9e5ab501fbeba9a8a3d847aa5d46642e643f4c2ec  docs/operations/NETWORK-DIAGNOSTICS-0.29.3.md
 7f53877b7751acdabb52c57ca15d4ca94389d9314e0df5bcfbfda03558054103  docs/operations/TESTING-STRATEGY.md
 90503f94a101debe4d85995ab1ababd0760014720b33df0dbe57f9b11d259f86  docs/releases/BUILD-0.29.2.md
@@ -150,7 +155,11 @@ b4233c121712d37078565d95baabc4734207dae9c2a0ed037bbb57eeeecc50be  lib/billing.js
 b6c0b1569717a878ff834164632daf82381d155c265a4f1c4c16c6d986add5fb  lib/code-auditor.js
 98a08bd92362a2ce07e7696ee1a0c0b502c2fd505c4abe5f21b540d0e929c000  lib/code-delivery.js
 70faf88390d6115f00ea1f546242bf20821fa842b8093f7e5bb5e2c1d4dfbbfa  lib/codes.js
+<<<<<<< HEAD
 9675853fa0cc318d15d807e90af612706f2648a6eec2c6031ed8ffb84f73e737  lib/config.js
+=======
+4b385cafeb31fcce92b959be19f1b848291fb926c5bddaf33b1bb44bc426e129  lib/config.js
+>>>>>>> origin/pr/19-final
 c118ff85405c4985dc3b3509634f12e30c2cc0c9dbc9c3f55f3d0b6f97479b67  lib/connection-context.js
 fa7813b9fc3cab58c11fb73f4f040fc5b0662d6b503c5eeb2dd432eeba3f52ee  lib/connections.js
 62cc053e537db16c154306df1000c08ec9510e7a9b95f3989553d76a0b85475b  lib/continuation.js
@@ -166,6 +175,7 @@ c5710eb6fb2c8577ee40da0ffc70d9642ecbc353556ca473f1f253a8303edd46  lib/document-w
 65e668a429dff6e7718f07247619b93070838072002b3e7c42b2f6c33a4d67ae  lib/extensions.js
 cf712a658bd1179c3d9bdd49f5f8671b4fff2a9cafb334bde376b64238eccadb  lib/files.js
 62631bce3fa949267abe99a61c4797331ca4689f66415fcda82deab478a15cf7  lib/firebase.js
+0854cd82ff19d6a4df0ba5f939b4bec56c7bd6a3fd535ff6d8969df607e0cd30  lib/firestore-sqlite-backup.js
 62f42da8744cf5cdc091e5b4d400cdb62de000d1827748c4e2316831466144bc  lib/free-image.js
 4a8a7d29e2d06a2264d43f7fab816a1b33223c18321d0e308378c9d6229d1ea4  lib/google-oauth-state.js
 13eb4e96b095886d6f8fa200ad369a184524476319cc3c3742f5672d7a1e21c3  lib/guest-sessions.js
@@ -448,12 +458,17 @@ d1ba5492231c1591b5135aa72973a448bac8f844632715a18c651c87e3dda7d0  scripts/audit-
 87a6cad5b0c68bccc091f7ad15894c03499c7d95095e1fbdae2230e35f4ea579  scripts/backup-products.js
 e0ef1b85c2a1cab75141e7a558a239424d8d09f2d0427cf9749df7d6530e609d  scripts/build-pongx.cjs
 f35bd05f0f8f4fd72ce43cd1bfced7294dec4783dd2d3275288fa29af6c77058  scripts/clean-upload-artifacts.cjs
+b84eb88b911917df35d02c6e47f52c4b6e5ad00497e7dcbede2875150fac6b27  scripts/firestore-sqlite-backup.mjs
 ffa581ff4f576a62129dfcd3e8e804675e7edf6eed335194c1bab7423b40b4a1  scripts/register-native-release.cjs
 b98c51819939a4d88dee8d2d7f8ffab5ba57c6fed9316af0f057b949a7e3b41f  scripts/source-audit.cjs
 2c2aaf4db9399f24d39cb5775ca4db74c63339510b0dc80f2da176e7e0db628a  scripts/start-local.mjs
 a5f9c701cea525b65faf6d60662cd7c46443ea19320e5b2d8226f05864b33934  scripts/update-manifest.cjs
 0cbf082876be3104efef70548fcfceebd4b3a634cc712bc3e77107a0e002b966  scripts/update-release-assets.cjs
+<<<<<<< HEAD
 c91dce5ef4ced11a6d3c2e27678bea3394d42a83d4d94e9b53f45ba05ebcd45d  server.js
+=======
+80599834dbceb70bb19c391c02e24f41fd241419aea67ca1bd884617f14fc344  server.js
+>>>>>>> origin/pr/19-final
 27476d1057b6ddeab67645d2eeda517331d731479c852dec8a55c5f9899c29b5  services/piper/install.sh
 dca0fff7770396e3a470bb911574b99cd99c75edc043e2fc0cfe72836a4519cd  services/piper/requirements.txt
 e476dd350d737f76b0f0c9acb5e070cd4d9c1d7f1d96a7b339b81f18fe6aa479  services/piper/synthesize.py
@@ -533,6 +548,7 @@ ca10d844d851a904be21fa7b85e413ca2b63d846c03c1197b463523e27e6feff  tests/feedback
 f8770b3279413339ffc9175c7392de61e8b08c29cdf7de316c6e7264b6750963  tests/file-cleanup.test.js
 cb7e16640976bc2e0dd6d5a7c1df7ca285ba1613ea4e5db133e28423674510a7  tests/firebase-ui.cjs
 7ce91bce7d6ae1e9b4df8fe5ecef651392cc174b3d5d24451e3c8fa8e6dc7139  tests/firebase.test.js
+717af975a4ce32ff738fa6c367d6e34a8d2c159ddb13da56022fcb0655ec8ed4  tests/firestore-sqlite-backup.test.js
 2c90926fd93873eb9df4633dbdbaee76a30ee5bd1a21b3346d3654356824141b  tests/fixtures/speech-NOTICE
 dcfea5712c43a43ba7ae8083afb39d36993e5a69c46e88b68aaa72b65cb615bb  tests/fixtures/speech-en.wav
 0765fcab9b9ba671c35c28d77b02c4d006eb94b078c72dca1f2bb198b5f9d255  tests/fixtures/speech-ru.wav
