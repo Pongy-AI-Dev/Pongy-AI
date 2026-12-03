@@ -51,9 +51,9 @@ test('Firestore retries one transient upstream failure before acknowledging a wr
   assert.equal(calls,2);
  }
 });
-test('Firestore never acknowledges a write after both transient attempts fail',async()=>{
+test('Firestore never acknowledges a write after all bounded transient retries fail',async()=>{
  let calls=0;
  const store=new CloudStore({firestoreEnabled:true,firebaseProject:'fixture',jwtSecret:key},async()=>{calls++;return Response.json({},{status:503})});
  await assert.rejects(store.set('user-1','token','preferences','main',{theme:'dark'}),e=>e.code==='FIRESTORE_UNAVAILABLE');
- assert.equal(calls,2);
+ assert.equal(calls,3);
 });
