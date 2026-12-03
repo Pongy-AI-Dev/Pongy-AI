@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {loadConfig} from '../lib/config.js';
@@ -72,6 +72,15 @@ test('Firestore backup configuration fails closed when credentials or stable key
 });
 
 
+test('restore refuses to start when an existing SQLite file is empty',async()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-empty-db-')),databasePath=path.join(root,'pongy.db');
+ try{
+  fs.writeFileSync(databasePath,Buffer.alloc(0));
+  const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3)});
+  await assert.rejects(backup.restoreIfMissing(databasePath),error=>error.code==='FIRESTORE_BACKUP_EMPTY_DATABASE');
+  assert.equal(fs.statSync(databasePath).size,0);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
 test('persistent history key is encrypted in Firestore and reused across instances',async()=>{
  const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048}),docs=new Map();
  const fetchImpl=async(url,options={})=>{
