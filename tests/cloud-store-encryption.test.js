@@ -21,7 +21,7 @@ test('Firestore payloads encrypt chat content with AES-256-GCM and remain readab
  assert.deepEqual(await store.get('user-1','token','chats','chat-1'),chat);
  assert.throws(()=>store.decode(docs.get(path),'user-2'));
  const wrongKey=new CloudStore({firestoreEnabled:true,firebaseProject:'fixture',jwtSecret:'different-cloud-history-key-'.repeat(2)},async()=>Response.json(docs.get(path)));
- await assert.rejects(wrongKey.get('user-1','token','chats','chat-1'));
+ await assert.rejects(wrongKey.get('user-1','token','chats','chat-1'),error=>error.code==='FIRESTORE_DECRYPTION_FAILED');
 });
 test('legacy plaintext cloud records are readable and lazily rewritten as encrypted records',async()=>{
  const {store,docs}=fixture(),value={id:'legacy-chat',title:'Old title',messages:[{role:'user',text:'Legacy plaintext'}],updated_at:2};
@@ -36,7 +36,7 @@ test('encrypted payload tampering is rejected rather than returned as an empty c
  await store.set('user-1','token','chats',value.id,value);
  const path='/v1/projects/fixture/databases/(default)/documents/pongyUsers/user-1/chats/tamper',doc=docs.get(path),encrypted=doc.fields.json.stringValue;
  const parts=encrypted.split(':');parts[3]=(parts[3][0]==='A'?'B':'A')+parts[3].slice(1);doc.fields.json.stringValue=parts.join(':');
- await assert.rejects(store.get('user-1','token','chats','tamper'),/integrity|целостност/i);
+ await assert.rejects(store.get('user-1','token','chats','tamper'),error=>error.code==='FIRESTORE_DECRYPTION_FAILED');
 });
 
 test('Firestore retries one transient upstream failure before acknowledging a write',async()=>{
@@ -54,6 +54,6 @@ test('Firestore retries one transient upstream failure before acknowledging a wr
 test('Firestore never acknowledges a write after all bounded transient retries fail',async()=>{
  let calls=0;
  const store=new CloudStore({firestoreEnabled:true,firebaseProject:'fixture',jwtSecret:key},async()=>{calls++;return Response.json({},{status:503})});
- await assert.rejects(store.set('user-1','token','preferences','main',{theme:'dark'}),e=>e.code==='FIRESTORE_UNAVAILABLE');
+ await assert.rejects(store.set('user-1','token','preferences','main',{theme:'dark'}),e=>e.code==='FIRESTORE_UPSTREAM_ERROR');
  assert.equal(calls,3);
 });
