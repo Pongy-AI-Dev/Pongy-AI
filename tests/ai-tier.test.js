@@ -28,10 +28,10 @@ test('DeepSeek thinking switch follows selected level and billing opt-in is mand
  assert.equal(JSON.parse(completionRequest(d,'deepseek-direct/deepseek-flash',[],[],{reasoningLevel:'extra'}).options.body).thinking.type,'enabled');
  assert.throws(()=>completionRequest({...d,deepseekAllowPaid:false},'deepseek-direct/deepseek-flash',[]),/billing permission/);
 });
-test('free-only Gemini routing skips the unavailable or non-free primary and keeps the configured free Flash fallback',()=>{
+test('free-only Gemini routing allows Hydrogen as primary and keeps Flash as fallback',()=>{
  const c={geminiEnabled:true,geminiAllowPaid:false,geminiKey:'fixture',geminiModel:'gemini-4-hydrogen',geminiFastModel:'gemini-3.8-flash',deepseekEnabled:true,deepseekAllowPaid:true,deepseekKey:'fixture',deepseekModel:'deepseek-flash',openrouterKey:'fixture'};
- assert.deepEqual(directCandidates(c,{tier:'standard'}),['gemini-direct/gemini-3.8-flash','deepseek-direct/deepseek-flash','openrouter/free']);
- assert.equal(directCandidates(c,{tier:'standard'}).includes('gemini-direct/gemini-4-hydrogen'),false);
+ assert.deepEqual(directCandidates(c,{tier:'standard'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','deepseek-direct/deepseek-flash','openrouter/free']);
+ assert.equal(directCandidates(c,{tier:'low'})[0],'gemini-direct/gemini-3.8-flash');
 });
 test('model tier changes actual candidate ordering and the extra tier prefers the higher-capability route',()=>{
  const c={geminiEnabled:true,geminiKey:'fixture',geminiModel:'gemini-3.8-flash',geminiFastModel:'gemini-3.5-flash-lite',deepseekEnabled:true,deepseekAllowPaid:true,deepseekKey:'fixture',deepseekModel:'deepseek-flash',openrouterKey:'fixture'};
