@@ -117,9 +117,12 @@
           b.textContent = renewal ? tr("Продлить", "Renew") : "Plus";
       });
     const active = data.smart_pc.active;
+    // Keep one primary action visible in every client: pay before purchase, download after access is granted.
+    buy.hidden = false;
+    buy.textContent = active ? tr("Скачать", "Download") : tr("Оплатить", "Pay");
+    buy.disabled = false;
     launch.hidden = !active || !native();
     launch.disabled = !active || !native();
-    buy.hidden = active;
     if (native()) launch.textContent = tr("Открыть Умный ПК", "Open Smart PC");
     status.textContent = active
       ? tr("Доступ до ", "Access until ") +
@@ -156,7 +159,26 @@
   void watchProducts();
   btn.onclick = open;
   launch.onclick = () => { if (!current?.smart_pc?.active || !native()) { launch.hidden = true; return; } if (window.PongyDesktop?.openSmartPC) window.PongyDesktop.openSmartPC(); };
+  async function downloadSmartPC() {
+    status.textContent = tr("Получаю ссылку на установщик…", "Getting the installer link…");
+    buy.disabled = true;
+    try {
+      const release = await api("/api/downloads");
+      const file = release?.files?.windows;
+      if (!file || typeof file.url !== "string" || !/^\\/downloads\\/Pongy-AI-[\\d.]+-windows-x64\\.msi$/.test(file.url) || file.name !== file.url.slice("/downloads/".length)) {
+        throw new Error(tr("Ссылка на установщик недоступна. Попробуйте позже.", "The installer link is unavailable. Please try again later."));
+      }
+      location.assign(file.url);
+    } catch (error) {
+      status.textContent = error.message || tr("Не удалось получить установщик.", "Could not get the installer.");
+      buy.disabled = false;
+    }
+  }
   buy.onclick = async () => {
+    if (current?.smart_pc?.active) {
+      if (!busy) await downloadSmartPC();
+      return;
+    }
     if (busy) return;
     busy = true;
     buy.disabled = true;
