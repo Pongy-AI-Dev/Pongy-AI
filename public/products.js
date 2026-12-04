@@ -165,7 +165,7 @@
     try {
       const release = await api("/api/downloads");
       const file = release?.files?.windows;
-      if (!file || typeof file.url !== "string" || !/^\\/downloads\\/Pongy-AI-[\\d.]+-windows-x64\\.msi$/.test(file.url) || file.name !== file.url.slice("/downloads/".length)) {
+      if (!file || typeof file.url !== "string" || !/^\/downloads\/Pongy-AI-[\d.]+-windows-x64\.msi$/.test(file.url) || file.name !== file.url.slice("/downloads/".length)) {
         throw new Error(tr("Ссылка на установщик недоступна. Попробуйте позже.", "The installer link is unavailable. Please try again later."));
       }
       location.assign(file.url);
