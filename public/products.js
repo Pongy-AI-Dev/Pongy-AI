@@ -168,7 +168,14 @@
       if (!file || typeof file.url !== "string" || !/^\/downloads\/Pongy-AI-[\d.]+-windows-x64\.msi$/.test(file.url) || file.name !== file.url.slice("/downloads/".length)) {
         throw new Error(tr("Ссылка на установщик недоступна. Попробуйте позже.", "The installer link is unavailable. Please try again later."));
       }
-      location.assign(file.url);
+      const link = document.createElement("a");
+      link.href = file.url;
+      link.download = file.name;
+      link.rel = "noopener";
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
     } catch (error) {
       status.textContent = error.message || tr("Не удалось получить установщик.", "Could not get the installer.");
       buy.disabled = false;
