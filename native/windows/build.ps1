@@ -70,7 +70,7 @@ try {
   if (-not ([IO.File]::ReadAllText($generatedWxs).Contains('http://wixtoolset.org/schemas/v4/wxs'))) {
     throw "WiX source conversion failed with exit code $LASTEXITCODE."
   }
-  & $WixPath build 'installer.generated.wxs' -arch x64 -out $output -pdbtype none
+  & $WixPath build 'installer.generated.wxs' -arch x64 -d "AppVersion=$appVersion" -out $output -pdbtype none
   if ($LASTEXITCODE -ne 0) { throw "MSI build failed with exit code $LASTEXITCODE." }
 } finally {
   Remove-Item -LiteralPath $generatedWxs -Force -ErrorAction SilentlyContinue
