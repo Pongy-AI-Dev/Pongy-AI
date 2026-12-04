@@ -69,7 +69,7 @@
         ),
       ].map((t) => el("li", t)),
     );
-    buy.textContent = tr("Оплатить", "Pay");
+    buy.textContent = current?.smart_pc?.active ? tr("Скачать", "Download") : tr("Оплатить", "Pay");
     launch.textContent = tr("\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0423\u043c\u043d\u044b\u0439 \u041f\u041a", "Open Smart PC");
   }
   function native() {
