@@ -147,7 +147,7 @@ $logo = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $repoRoot '
 $offline = $offline.Replace('/welcome-logo.png',"data:image/png;base64,$logo")
 $offlineScript = [IO.File]::ReadAllText((Join-Path $repoRoot 'public\offline-page.js')).Replace(
   'location.reload()',
-  'location.assign("https://pongy-ai.devs.surf/?pongy_app=windows&client_version=$appVersion")'
+  'location.assign("https://pongy-ai.devs.surf/?pongy_app=windows&client_version=0.29.4")'
 )
 $offline = $offline.Replace(
   '<script src="/offline-page.js"></script>',
