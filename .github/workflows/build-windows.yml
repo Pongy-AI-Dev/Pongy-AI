@@ -24,13 +24,15 @@ jobs:
         run: |
           ./native/windows/build.ps1 -WebView2SdkPath "$env:RUNNER_TEMP\webview-sdk" -WixPath "$env:RUNNER_TEMP\wix-tools\wix.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-          $file = 'public/downloads/Pongy-AI-0.29.3-windows-x64.msi'
+          $appVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $file = "public/downloads/Pongy-AI-$appVersion-windows-x64.msi"
           if (-not (Test-Path $file)) { throw 'Installer missing' }
+          "APP_VERSION=$appVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           (Get-FileHash $file -Algorithm SHA256).Hash + '  ' + (Split-Path $file -Leaf) | Set-Content "$file.sha256"
       - uses: actions/upload-artifact@v4
         with:
-          name: Pongy-AI-0.29.3-windows-unsigned
+          name: Pongy-AI-${{ env.APP_VERSION }}-windows-unsigned
           if-no-files-found: error
           path: |
-            public/downloads/Pongy-AI-0.29.3-windows-x64.msi
-            public/downloads/Pongy-AI-0.29.3-windows-x64.msi.sha256
+            public/downloads/Pongy-AI-${{ env.APP_VERSION }}-windows-x64.msi
+            public/downloads/Pongy-AI-${{ env.APP_VERSION }}-windows-x64.msi.sha256
