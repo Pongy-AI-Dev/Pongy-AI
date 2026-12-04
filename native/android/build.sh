@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 APP_VERSION=$(node -p "JSON.parse(require('node:fs').readFileSync('../../package.json','utf8')).version")
 IFS=. read -r APP_MAJOR APP_MINOR APP_PATCH <<< "$APP_VERSION"
-APP_VERSION_CODE=$((APP_MAJOR * 10000 + APP_MINOR * 10 + APP_PATCH))
+APP_VERSION_CODE=$((APP_MAJOR * 1000000 + APP_MINOR * 100 + APP_PATCH))
 : "${ANDROID_HOME:?Set ANDROID_HOME to an installed Android SDK}"
 BT="${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}"
 PLATFORM="${ANDROID_PLATFORM:-$ANDROID_HOME/platforms/android-35/android.jar}"
