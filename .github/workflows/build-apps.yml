@@ -1,0 +1,174 @@
+name: Build and publish desktop and Android apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'pongx/**'
+      - 'scripts/build-pongx.cjs'
+      - 'native/android/**'
+      - 'native/windows/**'
+      - 'public/offline.html'
+      - 'public/welcome-logo.png'
+      - '.github/workflows/build-apps.yml'
+permissions:
+  contents: write
+jobs:
+  pongx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:pongx
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pongx
+          if-no-files-found: error
+          path: public/downloads/PongX-*.zip
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install official build tools
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3537.50/microsoft.web.webview2.1.0.3537.50.nupkg' -OutFile "$env:RUNNER_TEMP\webview.zip"
+          Expand-Archive "$env:RUNNER_TEMP\webview.zip" "$env:RUNNER_TEMP\webview-sdk"
+          dotnet tool install --tool-path "$env:RUNNER_TEMP\wix-tools" wix --version 6.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed' }
+      - name: Build Windows installer
+        shell: pwsh
+        env:
+          PONGY_CODESIGN_THUMBPRINT: ${{ secrets.PONGY_CODESIGN_THUMBPRINT }}
+        run: |
+          ./native/windows/build.ps1 -WebView2SdkPath "$env:RUNNER_TEMP\webview-sdk" -WixPath "$env:RUNNER_TEMP\wix-tools\wix.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          $appVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $file = "public/downloads/Pongy-AI-$appVersion-windows-x64.msi"
+          if (-not (Test-Path $file)) { throw 'Installer missing' }
+          (Get-FileHash $file -Algorithm SHA256).Hash + '  ' + (Split-Path $file -Leaf) | Set-Content "$file.sha256"
+          "APP_VERSION=$appVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            public/downloads/Pongy-AI-${{ env.APP_VERSION }}-windows-x64.msi
+            public/downloads/Pongy-AI-${{ env.APP_VERSION }}-windows-x64.msi.sha256
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install pinned SDK components
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Restore original signing identity
+        env:
+          SIGNING_P12: ${{ secrets.PONGY_ANDROID_P12_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.PONGY_ANDROID_STORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$SIGNING_P12" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo 'Original Android signing identity is required; refusing to generate an incompatible update.' >&2
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$RUNNER_TEMP/pongy-signing"
+          printf '%s' "$SIGNING_P12" | base64 --decode > "$RUNNER_TEMP/pongy-signing/release.p12"
+          printf '%s' "$SIGNING_PASSWORD" > "$RUNNER_TEMP/pongy-signing/password"
+      - name: Build and verify signed APK
+        env:
+          PONGY_SIGNING_DIR: ${{ runner.temp }}/pongy-signing
+        run: |
+          bash native/android/build.sh
+          APP_VERSION=$(node -p "require('./package.json').version")
+          sha256sum "public/downloads/Pongy-AI-$APP_VERSION-android.apk" > "public/downloads/Pongy-AI-$APP_VERSION-android.apk.sha256"
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android
+          if-no-files-found: error
+          path: |
+            public/downloads/Pongy-AI-${{ env.APP_VERSION }}-android.apk
+            public/downloads/Pongy-AI-${{ env.APP_VERSION }}-android.apk.sha256
+      - name: Remove signing material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/pongy-signing"
+  publish:
+    needs: [pongx, windows, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+      - uses: actions/download-artifact@v6
+        with:
+          name: pongx
+          path: artifacts/pongx
+      - uses: actions/download-artifact@v6
+        with:
+          name: windows
+          path: artifacts/windows
+      - uses: actions/download-artifact@v6
+        with:
+          name: android
+          path: artifacts/android
+      - name: Publish binaries and update download manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          PONGX_VERSION=$(node -p "require('./pongx/package.json').version")
+          mkdir -p public/downloads
+          cp "artifacts/windows/Pongy-AI-$VERSION-windows-x64.msi" public/downloads/
+          cp "artifacts/windows/Pongy-AI-$VERSION-windows-x64.msi.sha256" public/downloads/
+          cp "artifacts/android/Pongy-AI-$VERSION-android.apk" public/downloads/
+          cp "artifacts/android/Pongy-AI-$VERSION-android.apk.sha256" public/downloads/
+          cp "artifacts/pongx/PongX-$PONGX_VERSION-windows-x64.zip" public/downloads/
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const manifestPath = 'public/downloads/releases.json';
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          const appVersion = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const pongxVersion = JSON.parse(fs.readFileSync('pongx/package.json', 'utf8')).version;
+          manifest.version = appVersion;
+          for (const [platform, name, version] of [
+            ['windows', `Pongy-AI-${appVersion}-windows-x64.msi`, appVersion],
+            ['android', `Pongy-AI-${appVersion}-android.apk`, appVersion],
+            ['pongx', `PongX-${pongxVersion}-windows-x64.zip`, pongxVersion],
+          ]) {
+            const file = `public/downloads/${name}`;
+            const bytes = fs.readFileSync(file);
+            const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+            manifest.files[platform] = {name, version, sha256, bytes: bytes.length};
+            fs.writeFileSync(file + '.sha256', sha256 + '  ' + name + '\n');
+          }
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + '\n');
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/downloads/releases.json public/downloads/Pongy-AI-$VERSION-windows-x64.msi public/downloads/Pongy-AI-$VERSION-windows-x64.msi.sha256 public/downloads/Pongy-AI-$VERSION-android.apk public/downloads/Pongy-AI-$VERSION-android.apk.sha256 public/downloads/PongX-$PONGX_VERSION-windows-x64.zip public/downloads/PongX-$PONGX_VERSION-windows-x64.zip.sha256
+          if git diff --cached --quiet; then
+            echo 'Built application binaries are already current.'
+          else
+            git commit -m "Publish Windows Android and PongX builds v$VERSION"
+            git push
+          fi

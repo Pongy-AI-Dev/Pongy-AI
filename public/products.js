@@ -69,7 +69,7 @@
         ),
       ].map((t) => el("li", t)),
     );
-    buy.textContent = tr("Оплатить", "Pay");
+    buy.textContent = current?.smart_pc?.active ? tr("Скачать", "Download") : tr("Оплатить", "Pay");
     launch.textContent = tr("\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0423\u043c\u043d\u044b\u0439 \u041f\u041a", "Open Smart PC");
   }
   function native() {
@@ -117,9 +117,12 @@
           b.textContent = renewal ? tr("Продлить", "Renew") : "Plus";
       });
     const active = data.smart_pc.active;
+    // Keep one primary action visible in every client: pay before purchase, download after access is granted.
+    buy.hidden = false;
+    buy.textContent = active ? tr("Скачать", "Download") : tr("Оплатить", "Pay");
+    buy.disabled = false;
     launch.hidden = !active || !native();
     launch.disabled = !active || !native();
-    buy.hidden = active;
     if (native()) launch.textContent = tr("Открыть Умный ПК", "Open Smart PC");
     status.textContent = active
       ? tr("Доступ до ", "Access until ") +
@@ -156,7 +159,33 @@
   void watchProducts();
   btn.onclick = open;
   launch.onclick = () => { if (!current?.smart_pc?.active || !native()) { launch.hidden = true; return; } if (window.PongyDesktop?.openSmartPC) window.PongyDesktop.openSmartPC(); };
+  async function downloadSmartPC() {
+    status.textContent = tr("Получаю ссылку на установщик…", "Getting the installer link…");
+    buy.disabled = true;
+    try {
+      const release = await api("/api/downloads");
+      const file = release?.files?.windows;
+      if (!file || typeof file.url !== "string" || !/^\/downloads\/Pongy-AI-[\d.]+-windows-x64\.msi$/.test(file.url) || file.name !== file.url.slice("/downloads/".length)) {
+        throw new Error(tr("Ссылка на установщик недоступна. Попробуйте позже.", "The installer link is unavailable. Please try again later."));
+      }
+      const link = document.createElement("a");
+      link.href = file.url;
+      link.download = file.name;
+      link.rel = "noopener";
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      status.textContent = error.message || tr("Не удалось получить установщик.", "Could not get the installer.");
+      buy.disabled = false;
+    }
+  }
   buy.onclick = async () => {
+    if (current?.smart_pc?.active) {
+      if (!busy) await downloadSmartPC();
+      return;
+    }
     if (busy) return;
     busy = true;
     buy.disabled = true;
