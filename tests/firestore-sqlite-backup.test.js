@@ -57,6 +57,17 @@ test('backup validates snapshot ID and encrypts bytes before Firestore upload',a
  assert.notEqual(stored.fields.payload.stringValue,input.toString('base64').slice(0,480000));
 });
 
+test('Firestore backup retries transient OAuth token failures before accessing Firestore',async()=>{
+ const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});let tokenAttempts=0,firestoreRequests=0;
+ const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),fetchImpl:async(url)=>{
+  if(String(url)==='https://oauth2.googleapis.com/token'){tokenAttempts++;if(tokenAttempts===1)return new Response('',{status:503,headers:{'retry-after':'0'}});return Response.json({access_token:'fixture-token',expires_in:3600});}
+  firestoreRequests++;return Response.json({name:'/pongySystem/probe'});
+ }});
+ await backup.request('/pongySystem/probe');
+ assert.equal(tokenAttempts,2);
+ assert.equal(firestoreRequests,1);
+});
+
 test('Firestore backup retries transient upstream failures and exposes safe status diagnostics',async()=>{
  const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});let requests=0;
  const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),fetchImpl:async(url)=>{
