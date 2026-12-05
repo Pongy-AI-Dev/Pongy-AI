@@ -772,19 +772,29 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
    const fail=(code,details)=>{console.warn('[auth/'+provider+'] failed:',code,details||'');oauthRedirect(res,provider,code);};
    if(!oauthStateMatches(req,provider))return fail('OAUTH_STATE_INVALID');
    if(req.query.error||typeof req.query.code!=='string'||req.query.code.length>2048)return fail(provider.toUpperCase()+'_PROVIDER_ERROR');
+   let stage='github_token_exchange';
    try{
     let token,profile,email,providerId,nickname='',avatar='';
     token=await oauthJson('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({client_id:config.githubId,client_secret:config.githubSecret,code:req.query.code,redirect_uri:config.githubCallback})});
     if(typeof token.access_token!=='string'||token.access_token.length>8192)throw Object.assign(new Error('Invalid token'),{code:'OAUTH_PROVIDER_ERROR'});
     const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+token.access_token,'User-Agent':'Pongy-AI'};
-    [profile,token.emails]=await Promise.all([oauthJson('https://api.github.com/user',{headers}),oauthJson('https://api.github.com/user/emails',{headers})]);
+    stage='github_profile';
+    profile=await oauthJson('https://api.github.com/user',{headers});
+    stage='github_emails';
+    token.emails=await oauthJson('https://api.github.com/user/emails',{headers});
     const primary=Array.isArray(token.emails)?token.emails.find(item=>item?.primary===true&&item?.verified===true):null;
     email=emailValue(primary?.email);providerId=String(profile.id||'');nickname=String(profile.name||profile.login||'');avatar=typeof profile.avatar_url==='string'&&profile.avatar_url.startsWith('https://')?profile.avatar_url:'';
-    if(!email||!/^[0-9]{1,32}$/.test(providerId))throw Object.assign(new Error('OAuth profile is incomplete'),{code:'OAUTH_PROVIDER_ERROR'});
+    if(!email||!/^[0-9]{1,32}$/.test(providerId))throw Object.assign(new Error('OAuth profile is incomplete'),{code:'OAUTH_PROFILE_INCOMPLETE'});
+    stage=firebase.enabled?'firebase_identity_provider':'save_social_user';
     const user=await saveSocialUser(provider,providerId,email,nickname,avatar,{accessToken:token.access_token,idToken:token.id_token});
+    stage='issue_session';
     issueSession(res,user,user.sessionRefresh?{refreshToken:user.sessionRefresh}:{oauth:provider,providerId});
     res.clearCookie('pongy_oauth_state',{...cookieOptions,maxAge:undefined});res.redirect(config.frontendUrl+'/?oauth_login='+provider);
-   }catch(error){const details={providerStatus:Number.isInteger(error.providerStatus)?error.providerStatus:undefined,providerError:typeof error.providerError==='string'?error.providerError:undefined};fail(error.code==='ACCOUNT_LINK_CONFLICT'||error.code==='FIREBASE_CONFIGURATION'?error.code:provider.toUpperCase()+'_PROVIDER_ERROR',details);}
+   }catch(error){
+    const safeCode=typeof error?.code==='string'&&/^[A-Z0-9_]{1,64}$/.test(error.code)?error.code:'UNKNOWN_ERROR';
+    const details={stage,errorCode:safeCode,...(Number.isInteger(error?.providerStatus)?{providerStatus:error.providerStatus}:{}),...(Number.isInteger(error?.status)?{httpStatus:error.status}:{}),...(typeof error?.providerError==='string'&&/^[a-z0-9_]{1,80}$/i.test(error.providerError)?{providerError:error.providerError}:{})};
+    fail(error.code==='ACCOUNT_LINK_CONFLICT'||error.code==='FIREBASE_CONFIGURATION'?error.code:provider.toUpperCase()+'_PROVIDER_ERROR',details);
+   }
   }));
  }
  beginSocial('github',{id:config.githubId,secret:config.githubSecret,callback:config.githubCallback});
