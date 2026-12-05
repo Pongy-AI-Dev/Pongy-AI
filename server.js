@@ -771,7 +771,11 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   app.get('/auth/'+provider+'/callback',asyncRoute(async(req,res)=>{
    const fail=(code,details)=>{console.warn('[auth/'+provider+'] failed:',code,details||'');oauthRedirect(res,provider,code);};
    if(!oauthStateMatches(req,provider))return fail('OAUTH_STATE_INVALID');
-   if(req.query.error||typeof req.query.code!=='string'||req.query.code.length>2048)return fail(provider.toUpperCase()+'_PROVIDER_ERROR');
+   if(req.query.error||typeof req.query.code!=='string'||req.query.code.length>2048){
+    const providerError=typeof req.query.error==='string'&&/^[a-z0-9_]{1,80}$/i.test(req.query.error)?req.query.error:'authorization_response_invalid';
+    const description=typeof req.query.error_description==='string'?req.query.error_description.slice(0,160).replace(/[^a-zA-Z0-9 _.-]/g,''):' ';
+    return fail(provider.toUpperCase()+'_PROVIDER_ERROR',{providerError,description:description.trim()||undefined});
+   }
    try{
     let token,profile,email,providerId,nickname='',avatar='';
     token=await oauthJson('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({client_id:config.githubId,client_secret:config.githubSecret,code:req.query.code,redirect_uri:config.githubCallback})});
