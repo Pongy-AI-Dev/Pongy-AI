@@ -60,7 +60,7 @@ import {createPreferenceWrites} from './lib/preference-writes.js';
 import {extensionCommand} from './lib/extension-command.js';
 import { fileURLToPath } from 'node:url';
 import 'dotenv/config';
-import { loadConfig } from './lib/config.js';
+import { loadConfig,storageStartupWarning } from './lib/config.js';
 import { Codes } from './lib/codes.js';
 import {imageRequestPrompt} from './lib/image-prompt.js';
 import {cloudflareImageConfigured,mountCloudflareBudget} from './lib/cloudflare-image.js';
@@ -509,7 +509,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   if(!own.connected&&store.enabled)return store.get(req.user.firebase_uid,req.firebaseIdToken,'userApi','main').then(saved=>{if(saved&&typeof saved.sealed==='string'&&userApi.restore(req.user.id,saved.sealed))return userApi.status(req.user.id);return own;}).catch(()=>own);
   return Promise.resolve(own);}
  function mirrorUserApi(req){if(!store.enabled)return;const sealed=userApi.exportSealed(req.user.id);if(!sealed)return;store.set(req.user.firebase_uid,req.firebaseIdToken,'userApi','main',{sealed,updated_at:now()}).catch(()=>{});}
- app.get('/api/service-status',auth,asyncRoute(async(req,res)=>{const nowValue=now(),week=weekStart(nowValue),used=db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get(String(req.user.email).toLowerCase(),week)?.n||0,paid=req.user.subscription_until>nowValue,limit=paid?PAID_WEEKLY_LIMIT:FREE_WEEKLY_LIMIT,own=await personalApiStatus(req),diagnostics=isDeveloper(req.user)?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit}:null;res.json({...control.state(),maintenance:config.maintenanceMode===true||control.state().maintenance,aiUnavailable:own.connected?false:ai.temporarilyUnavailable(),weeklyUsed:used,weeklyLimit:limit,weeklyUnlimited:own.connected,paid,weeklyReset:nextWeekStart(nowValue),weeklyRemainingPercent:own.connected?100:Math.max(0,100*(limit-used)/limit),userApi:own,...(diagnostics?{storageDiagnostics:diagnostics}:{})});}));
+ app.get('/api/service-status',auth,asyncRoute(async(req,res)=>{const nowValue=now(),week=weekStart(nowValue),used=db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get(String(req.user.email).toLowerCase(),week)?.n||0,paid=req.user.subscription_until>nowValue,limit=paid?PAID_WEEKLY_LIMIT:FREE_WEEKLY_LIMIT,own=await personalApiStatus(req),diagnostics=isDeveloper(req.user)?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit,firestoreBackupEnabled:config.firestoreSqliteBackupEnabled}:null;res.json({...control.state(),maintenance:config.maintenanceMode===true||control.state().maintenance,aiUnavailable:own.connected?false:ai.temporarilyUnavailable(),weeklyUsed:used,weeklyLimit:limit,weeklyUnlimited:own.connected,paid,weeklyReset:nextWeekStart(nowValue),weeklyRemainingPercent:own.connected?100:Math.max(0,100*(limit-used)/limit),userApi:own,...(diagnostics?{storageDiagnostics:diagnostics}:{})});}));
  app.get('/api/user-api',auth,asyncRoute(async(req,res)=>res.json(await personalApiStatus(req))));
  const feedbackLimit=rateLimit({windowMs:3600000,max:10,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Слишком много отзывов. Попробуйте позже.'}});
  app.post('/api/feedback',auth,feedbackLimit,asyncRoute(async(req,res)=>{
@@ -818,8 +818,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
  }
  const runtime=createApp({config,policyAnalyzerEnabled:true});
  if(runtime.backup)await runtime.backup.backupDatabase(runtime.db);
- if(config.render&&!config.absoluteStoragePathConfigured)console.warn('[storage] Render has no absolute DATA_DIR or DATABASE_PATH configured; SQLite data and generated secrets are stored inside the app filesystem and may be lost when the instance is replaced.');
- else if(config.render)console.warn('[storage] An absolute data path is configured; verify that it is backed by a mounted persistent disk before relying on SQLite persistence.');
+ const storageWarning=storageStartupWarning(config);if(storageWarning)console.warn(storageWarning);
  if(config.render&&!config.stableSecrets)console.warn('[auth] JWT_SECRET and SESSION_SECRET are not both stable environment secrets; sessions may be invalidated after an instance replacement.');
  if(config.render&&!config.historyEncryptionKeyExplicit&&!config.firestoreSqliteBackupEnabled)console.warn('[storage] HISTORY_ENCRYPTION_KEY is generated from stored auth secrets; verify that the underlying data path is persistent before relying on encrypted cloud history.');
  const server=runtime.app.listen(config.port,()=>{console.log('Pongy server listening on port '+config.port);console.log('AI: '+(aiConfigured(config)?'configured (provider availability not guaranteed)':'not configured - configure an AI provider on the server'));console.log('Policy review: '+(config.openrouterKey||config.geminiEnabled&&config.geminiKey||config.deepseekEnabled&&config.deepseekAllowPaid&&config.deepseekKey?'AI classifier enabled':'AI classifier unavailable; deterministic safeguards active'));console.log('SBP payments: not configured');if(config.openrouterKey){const controller=new AbortController();runtime.ai.models(controller.signal).catch(()=>{});}});
