@@ -204,7 +204,7 @@ jobs:
           delete-branch: true
           add-paths: |
             public/downloads/*
-          commit-message: "Publish Windows Android and PongX builds v${{ github.event.repository.default_branch }}"
+          commit-message: "Publish verified Windows Android and PongX builds"
           title: "Publish desktop, Android and PongX builds"
           body: |
             Automated publication of the verified Windows, Android and PongX build artifacts.
