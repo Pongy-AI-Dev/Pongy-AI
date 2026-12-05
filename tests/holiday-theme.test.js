@@ -20,7 +20,7 @@ test('composer seams, sidebar overflow, model text and API checkboxes are aligne
   assert.match(css,/#inputArea:has\(#slowdownNotice/);assert.match(css,/#sidebarSections,.sb-sections\{flex:1 1 auto/);assert.match(css,/#chatModelName:hover,#chatModelName\[aria-expanded=true\]\{background:transparent/);assert.match(css,/#settingsModal \.settings-section input\[type=checkbox\]:not\(\.display-switch\)/);
 });
 test('holiday assets are loaded before the app and use refreshed cache keys',()=>{
-  assert.ok(html.indexOf('holiday-effects.js')<html.indexOf('/app.js?'));assert.match(html,/app\.css\?v=0\.29\.5-ui4/);assert.match(html,/chat-refresh\.css\?v=0\.29\.5-ui4/);assert.match(html,/app\.js\?v=0\.29\.5-ui4/);
+  assert.ok(html.indexOf('holiday-effects.js')<html.indexOf('/app.js?'));assert.match(html,/app\.css\?v=0\.29\.5-ui4/);assert.match(html,/chat-refresh\.css\?v=icon-polish-1/);assert.match(html,/app\.js\?v=icon-polish-1/);
 });
 test('all brand placements use the same original mark without a square tile',()=>{
   assert.match(css,/mask:url\('\/app-logo-192\.png'\)/);assert.match(refresh,/#logoTop\{width:32px!important;height:32px!important/);assert.match(refresh,/#authLogo img,.big-logo \.welcome-icon\{opacity:1!important/);assert.match(refresh,/box-shadow:none!important/);
