@@ -59,9 +59,31 @@ $offline = $offline.Replace(
 )
 [IO.File]::WriteAllText((Join-Path $buildDir 'offline.html'),$offline,[Text.UTF8Encoding]::new($false))
 
-$compile = 'call "'+$vcvars+'" >nul && cd /d "'+$nativeDir+'" && rc /nologo /fo build\resources.res launcher.rc && cl /nologo /utf-8 /std:c++17 /O2 /EHsc /I"'+$buildDir+'" /I"'+(Join-Path $WebView2SdkPath 'build\native\include')+'" /Fo:build\PongyAI.obj /c launcher.cpp && link /nologo /SUBSYSTEM:WINDOWS /ENTRY:wWinMainCRTStartup /OUT:build\PongyAI.exe build\PongyAI.obj build\resources.res /LIBPATH:"'+(Join-Path $WebView2SdkPath 'build\native\x64')+'" WebView2LoaderStatic.lib ole32.lib winhttp.lib wbemuuid.lib oleaut32.lib shell32.lib uuid.lib advapi32.lib user32.lib'
+$versionParts = @($appVersion.Split('.') | ForEach-Object { [int]$_ })
+$resourceVersion = ($versionParts + 0) -join ','
+$resourceTemplate = [IO.File]::ReadAllText((Join-Path $nativeDir 'launcher.rc'))
+$resourceTemplate = [regex]::Replace($resourceTemplate, '(?m)^FILEVERSION\s+\d+,\d+,\d+,\d+', "FILEVERSION $resourceVersion")
+$resourceTemplate = [regex]::Replace($resourceTemplate, '(?m)^PRODUCTVERSION\s+\d+,\d+,\d+,\d+', "PRODUCTVERSION $resourceVersion")
+$resourceTemplate = [regex]::Replace($resourceTemplate, '(?m)(VALUE\s+"FileVersion",\s+")\d+\.\d+\.\d+', ([string][char]36 + '{1}') + $appVersion)
+$resourceTemplate = [regex]::Replace($resourceTemplate, '(?m)(VALUE\s+"ProductVersion",\s+")\d+\.\d+\.\d+', ([string][char]36 + '{1}') + $appVersion)
+$fileVersionLine = 'VALUE "FileVersion", "' + $appVersion + '\0"'
+$productVersionLine = 'VALUE "ProductVersion", "' + $appVersion + '\0"'
+$fileVersionNumericLine = "FILEVERSION $resourceVersion"
+$productVersionNumericLine = "PRODUCTVERSION $resourceVersion"
+if (-not $resourceTemplate.Contains($fileVersionNumericLine) -or -not $resourceTemplate.Contains($productVersionNumericLine) -or -not $resourceTemplate.Contains($fileVersionLine) -or -not $resourceTemplate.Contains($productVersionLine)) {
+  throw "Windows resource version could not be set consistently to $appVersion."
+}
+$generatedRc = Join-Path $buildDir 'launcher.generated.rc'
+[IO.File]::WriteAllText($generatedRc,$resourceTemplate,[Text.UTF8Encoding]::new($false))
+
+$compile = 'call "'+$vcvars+'" >nul && cd /d "'+$nativeDir+'" && rc /nologo /fo build\resources.res build\launcher.generated.rc && cl /nologo /utf-8 /std:c++17 /O2 /EHsc /I"'+$buildDir+'" /I"'+(Join-Path $WebView2SdkPath 'build\native\include')+'" /Fo:build\PongyAI.obj /c launcher.cpp && link /nologo /SUBSYSTEM:WINDOWS /ENTRY:wWinMainCRTStartup /OUT:build\PongyAI.exe build\PongyAI.obj build\resources.res /LIBPATH:"'+(Join-Path $WebView2SdkPath 'build\native\x64')+'" WebView2LoaderStatic.lib ole32.lib winhttp.lib wbemuuid.lib oleaut32.lib shell32.lib uuid.lib advapi32.lib user32.lib'
 & $env:ComSpec /d /c $compile
 if ($LASTEXITCODE -ne 0) { throw "Native Windows application build failed with exit code $LASTEXITCODE." }
+$exePath = Join-Path $buildDir 'PongyAI.exe'
+$exeVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($exePath)
+if ($exeVersion.FileVersion -ne $appVersion -or $exeVersion.ProductVersion -ne $appVersion) {
+  throw "Native executable version mismatch: file=$($exeVersion.FileVersion), product=$($exeVersion.ProductVersion), expected=$appVersion."
+}
 
 $generatedWxs = Join-Path $nativeDir 'installer.generated.wxs'
 Push-Location $nativeDir
