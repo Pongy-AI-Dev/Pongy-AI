@@ -31,9 +31,10 @@ test('backup rejects empty, oversized and invalid snapshot payloads',async()=>{
 
 test('backup validates snapshot ID and encrypts bytes before Firestore upload',async()=>{
  const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
- const docs=new Map(),fetchImpl=async(url,options={})=>{
+ const docs=new Map();let transientFailures=0;const fetchImpl=async(url,options={})=>{
   if(String(url)==='https://oauth2.googleapis.com/token')return Response.json({access_token:'fixture-token',expires_in:3600});
   const path=new URL(url).pathname.replace('/v1/projects/pongy-project/databases/(default)/documents','');
+  if(options.method==='PATCH'&&path.endsWith('/parts/00000')&&transientFailures===0){transientFailures++;return new Response('',{status:503,headers:{'retry-after':'0'}});}
   if(options.method==='PATCH'){docs.set(path,JSON.parse(options.body));return Response.json({name:path});}
   if(options.method==='GET'){
    if(path==='/pongySystem')return Response.json({documents:[...docs.entries()].filter(([key])=>/^\/pongySystem\/sqliteBackup-/.test(key)&&!key.includes('/parts/')).map(([name,value])=>({name,fields:value.fields}))});
@@ -45,6 +46,7 @@ test('backup validates snapshot ID and encrypts bytes before Firestore upload',a
  const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),fetchImpl,now:()=>1770000000000});
  const input=Buffer.concat([Buffer.from('SQLite format 3\0'),Buffer.alloc(16),Buffer.from('database fixture '.repeat(50000))]);
  const uploaded=await backup.upload(input);
+ assert.equal(transientFailures,1);
  assert.equal(uploaded.bytes,input.length);
  assert.ok(uploaded.parts>1);
  const restored=await backup.downloadLatest();
@@ -53,6 +55,16 @@ test('backup validates snapshot ID and encrypts bytes before Firestore upload',a
  const stored=[...docs.values()].find(doc=>doc.fields?.payload?.stringValue);
  assert.ok(stored);
  assert.notEqual(stored.fields.payload.stringValue,input.toString('base64').slice(0,480000));
+});
+
+test('Firestore backup retries transient upstream failures and exposes safe status diagnostics',async()=>{
+ const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});let requests=0;
+ const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),fetchImpl:async(url)=>{
+  if(String(url)==='https://oauth2.googleapis.com/token')return Response.json({access_token:'fixture-token',expires_in:3600});
+  requests++;return new Response('',{status:403});
+ }});
+ await assert.rejects(backup.request('/pongySystem/probe'),error=>error.code==='FIRESTORE_BACKUP_PERMISSION_DENIED'&&error.httpStatus===403&&error.stage==='firestore_request');
+ assert.equal(requests,1);
 });
 
 test('Firestore backup configuration fails closed when credentials or stable keys are missing',()=>{
