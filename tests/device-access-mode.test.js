@@ -35,9 +35,19 @@ test('Smart PC shares the live model and reasoning choice and falls back when Pl
 
 test('Smart PC receives immediate account product changes across windows and coalesces refreshes',()=>{
  assert.ok(app.includes("localStorage.setItem('pongy_products_revision'"));
- assert.ok(smart.includes("addEventListener('storage',e=>{if(e.key==='pongy_products_revision')void refresh();})"));
+ assert.match(smart,/addEventListener\('storage',e=>\{if\(e\.key==='pongy_products_revision'\)\{void refresh\(\);return;/);
  assert.ok(smart.includes('if(refreshing){refreshAgain=true;return;}'));
  assert.ok(smart.includes('if(refreshAgain){refreshAgain=false;void refresh();}'));
+});
+
+test('session loss and network loss stop Smart PC immediately and require explicit re-enable',()=>{
+ assert.match(app,/window\.PongyDesktop\?\.stopSmartPC\?\.\(\)/);
+ assert.match(smart,/function endSession\(\)/);
+ assert.match(smart,/e\.key==='pongy_authenticated'&&e\.newValue===null/);
+ assert.match(smart,/e\.key==='pongy_cached_user'/);
+ assert.match(smart,/addEventListener\('offline'/);
+ assert.match(smart,/addEventListener\('online'/);
+ assert.match(smart,/poll=setInterval\(refresh,5000\)/);
 });
 
 test('native permission prompt distinguishes ask, allow and full while keeping the built-in action boundary',()=>{
