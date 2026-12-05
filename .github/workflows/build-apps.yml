@@ -14,6 +14,7 @@ on:
       - '.github/workflows/build-apps.yml'
 permissions:
   contents: write
+  pull-requests: write
 jobs:
   pongx:
     runs-on: ubuntu-24.04
@@ -193,12 +194,23 @@ jobs:
           }
           fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + '\n');
           NODE
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/downloads/releases.json public/downloads/Pongy-AI-$VERSION-windows-x64.msi public/downloads/Pongy-AI-$VERSION-windows-x64.msi.sha256 public/downloads/Pongy-AI-$VERSION-android.apk public/downloads/Pongy-AI-$VERSION-android.apk.sha256 public/downloads/PongX-$PONGX_VERSION-windows-x64.zip public/downloads/PongX-$PONGX_VERSION-windows-x64.zip.sha256
-          if git diff --cached --quiet; then
-            echo 'Built application binaries are already current.'
-          else
-            git commit -m "Publish Windows Android and PongX builds v$VERSION"
-            git push
-          fi
+      - name: Open publication pull request
+        if: success()
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/publish-builds
+          delete-branch: true
+          commit-message: "Publish verified Windows, Android and PongX builds"
+          title: "Publish Windows, Android and PongX builds"
+          body: |
+            Automated publication of verified desktop, Android and PongX build artifacts.
+            Includes SHA-256 checksums and the updated download manifest.
+          add-paths: |
+            public/downloads/releases.json
+            public/downloads/*.msi
+            public/downloads/*.msi.sha256
+            public/downloads/*.apk
+            public/downloads/*.apk.sha256
+            public/downloads/*.zip
+            public/downloads/*.zip.sha256
