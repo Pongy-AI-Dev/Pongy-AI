@@ -589,3 +589,110 @@ body.archive-mode #sidebar .chat-empty{margin:18px 10px;padding:16px;text-align:
 @media(max-width:520px){#subBody .pay-amount{padding:9px 10px;gap:8px}#subBody .pay-price-values{gap:6px}#subBody .pay-price-values strong{font-size:15px!important}}
 
 @media(max-width:600px){#topbar .tb-actions>button{margin:0!important}}
+
+
+/* Unified icon language: crisp, quiet outlines with consistent alignment. */
+:where(.icon-btn,.tb-btn,.sb-btn,.sb-new-chat,.archive-nav,.chat-act,.field-save,.local-history-action,.composer-menu button,.composer-tool-btn) svg {
+  display:block;
+  flex:0 0 auto;
+  width:18px;
+  height:18px;
+  stroke:currentColor;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+:where(.icon-btn,.tb-btn,.chat-act,.field-save) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+}
+:where(.icon-btn,.tb-btn,.chat-act,.field-save):focus-visible {
+  outline:2px solid color-mix(in srgb,var(--accent) 72%,transparent);
+  outline-offset:2px;
+}
+:where(.icon-btn,.tb-btn,.chat-act,.field-save):active {
+  transform:scale(.97);
+}
+:where(.icon-btn,.tb-btn,.chat-act,.field-save):disabled {
+  transform:none;
+  opacity:.48;
+  cursor:not-allowed;
+}
+/* One calm, compact nickname editor: the label stays text-only and the
+   single action icon lives inside the field, never beside the label. */
+#nickLabel::before,#nickLabel::after { content:none!important; display:none!important; }
+#settings-panel-account #nickLabel {
+  display:block;
+  margin:0 0 8px;
+  color:var(--fg);
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:-.01em;
+}
+#settings-panel-account #nickLabel svg,
+#settings-panel-account #nickLabel .icon,
+#settings-panel-account #nickLabel .field-icon { display:none!important; }
+#settings-panel-account .field-save-row {
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:0;
+}
+#settings-panel-account .field-save-row #nickInput {
+  width:100%;
+  min-width:0;
+  min-height:54px;
+  padding:0 56px 0 16px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--bg2);
+  color:var(--fg);
+  font-size:16px;
+  line-height:1.35;
+  box-shadow:inset 0 1px 1px rgba(20,24,50,.025);
+  transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease;
+}
+#settings-panel-account .field-save-row #nickInput:disabled {
+  opacity:1;
+  color:var(--fg);
+  cursor:default;
+}
+#settings-panel-account .field-save-row #nickInput:focus {
+  border-color:color-mix(in srgb,var(--accent) 58%,var(--border));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent);
+}
+#settings-panel-account .field-save-row #nickSave {
+  position:absolute;
+  inset-inline-end:8px;
+  top:50%;
+  z-index:2;
+  width:38px;
+  height:38px;
+  padding:0;
+  transform:translateY(-50%);
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--accent);
+  box-shadow:none;
+}
+#settings-panel-account .field-save-row #nickSave:hover {
+  background:color-mix(in srgb,var(--accent) 9%,transparent);
+}
+#settings-panel-account .field-save-row #nickSave svg {
+  width:19px;
+  height:19px;
+  stroke-width:1.9;
+}
+#settings-panel-account .field-save-row #nickSave::before,
+#settings-panel-account .field-save-row #nickSave::after {
+  content:none!important;
+  display:none!important;
+}
+@media(max-width:600px) {
+  #settings-panel-account .field-save-row #nickInput { min-height:50px; font-size:15px; }
+  #settings-panel-account .field-save-row #nickSave { width:36px; height:36px; }
+}
