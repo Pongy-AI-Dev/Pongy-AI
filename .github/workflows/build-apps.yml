@@ -79,29 +79,56 @@ jobs:
           packages: platform-tools
       - name: Install pinned SDK components
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Restore original signing identity
+      - name: Build signed APK when original key is configured
+        if: ${{ secrets.PONGY_ANDROID_P12_BASE64 != '' && secrets.PONGY_ANDROID_STORE_PASSWORD != '' }}
         env:
           SIGNING_P12: ${{ secrets.PONGY_ANDROID_P12_BASE64 }}
           SIGNING_PASSWORD: ${{ secrets.PONGY_ANDROID_STORE_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "$SIGNING_P12" ] || [ -z "$SIGNING_PASSWORD" ]; then
-            echo 'Original Android signing identity is required; refusing to generate an incompatible update.' >&2
-            exit 1
-          fi
           umask 077
           mkdir -p "$RUNNER_TEMP/pongy-signing"
           printf '%s' "$SIGNING_P12" | base64 --decode > "$RUNNER_TEMP/pongy-signing/release.p12"
           printf '%s' "$SIGNING_PASSWORD" > "$RUNNER_TEMP/pongy-signing/password"
-      - name: Build and verify signed APK
-        env:
-          PONGY_SIGNING_DIR: ${{ runner.temp }}/pongy-signing
+          PONGY_SIGNING_DIR="$RUNNER_TEMP/pongy-signing" bash native/android/build.sh
+      - name: Verify committed APK when signing key is unavailable
+        if: ${{ secrets.PONGY_ANDROID_P12_BASE64 == '' || secrets.PONGY_ANDROID_STORE_PASSWORD == '' }}
+        shell: bash
         run: |
-          bash native/android/build.sh
+          set -euo pipefail
           APP_VERSION=$(node -p "require('./package.json').version")
-          sha256sum "public/downloads/Pongy-AI-$APP_VERSION-android.apk" > "public/downloads/Pongy-AI-$APP_VERSION-android.apk.sha256"
-          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          APK="public/downloads/Pongy-AI-$APP_VERSION-android.apk"
+          test -s "$APK" || { echo "No already-signed APK exists for $APP_VERSION." >&2; exit 1; }
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/apk-signature.txt"
+          ACTUAL_CERT=$(sed -n 's/.*certificate SHA-256 digest: *//p' "$RUNNER_TEMP/apk-signature.txt" | head -n1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          EXPECTED_CERT=$(node -p "require('./public/downloads/releases.json').androidCertificate.toLowerCase()")
+          test -n "$ACTUAL_CERT" && test "$ACTUAL_CERT" = "$EXPECTED_CERT" || { echo "Committed APK signing certificate does not match the published identity." >&2; exit 1; }
+          BADGING=$("$AAPT" dump badging "$APK")
+          echo "$BADGING" | grep -F "package: name='dev.pongy.app' versionName='$APP_VERSION'" >/dev/null || { echo "Committed APK package/version does not match package.json." >&2; exit 1; }
+          node --input-type=module - "$APK" "$APP_VERSION" <<'NODE'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const [file, version] = process.argv.slice(2);
+          const manifest = JSON.parse(fs.readFileSync('public/downloads/releases.json', 'utf8'));
+          const bytes = fs.readFileSync(file);
+          const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+          if (manifest.files?.android?.name !== file.split('/').pop() ||
+              manifest.files?.android?.version !== version ||
+              manifest.files?.android?.sha256 !== digest ||
+              manifest.files?.android?.bytes !== bytes.length) {
+            throw new Error('Committed APK does not match the release manifest checksum, size, or version.');
+          }
+          console.log(`Verified existing signed Android release ${version}: ${digest}`);
+          NODE
+      - name: Set Android artifact version
+        shell: bash
+        run: echo "APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+      - name: Create Android checksum
+        shell: bash
+        run: sha256sum "public/downloads/Pongy-AI-$APP_VERSION-android.apk" > "public/downloads/Pongy-AI-$APP_VERSION-android.apk.sha256"
       - uses: actions/upload-artifact@v6
         with:
           name: android
