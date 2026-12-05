@@ -89,7 +89,7 @@ test('guest settings hide account email, lock nickname and retain sign-out', () 
   assert.match(app, /emailInput\.value=guest\?'':/);
   assert.match(app, /guestDisplayName\(\)/);
   assert.match(app, /function guestDisplayName\(\)\{var names=\{/);
-  assert.match(app, /\$\('nickInput'\)\.disabled=guest\|\|admin/);
+  assert.match(app, /\$\('nickInput'\)\.disabled=true/);assert.match(app, /\$\('nickSave'\)\.hidden=true/);
   assert.match(app, /guest\?\(settings\.nickname\|\|guestDisplayName\(\)\)/);
   assert.match(app, /if\(currentUser&&\(currentUser\.adminGuest\|\|currentUser\.guest\)\)/);
   assert.match(app, /el!==nickRow&&el!==email&&el!==\$\('logoutBtnSettings'\)/);

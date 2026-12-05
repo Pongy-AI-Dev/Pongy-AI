@@ -24,16 +24,40 @@ class OfflineSpeech {
 }
 OfflineSpeech.release=releaseModel;OfflineSpeech.ready=function(lang){lang=String(lang||'en').startsWith('ru')?'ru':'en';return !!(current&&current.lang===lang)};OfflineSpeech.model=function(lang){lang=String(lang||'en').startsWith('ru')?'ru':'en';return current&&current.lang===lang?current.model:null};OfflineSpeech.preload=function(lang){lang=String(lang||'en').startsWith('ru')?'ru':'en';if(current&&current.lang===lang)return Promise.resolve(true);if(pending&&pending.lang===lang)return pending.promise.then(function(){return true},function(){return false});return modelFor(lang,function(){return true}).then(function(){return true},function(){return false})};// Shared Vosk worker, separate recognizer: the recording microphone is never requested.
 let fileRecognitionBusy=false;
+function captureMediaAudio(file,AC,signal){
+ return new Promise((resolve,reject)=>{
+  let context,media,source,processor,silent,url,timer,settled=false,sampleCount=0;const chunks=[];
+  function cleanup(){if(processor){processor.onaudioprocess=null;try{processor.disconnect()}catch{}}[source,silent].forEach(node=>{try{node?.disconnect()}catch{}});if(media){media.pause();media.removeAttribute('src');media.load();}if(url)URL.revokeObjectURL(url);if(context)context.close().catch(()=>{});}
+  function finish(error){if(settled)return;settled=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);if(error){cleanup();reject(error);return;}if(!sampleCount){cleanup();reject(Error('media-no-audio'));return;}let buffer;try{buffer=context.createBuffer(1,sampleCount,context.sampleRate);let offset=0;for(const chunk of chunks){buffer.getChannelData(0).set(chunk,offset);offset+=chunk.length;}}catch(e){cleanup();reject(Error('audio-decode-unsupported'));return;}cleanup();resolve(buffer);}
+  function abort(){finish(new DOMException('Aborted','AbortError'));}
+  try{
+   const mediaType=String(file.type||''),isVideo=/^video\//i.test(mediaType)||(!/^audio\//i.test(mediaType)&&/\.(mp4|m4v|mov|webm|mkv|avi|3gp|ogv|mpeg|mpg)$/i.test(String(file.name||'')));context=new AC();media=document.createElement(isVideo?'video':'audio');url=URL.createObjectURL(file);media.preload='auto';if(isVideo)media.playsInline=true;media.muted=false;media.volume=1;
+   source=context.createMediaElementSource(media);processor=context.createScriptProcessor(4096,2,1);silent=context.createGain();silent.gain.value=0;source.connect(processor);processor.connect(silent);silent.connect(context.destination);
+   processor.onaudioprocess=function(event){if(settled)return;const input=event.inputBuffer,channels=Math.max(1,input.numberOfChannels),mono=new Float32Array(input.length);for(let channel=0;channel<channels;channel++){const data=input.getChannelData(channel);for(let i=0;i<input.length;i++)mono[i]+=data[i]/channels;}sampleCount+=mono.length;if(sampleCount>context.sampleRate*120){finish(Error('media-too-long'));return;}chunks.push(mono);};
+   media.addEventListener('loadedmetadata',function(){if(!Number.isFinite(media.duration)||media.duration<=0)finish(Error('media-decode-unsupported'));else if(media.duration>120)finish(Error('media-too-long'));});
+   media.addEventListener('ended',function(){finish();},{once:true});media.addEventListener('error',function(){finish(Error('media-decode-unsupported'));},{once:true});
+   signal?.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>finish(Error('media-decode-timeout')),180000);media.src=url;media.load();
+   const resumed=context.resume();Promise.resolve(resumed).catch(()=>finish(Error('audio-capture-unsupported')));const playback=media.play();Promise.resolve(playback).catch(error=>finish(error?.name==='NotAllowedError'?Error('audio-playback-blocked'):Error('media-decode-unsupported')));
+  }catch(error){finish(error);}
+ });
+}
 OfflineSpeech.transcribeFile=async function(file,{lang='ru',signal}={}){
  if(fileRecognitionBusy)throw Error('recognition-busy');if(!file||file.size>100*1024*1024)throw Error('media-too-large');fileRecognitionBusy=true;let context,recognizer,timer,abort,ended=false;
  const alive=()=>!ended&&!signal?.aborted;let cancel;const cancelled=new Promise((_,reject)=>{cancel=()=>reject(new DOMException('Aborted','AbortError'));signal?.addEventListener('abort',cancel,{once:true});});cancelled.catch(()=>{});
- try{if(!alive())throw new DOMException('Aborted','AbortError');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('audio-decode-unsupported');context=new AC({sampleRate:16000});const buffer=await Promise.race([context.decodeAudioData(await file.arrayBuffer()),cancelled]);if(!alive())throw new DOMException('Aborted','AbortError');if(buffer.duration>120)throw Error('media-too-long');await context.close();context=null;
- const model=await Promise.race([modelFor(String(lang).startsWith('ru')?'ru':'en',alive),cancelled]);if(!alive())throw new DOMException('Aborted','AbortError');recognizer=new model.KaldiRecognizer(buffer.sampleRate);
- const text=[],done=new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('recognition-timeout')),60000);abort=()=>reject(new DOMException('Aborted','AbortError'));signal?.addEventListener('abort',abort,{once:true});recognizer.on('result',m=>{if(!alive())return;const value=String(m.result?.text||'').trim();if(value)text.push(value);if(m.final)resolve(text.join(' ').slice(0,50000));});recognizer.on('error',()=>reject(Error('recognition-error')));});
- // Attach rejection handling before yielding, including an immediate cancellation.
- done.catch(()=>{});
- for(let start=0;start<buffer.length;start+=8192){if(!alive())throw new DOMException('Aborted','AbortError');const end=Math.min(buffer.length,start+8192),mono=new Float32Array(end-start);for(let channel=0;channel<buffer.numberOfChannels;channel++){const data=buffer.getChannelData(channel);for(let i=start;i<end;i++)mono[i-start]+=data[i]/buffer.numberOfChannels;}recognizer.acceptWaveformFloat(mono,buffer.sampleRate);if(start%131072===0)await new Promise(r=>setTimeout(r,0));}
- recognizer.retrieveFinalResult();return await done;
+ try{
+  if(!alive())throw new DOMException('Aborted','AbortError');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('audio-decode-unsupported');
+  const mediaType=String(file.type||''),video=/^video\//i.test(mediaType)||(!/^audio\//i.test(mediaType)&&/\.(mp4|m4v|mov|webm|mkv|avi|3gp|ogv|mpeg|mpg)$/i.test(String(file.name||'')));const modelPromise=modelFor(String(lang).startsWith('ru')?'ru':'en',alive);modelPromise.catch(()=>{});let buffer;
+  if(video){buffer=await Promise.race([captureMediaAudio(file,AC,signal),cancelled]);}
+  else{
+   context=new AC({sampleRate:16000});
+   try{buffer=await Promise.race([context.decodeAudioData(await file.arrayBuffer()),cancelled]);}
+   catch(error){if(signal?.aborted)throw new DOMException('Aborted','AbortError');await context.close().catch(()=>{});context=null;buffer=await Promise.race([captureMediaAudio(file,AC,signal),cancelled]);}
+   if(context){await context.close();context=null;}
+  }
+  if(!alive())throw new DOMException('Aborted','AbortError');if(!buffer||buffer.duration>120)throw Error('media-too-long');const model=await Promise.race([modelPromise,cancelled]);if(!alive())throw new DOMException('Aborted','AbortError');recognizer=new model.KaldiRecognizer(buffer.sampleRate);
+  const text=[],done=new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('recognition-timeout')),60000);abort=()=>reject(new DOMException('Aborted','AbortError'));signal?.addEventListener('abort',abort,{once:true});recognizer.on('result',m=>{if(!alive())return;const value=String(m.result?.text||'').trim();if(value)text.push(value);if(m.final)resolve(text.join(' ').slice(0,50000));});recognizer.on('error',()=>reject(Error('recognition-error')));});done.catch(()=>{});
+  for(let start=0;start<buffer.length;start+=8192){if(!alive())throw new DOMException('Aborted','AbortError');const end=Math.min(buffer.length,start+8192),mono=new Float32Array(end-start);for(let channel=0;channel<buffer.numberOfChannels;channel++){const data=buffer.getChannelData(channel);for(let i=start;i<end;i++)mono[i-start]+=data[i]/buffer.numberOfChannels;}recognizer.acceptWaveformFloat(mono,buffer.sampleRate);if(start%131072===0)await new Promise(r=>setTimeout(r,0));}
+  recognizer.retrieveFinalResult();return await done;
  }finally{ended=true;fileRecognitionBusy=false;clearTimeout(timer);signal?.removeEventListener('abort',abort);signal?.removeEventListener('abort',cancel);try{recognizer?.remove();}catch{}if(context)await context.close().catch(()=>{});}
 };
 
