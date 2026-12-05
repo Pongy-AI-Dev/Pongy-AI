@@ -623,7 +623,7 @@ body.archive-mode #sidebar .chat-empty{margin:18px 10px;padding:16px;text-align:
 /* One calm, compact nickname editor: the label stays text-only and the
    single action icon lives inside the field, never beside the label. */
 #nickLabel::before,#nickLabel::after { content:none!important; display:none!important; }
-#settings-panel-account #nickLabel {
+#nickLabel {
   display:block;
   margin:0 0 8px;
   color:var(--fg);
@@ -631,17 +631,17 @@ body.archive-mode #sidebar .chat-empty{margin:18px 10px;padding:16px;text-align:
   font-weight:600;
   letter-spacing:-.01em;
 }
-#settings-panel-account #nickLabel svg,
-#settings-panel-account #nickLabel .icon,
-#settings-panel-account #nickLabel .field-icon { display:none!important; }
-#settings-panel-account .field-save-row {
+#nickLabel svg,
+#nickLabel .icon,
+#nickLabel .field-icon { display:none!important; }
+#nickInput + #nickSave {
   position:relative;
   display:flex;
   align-items:center;
   min-width:0;
   gap:0;
 }
-#settings-panel-account .field-save-row #nickInput {
+#nickInput + #nickSave #nickInput {
   width:100%;
   min-width:0;
   min-height:54px;
@@ -655,16 +655,16 @@ body.archive-mode #sidebar .chat-empty{margin:18px 10px;padding:16px;text-align:
   box-shadow:inset 0 1px 1px rgba(20,24,50,.025);
   transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease;
 }
-#settings-panel-account .field-save-row #nickInput:disabled {
+#nickInput + #nickSave #nickInput:disabled {
   opacity:1;
   color:var(--fg);
   cursor:default;
 }
-#settings-panel-account .field-save-row #nickInput:focus {
+#nickInput + #nickSave #nickInput:focus {
   border-color:color-mix(in srgb,var(--accent) 58%,var(--border));
   box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent);
 }
-#settings-panel-account .field-save-row #nickSave {
+#nickInput + #nickSave #nickSave {
   position:absolute;
   inset-inline-end:8px;
   top:50%;
@@ -679,20 +679,40 @@ body.archive-mode #sidebar .chat-empty{margin:18px 10px;padding:16px;text-align:
   color:var(--accent);
   box-shadow:none;
 }
-#settings-panel-account .field-save-row #nickSave:hover {
+#nickInput + #nickSave #nickSave:hover {
   background:color-mix(in srgb,var(--accent) 9%,transparent);
 }
-#settings-panel-account .field-save-row #nickSave svg {
+#nickInput + #nickSave #nickSave svg {
   width:19px;
   height:19px;
   stroke-width:1.9;
 }
-#settings-panel-account .field-save-row #nickSave::before,
-#settings-panel-account .field-save-row #nickSave::after {
+#nickInput + #nickSave #nickSave::before,
+#nickInput + #nickSave #nickSave::after {
   content:none!important;
   display:none!important;
 }
 @media(max-width:600px) {
-  #settings-panel-account .field-save-row #nickInput { min-height:50px; font-size:15px; }
-  #settings-panel-account .field-save-row #nickSave { width:36px; height:36px; }
+  #nickInput + #nickSave #nickInput { min-height:50px; font-size:15px; }
+  #nickInput + #nickSave #nickSave { width:36px; height:36px; }
 }
+
+/* Account panel uses a generic settings panel id; scope directly to the nickname row. */
+#nickLabel + .field-save-row { position:relative; display:flex; align-items:center; min-width:0; gap:0; }
+#nickLabel + .field-save-row #nickInput { width:100%; min-width:0; min-height:52px; padding:0 54px 0 15px; border:1px solid var(--border); border-radius:13px; background:var(--bg2); color:var(--fg); font-size:15px; line-height:1.35; box-shadow:none; transition:border-color .18s ease,box-shadow .18s ease; }
+#nickLabel + .field-save-row #nickInput:disabled { opacity:1; color:var(--fg); cursor:default; }
+#nickLabel + .field-save-row #nickInput:focus { border-color:color-mix(in srgb,var(--accent) 58%,var(--border)); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent); }
+#nickLabel + .field-save-row #nickSave { position:absolute; inset-inline-end:7px; top:50%; z-index:2; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; padding:0; transform:translateY(-50%); border:0; border-radius:10px; background:transparent; color:var(--accent); box-shadow:none; }
+#nickLabel + .field-save-row #nickSave:hover { background:color-mix(in srgb,var(--accent) 9%,transparent); }
+#nickLabel + .field-save-row #nickSave svg { width:19px; height:19px; stroke-width:1.9; }
+#nickLabel + .field-save-row #nickSave::before,#nickLabel + .field-save-row #nickSave::after { content:none!important; display:none!important; }
+#nickLabel::before,#nickLabel::after { content:none!important; display:none!important; }
+@media(max-width:600px){#nickLabel + .field-save-row #nickInput{min-height:50px;font-size:15px}#nickLabel + .field-save-row #nickSave{width:36px;height:36px}}
+/* Consistent quiet outline treatment for all clickable interface icons. */
+button svg, a[role="button"] svg, [role="button"] svg, nav svg, .sidebar svg, .settings-modal svg {
+ stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke;
+}
+button:has(>svg), a:has(>svg), [role="button"]:has(>svg) { -webkit-tap-highlight-color:transparent; }
+button:has(>svg):not(.logo *), a:has(>svg):not(.logo *) { transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease; }
+button:has(>svg):active, a:has(>svg):active { transform:scale(.975); }
+@media(prefers-reduced-motion:reduce){button:has(>svg),a:has(>svg){transition:none!important}}
