@@ -729,8 +729,8 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  }
  async function oauthJson(url,options){
   const response=await fetchImpl(url,{...options,redirect:'error',signal:AbortSignal.timeout(12000)});
-  let data;try{data=await response.json()}catch{throw Object.assign(new Error('Invalid OAuth response'),{code:'OAUTH_PROVIDER_ERROR'});}
-  if(!response.ok)throw Object.assign(new Error('OAuth provider rejected the request'),{code:'OAUTH_PROVIDER_ERROR'});
+  let data;try{data=await response.json()}catch{throw Object.assign(new Error('Invalid OAuth response'),{code:'OAUTH_PROVIDER_ERROR',providerStatus:response.status});}
+  if(!response.ok||typeof data?.error==='string')throw Object.assign(new Error('OAuth provider rejected the request'),{code:'OAUTH_PROVIDER_ERROR',providerStatus:response.status,providerError:/^[a-z0-9_]{1,80}$/i.test(data.error)?data.error:'provider_rejected'});
   return data;
  }
  async function saveSocialUser(provider,providerId,email,nickname,avatar,credentials){
@@ -769,7 +769,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
    res.set('Cache-Control','no-store').redirect('https://github.com/login/oauth/authorize?'+query);
   });
   app.get('/auth/'+provider+'/callback',asyncRoute(async(req,res)=>{
-   const fail=code=>{console.warn('[auth/'+provider+'] failed:',code);oauthRedirect(res,provider,code);};
+   const fail=(code,details)=>{console.warn('[auth/'+provider+'] failed:',code,details||'');oauthRedirect(res,provider,code);};
    if(!oauthStateMatches(req,provider))return fail('OAUTH_STATE_INVALID');
    if(req.query.error||typeof req.query.code!=='string'||req.query.code.length>2048)return fail(provider.toUpperCase()+'_PROVIDER_ERROR');
    try{
@@ -784,7 +784,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
     const user=await saveSocialUser(provider,providerId,email,nickname,avatar,{accessToken:token.access_token,idToken:token.id_token});
     issueSession(res,user,user.sessionRefresh?{refreshToken:user.sessionRefresh}:{oauth:provider,providerId});
     res.clearCookie('pongy_oauth_state',{...cookieOptions,maxAge:undefined});res.redirect(config.frontendUrl+'/?oauth_login='+provider);
-   }catch(error){fail(error.code==='ACCOUNT_LINK_CONFLICT'||error.code==='FIREBASE_CONFIGURATION'?error.code:provider.toUpperCase()+'_PROVIDER_ERROR');}
+   }catch(error){const details={providerStatus:Number.isInteger(error.providerStatus)?error.providerStatus:undefined,providerError:typeof error.providerError==='string'?error.providerError:undefined};fail(error.code==='ACCOUNT_LINK_CONFLICT'||error.code==='FIREBASE_CONFIGURATION'?error.code:provider.toUpperCase()+'_PROVIDER_ERROR',details);}
   }));
  }
  beginSocial('github',{id:config.githubId,secret:config.githubSecret,callback:config.githubCallback});
