@@ -68,6 +68,9 @@ jobs:
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      SIGNING_P12: ${{ secrets.PONGY_ANDROID_P12_BASE64 }}
+      SIGNING_PASSWORD: ${{ secrets.PONGY_ANDROID_STORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v4
@@ -80,10 +83,7 @@ jobs:
       - name: Install pinned SDK components
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build signed APK when original key is configured
-        if: ${{ secrets.PONGY_ANDROID_P12_BASE64 != '' && secrets.PONGY_ANDROID_STORE_PASSWORD != '' }}
-        env:
-          SIGNING_P12: ${{ secrets.PONGY_ANDROID_P12_BASE64 }}
-          SIGNING_PASSWORD: ${{ secrets.PONGY_ANDROID_STORE_PASSWORD }}
+        if: ${{ env.SIGNING_P12 != '' && env.SIGNING_PASSWORD != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -93,7 +93,7 @@ jobs:
           printf '%s' "$SIGNING_PASSWORD" > "$RUNNER_TEMP/pongy-signing/password"
           PONGY_SIGNING_DIR="$RUNNER_TEMP/pongy-signing" bash native/android/build.sh
       - name: Verify committed APK when signing key is unavailable
-        if: ${{ secrets.PONGY_ANDROID_P12_BASE64 == '' || secrets.PONGY_ANDROID_STORE_PASSWORD == '' }}
+        if: ${{ env.SIGNING_P12 == '' || env.SIGNING_PASSWORD == '' }}
         shell: bash
         run: |
           set -euo pipefail
