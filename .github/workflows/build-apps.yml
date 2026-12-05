@@ -14,6 +14,7 @@ on:
       - '.github/workflows/build-apps.yml'
 permissions:
   contents: write
+  pull-requests: write
 jobs:
   pongx:
     runs-on: ubuntu-24.04
@@ -200,5 +201,24 @@ jobs:
             echo 'Built application binaries are already current.'
           else
             git commit -m "Publish Windows Android and PongX builds v$VERSION"
-            git push
           fi
+      - name: Open publication pull request
+        if: success()
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/publish-builds
+          delete-branch: true
+          commit-message: "Publish Windows Android and PongX builds v${{ env.APP_VERSION }}"
+          title: "Publish Windows, Android and PongX builds"
+          body: |
+            Automated publication of verified desktop, Android and PongX build artifacts.
+            Includes SHA-256 checksums and the updated download manifest.
+          add-paths: |
+            public/downloads/releases.json
+            public/downloads/*.msi
+            public/downloads/*.msi.sha256
+            public/downloads/*.apk
+            public/downloads/*.apk.sha256
+            public/downloads/*.zip
+            public/downloads/*.zip.sha256
