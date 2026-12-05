@@ -107,7 +107,8 @@ jobs:
           EXPECTED_CERT=$(node -p "require('./public/downloads/releases.json').androidCertificate.toLowerCase()")
           test -n "$ACTUAL_CERT" && test "$ACTUAL_CERT" = "$EXPECTED_CERT" || { echo "Committed APK signing certificate does not match the published identity." >&2; exit 1; }
           BADGING=$("$AAPT" dump badging "$APK")
-          echo "$BADGING" | grep -F "package: name='dev.pongy.app' versionName='$APP_VERSION'" >/dev/null || { echo "Committed APK package/version does not match package.json." >&2; exit 1; }
+          echo "$BADGING" | grep -E "^package: .*name='dev\\.pongy\\.app'([[:space:]]|$)" >/dev/null || { echo "Committed APK application ID does not match dev.pongy.app." >&2; exit 1; }
+          echo "$BADGING" | grep -F "versionName='$APP_VERSION'" >/dev/null || { echo "Committed APK versionName does not match package.json." >&2; exit 1; }
           node --input-type=module - "$APK" "$APP_VERSION" <<'NODE'
           import fs from 'node:fs';
           import crypto from 'node:crypto';
