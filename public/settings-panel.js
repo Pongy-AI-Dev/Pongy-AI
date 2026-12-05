@@ -418,7 +418,9 @@
     if (!enabled && active === "beta") selectTab("interface");
   }
   function setup() {
-    const body = $("settingsModal").querySelector(".modal-body"),
+    const modal = $("settingsModal");
+    if (!modal || modal.querySelector(".settings-tabs-shell")) return;
+    const body = modal.querySelector(".modal-body"),
       strip = node("div", undefined, "settings-tabs");
     strip.setAttribute("role", "tablist");
     strip.setAttribute(

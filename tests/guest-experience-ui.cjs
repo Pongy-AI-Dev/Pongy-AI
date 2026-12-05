@@ -74,7 +74,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   await page.waitForFunction(()=>window.PongyAppSession?.user()?.email==='returning@example.test'&&!document.querySelector('#userInput').disabled);
   await page.locator('#settingsBtn').click();await page.locator('#settings-tab-account').click();
   if(!await page.locator('#accountEmailLabel').isVisible()||await page.locator('#accountEmail').inputValue()!==email)throw Error('account email did not return after guest sign-out');
-  if(await page.locator('#nickInput').isDisabled())throw Error('regular account nickname remained locked');
+  if(!await page.locator('#nickInput').isDisabled())throw Error('regular account nickname must start inactive until the pencil is pressed');if(!await page.locator('#nickSave').isVisible()||await page.locator('#nickSave').getAttribute('aria-label')!=='Изменить имя')throw Error('regular account pencil activation control missing');await page.locator('#nickSave').click();if(await page.locator('#nickInput').isDisabled()||await page.locator('#nickSave').getAttribute('aria-label')!=='Сохранить имя')throw Error('regular account pencil did not activate nickname editing');
   if(errors.length)throw Error(errors.join('; '));
   console.log('Guest experience UI passed: attachments blocked, account email hidden and restored after sign-in, guest nickname is locked, local chat controls available.');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));runtime.close();fs.rmSync(dir,{recursive:true,force:true});}

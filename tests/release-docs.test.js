@@ -20,26 +20,26 @@ test('web release advances while native installers retain their packaged version
   const downloads = JSON.parse(fs.readFileSync('public/downloads/releases.json', 'utf8'));
 
   assert.equal(version, '0.29.5');
-  assert(readme.includes('Windows MSI 0.29.4 (unsigned)'));
-  assert(readme.includes('Android APK 0.29.4'));
-  assert(releases.includes('Windows MSI: 0.29.4 (unsigned)'));
-  assert(releases.includes('Android APK: 0.29.4'));
+  assert(readme.includes('Windows MSI 0.29.5 (unsigned)'));
+  assert(readme.includes('Android APK 0.29.5'));
+  assert(releases.includes('Windows MSI: 0.29.5 (unsigned)'));
+  assert(releases.includes('Android APK: 0.29.5'));
   assert(changes.includes(version));
   assert(changes.split('\n').find(line => line.startsWith('## ')).startsWith('## ' + version + ' '));
-  assert.equal(downloads.version, '0.29.4');
+  assert.equal(downloads.version, '0.29.5');
   assert.deepEqual(Object.keys(downloads.files).sort(), ['android', 'pongx', 'windows']);
 
   for (const platform of ['windows', 'android', 'pongx']) {
     const file = downloads.files[platform];
     const bytes = fs.readFileSync(path.join('public/downloads', file.name));
-    assert.equal(file.version, platform === 'pongx' ? pongxVersion : '0.29.4');
+    assert.equal(file.version, platform === 'pongx' ? pongxVersion : '0.29.5');
     if (platform === 'pongx') assert.equal(file.name, 'PongX-' + pongxVersion + '-windows-x64.zip');
     assert.equal(file.bytes, bytes.length, platform + ' byte count');
     assert.equal(file.sha256, sha256(bytes), platform + ' SHA-256');
   }
 
-  assert.equal(downloads.files.windows.name, 'Pongy-AI-0.29.4-windows-x64.msi');
-  assert.equal(downloads.files.android.name, 'Pongy-AI-0.29.4-android.apk');
+  assert.equal(downloads.files.windows.name, 'Pongy-AI-0.29.5-windows-x64.msi');
+  assert.equal(downloads.files.android.name, 'Pongy-AI-0.29.5-android.apk');
   const legacyPongx = fs.readFileSync('public/downloads/PongX-0.1.0-windows-x64.zip');
   assert.equal(legacyPongx.length, 9099);
   assert.equal(sha256(legacyPongx), '635e80503bd556777097ce59d0b401db4c87886962c5d13dc693efc2f890bdf4');

@@ -5,8 +5,12 @@ test('stylesheet build marker is a quoted string matching the application versio
 test('both CSS string quote styles produce the same completed matching-build state',()=>{for(const css of ['"'+version+'"',"'"+version+"'",'  "'+version+'"  ',version]){const {result,notice}=check(css);assert.equal(result.mismatch,false);assert.equal(notice.hidden,true);assert.equal(notice.dataset.buildState,'matched');assert.equal(notice.dataset.cssBuild,version);assert.equal(notice.dataset.uiBuild,version);assert.equal(notice.dataset.serverBuild,version)}});
 test('different or missing CSS and different server versions keep the warning active',()=>{for(const [css,server] of [['"stale-css"',version],['',version],['""',version],['"'+version+'"','mixed-server']]){const {result,notice,span}=check(css,server);assert.equal(result.mismatch,true);assert.equal(notice.hidden,false);assert.equal(notice.dataset.buildState,'mismatch');assert.match(span.textContent,/update is not complete/)}});
 const windowsBuild=fs.readFileSync('native/windows/build.ps1','utf8');
-test('Windows native resources are generated from package.json and the executable version is verified before MSI packaging',()=>{
+test('Windows native resources and embedded launcher versions are generated from package.json before MSI packaging',()=>{
  assert.match(windowsBuild,/launcher\.generated\.rc/);
+ assert.match(windowsBuild,/launcher\.generated\.cpp/);
+ assert.match(windowsBuild,/client_version=\\d\+\\\.\\d\+\\\.\\d\+/);
+ assert.match(windowsBuild,/launcherSource/);
+ assert.match(windowsBuild,/launcher\.generated\.cpp && link/);
  assert.match(windowsBuild,/FILEVERSION/);
  assert.match(windowsBuild,/PRODUCTVERSION/);
  assert.match(windowsBuild,/\$appVersion\.Split\('\.'\)/);

@@ -431,7 +431,8 @@ html[data-theme="holiday"] #settingsModal .appearance-select-trigger:hover{backg
 #inputInner>.modes{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0!important;padding:9px 12px 5px!important;border:0!important;border-radius:0!important;background:transparent!important}
 #inputInner>.modes .mode-btn{min-height:33px;padding:6px 10px;border-radius:10px;font-size:12px}
 #inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning,#nativeUpdateNotice,#pinnedMessages){position:relative;box-sizing:border-box;width:100%;max-width:100%;margin:0!important;padding:8px 14px!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;line-height:1.4}
-#inputInner>.input-box{position:relative;box-sizing:border-box;width:100%;margin:0!important;padding:7px 8px 9px!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#inputInner>.input-box{position:relative;box-sizing:border-box;width:100%;margin:0!important;padding:7px 8px 9px!important;border:0!important;border-radius:0 0 19px 19px!important;background:transparent!important;box-shadow:none!important}
+#inputInner>.input-box::before{content:'';position:absolute;top:0;left:14px;right:14px;height:1px;border-radius:1px;background:color-mix(in srgb,var(--border) 72%,transparent);pointer-events:none}
 
 #chatModelBar{display:flex;align-items:center;justify-content:flex-start;gap:11px;min-height:42px;padding:5px 16px;flex-wrap:wrap}
 #chatModelBar #smartBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:31px;pointer-events:auto;padding:5px 9px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--fg2);font-size:12px}
