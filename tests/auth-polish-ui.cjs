@@ -8,7 +8,10 @@ const runtime=createApp({config:loadConfig({DATA_DIR:dir,OPENROUTER_API_KEY:'fix
  // Simulate a real same-origin service failure, not a browser-protocol response
  // that can race navigation in WebKit. Keep all client retry/outbox assertions.
  if(denyPreferences&&req.method==='PUT'&&req.url==='/api/preferences'){
-  req.resume();res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+  req.resume();
+  const origin=req.headers.origin,expectedOrigin='http://127.0.0.1:'+server.address().port;
+  if(origin===expectedOrigin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Credentials','true');res.setHeader('Vary','Origin');}
+  res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
   res.end(JSON.stringify({error:'Fixture offline',code:'FIRESTORE_UNAVAILABLE'}));return;
  }
  runtime.app(req,res);
