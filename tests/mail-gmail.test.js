@@ -30,6 +30,7 @@ test('Gmail API transport refreshes OAuth token and sends through HTTPS',async()
  const raw=Buffer.from(payload.raw,'base64url').toString('utf8');
  assert.match(raw,/From: Pongy AI <pongy.support@gmail.com>/);
  assert.match(raw,/To: user@example.com/);
+ assert.ok(raw.includes('\r\n\r\nYour code: 123456'));
  assert.match(raw,/Your code: 123456/);
 });
 
