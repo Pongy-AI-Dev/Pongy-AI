@@ -30,7 +30,7 @@ test('guest HTTP session is cookie-bound, local-only and capped at ten text requ
       assert.equal(response.headers.get('x-pongy-guest-remaining'),String(remaining));
     }
     const blocked=await req('/api/guest/chat',cookie,{messages:[{role:'user',content:'Ещё вопрос'}]});
-    assert.equal(blocked.status,429);assert.equal((await blocked.json()).code,'GUEST_LIMIT');
+    assert.equal(blocked.status,429);const blockedBody=await blocked.json();assert.equal(blockedBody.code,'GUEST_LIMIT');assert.equal(blockedBody.error,'Лимит запросов к ИИ в гостевом режиме исчерпан. Пожалуйста, войдите в аккаунт!');
     assert.equal(runtime.db.prepare('SELECT COUNT(*) AS n FROM users').get().n,0,'guest sign-in must not create a regular account');
     assert.equal((await req('/api/guest/end',cookie,{})).status,200);
     assert.equal((await req('/api/guest/me',cookie)).status,401);
