@@ -792,7 +792,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
     res.clearCookie('pongy_oauth_state',{...cookieOptions,maxAge:undefined});res.redirect(config.frontendUrl+'/?oauth_login='+provider);
    }catch(error){
     const safeCode=typeof error?.code==='string'&&/^[A-Z0-9_]{1,64}$/.test(error.code)?error.code:'UNKNOWN_ERROR';
-    const details={stage,errorCode:safeCode,...(Number.isInteger(error?.providerStatus)?{providerStatus:error.providerStatus}:{}),...(Number.isInteger(error?.status)?{httpStatus:error.status}:{}),...(typeof error?.providerError==='string'&&/^[a-z0-9_]{1,80}$/i.test(error.providerError)?{providerError:error.providerError}:{})};
+    const details={stage,errorCode:safeCode,...(Number.isInteger(error?.providerStatus)?{providerStatus:error.providerStatus}:{}),...(Number.isInteger(error?.status)?{httpStatus:error.status}:{}),...(typeof error?.providerError==='string'&&/^[a-z0-9_]{1,80}$/i.test(error.providerError)?{providerError:error.providerError}:{}),...(error?.firebaseDiagnostics&&typeof error.firebaseDiagnostics==='object'?{firebaseDiagnostics:error.firebaseDiagnostics}:{})};
     fail(error.code==='ACCOUNT_LINK_CONFLICT'||error.code==='FIREBASE_CONFIGURATION'?error.code:provider.toUpperCase()+'_PROVIDER_ERROR',details);
    }
   }));
