@@ -5,7 +5,7 @@ import {benchmarkTasks,categoryWeights} from "../benchmark/dataset.mjs";
 import {parseArgs,summarize,needsConfirmation,buildSchedule} from "../benchmark/runner.mjs";
 import {mergeReviews} from "../benchmark/merge-reviews.mjs";
 import {buildPublicResults} from "../benchmark/publish-results.mjs";
-test("500 unique tasks",()=>{assert.equal(benchmarkTasks.length,500);assert.equal(new Set(benchmarkTasks.map(x=>x.id)).size,500);});
+test("500 unique tasks",()=>{assert.equal(benchmarkTasks.length,500);assert.equal(new Set(benchmarkTasks.map(x=>x.id)).size,500);assert.equal(new Set(benchmarkTasks.map(x=>x.prompt)).size,500,"every task prompt must be distinct");});
 test("category distribution and weights",()=>{
  const counts=Object.fromEntries(Object.keys(categoryWeights).map(k=>[k,benchmarkTasks.filter(t=>t.category===k).length]));
  assert.deepEqual(counts,{LOG:60,MAT:60,COD:60,FACT:50,EDU:50,INST:50,DOC:50,IMG:40,LANG:40,ROB:40});

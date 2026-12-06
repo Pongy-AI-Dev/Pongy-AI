@@ -3,7 +3,7 @@
 Provider-neutral runner, a 500-task public task bank and synthetic document/image fixtures shared across participants.
 
 ## Dataset maturity
-The bank contains 500 tasks. The 50 document tasks and 40 image tasks use distinct task prompts and shared synthetic fixtures; the other categories remain a structured pilot set and still require independent editorial review for overlap, ambiguity and reference quality. Do not call this an academic standard. Any public results must disclose the pilot status and fixture capability of each participant.
+The bank contains 500 distinct task prompts across ten categories. Coding prompts cover 12 problem families across five languages; factual prompts use five reasoning modes across ten facts; translation and robustness prompts are individually authored. The 50 document tasks and 40 image tasks use shared synthetic fixtures. The full bank still requires independent editorial review for ambiguity and reference quality; do not call it an academic standard. Any public results must disclose pilot status and fixture capability for each participant.
 
 ## Fairness rules
 - Pin exact model IDs and record the date, API access tier, endpoint and provider alias.

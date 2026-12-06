@@ -104,9 +104,9 @@ test('font and accent choices apply across the interface', () => {
   assert.match(app, /function fontAvailable\(font\)/);assert.match(app, /function loadFontAsset\(font\).*document\.fonts\.load\(spec,sample\).*document\.fonts\.check\(spec,sample\)/);assert.match(app,/Pongy Inter/);assert.match(app,/Pongy Roboto Flex/);assert.match(css,/@font-face\{font-family:"Pongy Inter"/);for(const name of ['inter','roboto-flex','noto-sans','montserrat'])for(const subset of ['cyrillic','latin'])assert.ok(fs.existsSync(new URL('../public/fonts/'+name+'-'+subset+'.woff2',import.meta.url)));
   assert.doesNotMatch(app, /fonts\.googleapis\.com/);
   assert.match(app, /function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
-  assert.match(app, /\$\('accentPreferenceSetting'\)\.hidden=!enabled/);
-  assert.match(app, /var enabled=extendedAppearanceEnabled\(\),holiday=settings\.theme==='holiday'/);
-  assert.match(app, /visible=extendedAppearanceEnabled\(\)\?ACCENT_COLORS:ACCENT_COLORS\.filter\(function\(color\)\{return color\.id==='default'\|\|color\.id==='blue'\}\)/);assert.match(app,/button\.disabled=holiday/);assert.match(app,/window\.PongyDisplay\?\.resetAccent/);
+  assert.match(app, /\$\('accentPreferenceSetting'\)\.hidden=false/);
+  assert.match(app, /var enabled=extendedAppearanceEnabled\(\),displayAccent=window\.PongyDisplay\?\.accent/);
+  assert.match(app, /visible=enabled\?ACCENT_COLORS:ACCENT_COLORS\.slice\(0,5\)/);assert.match(app,/grid\.setAttribute\('aria-disabled','false'\)/);
   assert.match(app, /fontPreferenceSetting'\)\.hidden=!enabled/);
   assert.match(app, /availableFonts=extendedAppearanceEnabled\(\)\?FONT_CHOICES\.slice\(\):\['Default'\]/);
   assert.match(app, /betaFeature:function\(key,value\)/);
@@ -117,7 +117,7 @@ test('font and accent choices apply across the interface', () => {
 test('expanded composer stays usable for long text and keeps its controls anchored',()=>{assert.match(index,/id="composerExpand"/);assert.match(app,/function resizeComposerInput\(\)/);assert.match(app,/composer-expanded/);assert.match(css,/body\.composer-expanded \.input-box\{align-items:flex-end\}/);assert.match(css,/body\.composer-expanded \.composer-editor #userInput\{max-height:min\(62vh,560px\)/)});
 test('short answers are never clipped or faded; only long answers get an expand control',()=>{assert.match(app,/b\.classList\.toggle\('answer-collapsed',!open&&b\.dataset\.answerLong==='true'\)/);assert.match(app,/var isLong=lines\.length>collapseLines;b\.dataset\.answerLong=String\(isLong\)/);assert.match(app,/toggle\.hidden=!isLong;update\(\)/)});
 test('voice input reports silence instead of leaving a false listening state',()=>{assert.match(app,/voiceHasSpeech=false/);assert.match(app,/showNoSpeech=!voiceHasSpeech&&!voiceFinishing/);assert.match(app,/showVoiceHelp\('no-speech'\)/)});
-test('holiday theme survives first paint and server-side settings actions',()=>{assert.match(startupGuard,/\['dark','holiday'\]\.includes\(appearance\.theme\)/);assert.match(server,/\['dark','holiday'\]\.includes\(merged\.theme\)/);assert.match(server,/\['dark','light','holiday','en','ru'/);});
+test('legacy holiday preferences migrate to the normal Default theme',()=>{assert.match(startupGuard,/appearance\.theme==='holiday'\)\{appearance\.theme='light'/);assert.match(server,/theme:merged\.theme==='dark'\?'dark':'light'/);assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\}\]/);});
 test('Smart PC shows payment only as the final action and does not display an early unavailable warning',()=>{assert.match(products,/buy\.textContent = current\?\.smart_pc\?\.active \? tr\("Скачать", "Download"\) : tr\("Оплатить", "Pay"\)/);assert.match(products,/buy\.disabled = false/);assert.match(products,/catch \(e\) \{\s*status\.textContent = "";/)});
 test('the old always-on duplicate accent palette is removed', () => {
   assert.doesNotMatch(interfaceUi, /interfaceColour|const colours=/);
