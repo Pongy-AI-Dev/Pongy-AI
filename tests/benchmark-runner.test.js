@@ -5,7 +5,8 @@ import {benchmarkTasks,categoryWeights} from "../benchmark/dataset.mjs";
 import {parseArgs,summarize,needsConfirmation,buildSchedule} from "../benchmark/runner.mjs";
 import {mergeReviews} from "../benchmark/merge-reviews.mjs";
 import {buildPublicResults} from "../benchmark/publish-results.mjs";
-test("500 unique tasks",()=>{assert.equal(benchmarkTasks.length,500);assert.equal(new Set(benchmarkTasks.map(x=>x.id)).size,500);});
+test("500 unique tasks",()=>{assert.equal(benchmarkTasks.length,500);assert.equal(new Set(benchmarkTasks.map(x=>x.id)).size,500);assert.equal(new Set(benchmarkTasks.map(x=>x.prompt)).size,500,"every task prompt must be distinct");});
+test("product API example pins documented model IDs and explicit image support",()=>{const targets=JSON.parse(fs.readFileSync(new URL("../benchmark/targets.example.json",import.meta.url),"utf8"));const byId=Object.fromEntries(targets.map(t=>[t.id,t]));assert.equal(byId.chatgpt.model,"gpt-6.2-sol");assert.equal(byId.gemini.model,"gemini-4-hydrogen");assert.equal(byId.claude.model,"claude-sonnet-5-5");assert.equal(byId.deepseek.model,"deepseek-flash");assert.equal(byId.deepseek.baseUrl,"https://api.deepseek.com");for(const id of ["chatgpt","gemini","claude","deepseek"])assert.equal(byId[id].supportsImages,true);assert.equal(byId.pongy.supportsImages,false);assert.ok(targets.every(t=>t.model!=="SET_EXACT_MODEL_ID"));});
 test("category distribution and weights",()=>{
  const counts=Object.fromEntries(Object.keys(categoryWeights).map(k=>[k,benchmarkTasks.filter(t=>t.category===k).length]));
  assert.deepEqual(counts,{LOG:60,MAT:60,COD:60,FACT:50,EDU:50,INST:50,DOC:50,IMG:40,LANG:40,ROB:40});

@@ -133,17 +133,7 @@ html[data-theme=dark] .input-box{box-shadow:0 4px 18px rgba(0,0,0,.22),0 0 0 1px
 @media(prefers-reduced-motion:no-preference){:where(.sb-btn,.tb-btn,.icon-btn,.chat-act,.appearance-select-trigger,.note-tool):hover svg{animation:icon-hover-arrive .34s cubic-bezier(.2,.8,.2,1) both}@keyframes icon-hover-arrive{0%{transform:translateY(1px) scale(.88);opacity:.65}65%{transform:translateY(-1px) scale(1.08);opacity:1}100%{transform:none;opacity:1}}}
 @media(prefers-reduced-motion:reduce){:where(.sb-btn,.tb-btn,.icon-btn,.chat-act,.appearance-select-trigger,.note-tool):hover svg{animation:none!important}}
 /* Winter palette: cool snow, evergreen, cranberry and warm gold. */
-html[data-theme=holiday]{color-scheme:light;--bg:#f5f8fc;--bg2:#edf3f8;--bg3:#e3ebf3;--fg:#1d2b3d;--fg2:#52667b;--border:#d0dce7;--accent:#236b9b;--accent-h:#1b5279;--hover:rgba(35,107,155,.07);--hover2:rgba(35,107,155,.12);--holiday-red:#a83d50;--holiday-green:#28745b;--holiday-gold:#b58a3d}
-html[data-theme=holiday] body{background-color:var(--bg);background-image:radial-gradient(1px 1px at 9% 12%,rgba(255,255,255,.95) 50%,transparent 100%),radial-gradient(1.5px 1.5px at 76% 22%,rgba(255,255,255,.9) 50%,transparent 100%),radial-gradient(1px 1px at 43% 79%,rgba(255,255,255,.85) 50%,transparent 100%),linear-gradient(145deg,rgba(40,116,91,.035),transparent 46%,rgba(168,61,80,.035));background-attachment:fixed}
-html[data-theme=holiday] #sidebar{border-right:1px solid color-mix(in srgb,var(--holiday-green) 20%,var(--border))}
-html[data-theme=holiday] .sb-head{position:relative}
-html[data-theme=holiday] .sb-head:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:3px;background:linear-gradient(90deg,var(--holiday-green),var(--holiday-gold),var(--holiday-red),var(--holiday-green));opacity:.62}
-html[data-theme=holiday] .logo{box-shadow:0 0 0 1px color-mix(in srgb,var(--holiday-gold) 30%,transparent)}
-html[data-theme=holiday] #sendBtn.ready,html[data-theme=holiday] .avatar.ai{background:linear-gradient(135deg,var(--holiday-green),var(--accent) 58%,var(--holiday-red))}
-html[data-theme=holiday] .input-box{border-color:color-mix(in srgb,var(--holiday-green) 28%,var(--border))}
-html[data-theme=holiday] .msg.user .bubble{background:#315f76!important;color:#fff!important}
-html[data-theme=holiday] .mode-btn.active{border-color:color-mix(in srgb,var(--holiday-green) 40%,var(--border));background:color-mix(in srgb,var(--holiday-green) 8%,var(--bg2))}
-@media(prefers-reduced-motion:no-preference){html[data-theme=holiday] #sidebar:before{content:"";position:absolute;z-index:2;top:0;left:0;right:0;height:3px;pointer-events:none;background:linear-gradient(90deg,var(--holiday-red),var(--holiday-gold),var(--holiday-green),var(--holiday-red));background-size:200% 100%;animation:winter-garland 14s linear infinite}@keyframes winter-garland{to{background-position:200% 0}}}
+@media(prefers-reduced-motion:no-preference){@keyframes winter-garland{to{background-position:200% 0}}}
 
 /* Sidebar header actions: search sits immediately left of collapse. */
 #collapseBtn{margin-left:0!important;flex:0 0 32px}
@@ -275,20 +265,11 @@ body.guest-mode #smartPCButton { display:none!important; }
 #authLogo{border:0!important;border-radius:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;}
 #authLogo::before,.big-logo::before{display:none!important;}
 #authLogo img,.big-logo .welcome-icon{opacity:1!important;filter:none!important;border:0!important;border-radius:0!important;object-fit:contain;}
-html[data-theme=holiday] .logo{box-shadow:none!important;border:0!important;background:transparent!important;}
 /* Composer surface has a consistent, generous but compact radius across layouts. */
 .input-box{border-radius:22px;}
 #inputArea .input-box{border-radius:22px!important;}
 
 /* Keep the festive interface warm across every stylesheet: gingerbread, icing, cranberry and evergreen. */
-html[data-theme=holiday]{color-scheme:light;--bg:#fff9f1;--bg2:#f8eadc;--bg3:#f0ddca;--fg:#3d2923;--fg2:#73584d;--border:#dfc5ae;--accent:#a72f43;--accent-h:#246b50;--hover:rgba(166,82,43,.08);--hover2:rgba(166,82,43,.13);--holiday-red:#b83250;--holiday-green:#26785a;--holiday-gold:#c09238}
-html[data-theme=holiday] body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% 9%,#fffdf7 0 1px,transparent 2px),radial-gradient(ellipse at 84% 17%,#fffdf7 0 1px,transparent 2px),linear-gradient(135deg,rgba(166,82,43,.07),transparent 36%,rgba(38,120,90,.06) 72%,rgba(184,50,80,.05))}
-html[data-theme=holiday] .logo,html[data-theme=holiday] #logoTop{box-shadow:none!important;border:0!important;background:transparent!important}
-html[data-theme=holiday] .msg.user .bubble{background:#8e3b32!important;color:#fff!important}
-html[data-theme=holiday] .chat-model-bar{background:linear-gradient(90deg,rgba(255,250,240,.9),rgba(247,233,220,.72));border-bottom:1px solid rgba(185,122,78,.22)}
-html[data-theme=holiday] .chat-model-bar,#chatModelName{color:#57382d}
-html[data-theme=holiday] .site-proposal button:not(.site-proposal-dismiss){background:#a72f43;color:#fff;border-color:#8e2638}
-html[data-theme=holiday] .site-proposal-dismiss{background:#fffaf2;color:#563a2c;border-color:#dfc5ae}
 #settingsBtn{width:100%!important;min-height:42px;justify-content:flex-start;padding-inline:14px;text-align:left;}
 /* UI polish overrides */
 #sidebar .sb-row .sb-btn:not(#sidebarPlus),#sidebar .sb-workspace-nav .sb-btn:not(#sidebarPlus),#sidebar .sb-bottom .sb-btn:not(#sidebarPlus),#sidebar .archive-nav{display:flex!important;visibility:visible!important;opacity:1!important;width:100%;min-width:0;min-height:38px;flex:0 0 auto;justify-content:flex-start;align-items:center;gap:11px;padding:8px 11px!important;margin:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:9px;color:var(--fg2);font-size:13.5px;font-weight:480;text-align:left;line-height:1.35}
@@ -303,7 +284,6 @@ html[data-theme=holiday] .site-proposal-dismiss{background:#fffaf2;color:#563a2c
 .field-save-row{display:flex;align-items:stretch;gap:0;position:relative;min-width:0}.field-save-row #nickInput{min-width:0;width:100%;padding-right:46px}.field-save-row #nickSave{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--accent);box-shadow:none}.field-save-row #nickSave[hidden]{display:none!important}.field-save-row #nickSave:hover{background:var(--hover)}
 body.guest-mode #nickInput,body.guest-mode #nickInput:disabled,body.guest-mode :is(input,textarea,select,button)[disabled],body.guest-mode :is(input,textarea,select,button)[aria-disabled=true]{opacity:.48!important;filter:saturate(.55);cursor:not-allowed!important}body.guest-mode #nickInput{background:var(--bg2)!important;color:var(--fg2)!important}#nickInput:disabled{background:var(--bg2);color:var(--fg2);opacity:.55;cursor:not-allowed}
 .chat-message.user-message .message-content,.message.user .message-content{overflow-wrap:anywhere;word-break:normal}
-html[data-theme=holiday] #sidebar .sb-btn:hover{background:rgba(120,54,34,.08)!important}html[data-theme=holiday] .input-box{border-color:color-mix(in srgb,var(--border) 80%,#a86d42);border-radius:18px 18px 20px 20px}
 @media(prefers-reduced-motion:no-preference){#sidebar .sb-btn svg,#sidebar .archive-nav svg{transition:transform .22s cubic-bezier(.2,.8,.2,1),color .2s ease}#sidebar .sb-btn:hover svg,#sidebar .archive-nav:hover svg{transform:translateY(-1px) scale(1.06)}.settings-section:not([hidden]){animation:settings-enter .24s ease both}}
 #settingsModal .settings-nav-search{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23838b9b' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:13px center!important;background-size:17px!important}
 
@@ -355,27 +335,6 @@ body.guest-mode #sidebar #guideBtn{min-height:40px!important;}
 :where(.sb-btn,.icon-btn,.tb-btn,.chat-act,.settings-nav-item,.mode-btn,.appearance-select-trigger,.appearance-select-option,.msg-act,.sb-recent-item):not(:disabled){transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease;}
 :where(.sb-btn,.icon-btn,.tb-btn,.chat-act,.settings-nav-item,.mode-btn,.appearance-select-trigger,.appearance-select-option,.msg-act,.sb-recent-item):hover:not(:disabled){filter:none!important;}
 /* A fuller winter finish without covering text, logos or controls with decorations. */
-html[data-theme="holiday"] body{background-image:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.94),transparent 30%),radial-gradient(ellipse at 88% 18%,rgba(255,255,255,.72),transparent 28%),linear-gradient(145deg,#fffaf3 0%,#f8eadc 46%,#edf4ed 100%);background-attachment:fixed;}
-html[data-theme="holiday"] #sidebar{background:linear-gradient(180deg,#fffaf2 0%,#f8ecdf 54%,#f3e5d7 100%);border-right-color:#dfc5ae;}
-html[data-theme="holiday"] .sb-head{position:relative;background:linear-gradient(110deg,rgba(38,120,90,.09),rgba(255,250,242,.5) 48%,rgba(184,50,80,.08));}
-html[data-theme="holiday"] .sb-head::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:5px;border-radius:0 0 5px 5px;background:repeating-linear-gradient(90deg,#26785a 0 7px,transparent 7px 17px,#b83250 17px 24px,transparent 24px 34px);opacity:.42;pointer-events:none;}
-html[data-theme="holiday"] #topbar{position:relative;background:linear-gradient(100deg,#fffaf2 0%,#f8eadc 56%,#f4e7dc 100%);border-bottom-color:#dfc5ae;box-shadow:0 3px 14px rgba(112,67,39,.045);}
-html[data-theme="holiday"] #topbar::before{content:"";position:absolute;left:8px;right:8px;top:0;height:4px;background:repeating-linear-gradient(90deg,#b83250 0 5px,transparent 5px 17px,#26785a 17px 22px,transparent 22px 34px);opacity:.48;pointer-events:none;}
-html[data-theme="holiday"] .welcome-inner{padding:clamp(24px,3.8vw,40px);border:1px solid #dfc5ae;background:linear-gradient(145deg,rgba(255,252,246,.98),rgba(247,232,216,.9));box-shadow:0 16px 42px rgba(112,67,39,.1);}
-html[data-theme="holiday"] .welcome-inner h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.025em;}
-html[data-theme="holiday"] .welcome-inner p{font-size:15px;line-height:1.65;}
-html[data-theme="holiday"] .chat-item{min-height:50px;background:rgba(255,250,242,.32);border-color:rgba(185,122,78,.12);}
-html[data-theme="holiday"] .sb-section-label,html[data-theme="holiday"] .sb-section-heading{font-size:13px;font-weight:700;letter-spacing:.015em;}
-html[data-theme="holiday"] .sb-btn,html[data-theme="holiday"] .sb-recent-item{font-size:14px;min-height:42px;}
-html[data-theme="holiday"] .bubble{box-shadow:0 4px 14px rgba(112,67,39,.055);}
-html[data-theme="holiday"] .input-box{border:1.5px solid #d8b99d;background:linear-gradient(145deg,#fffdf8,#f7e9dc);box-shadow:0 8px 24px rgba(112,67,39,.1),inset 0 1px #fff;}
-html[data-theme="holiday"] .holiday-effects-controls{padding:16px;border-radius:15px;background:linear-gradient(145deg,#fffdf8,#f5e5d5);border-color:#d8b99d;box-shadow:0 5px 16px rgba(112,67,39,.07);}
-html[data-theme="holiday"] .holiday-snow-toggle{font-size:14px;}
-html[data-theme="holiday"] .holiday-snow-intensity{font-size:13px;}
-html[data-theme="holiday"] .accent-swatch:disabled{opacity:.32!important;filter:grayscale(.45);cursor:not-allowed;outline-color:transparent!important;transform:none!important;}
-html[data-theme="holiday"] #accentCustomControls[hidden]{display:none!important;}
-html[data-theme="holiday"] :where(.sb-btn,.icon-btn,.tb-btn,.chat-act,.settings-nav-item,.mode-btn,.appearance-select-trigger,.appearance-select-option,.msg-act,.sb-recent-item):hover:not(:disabled){background-color:rgba(166,82,43,.075)!important;color:var(--fg2)!important;border-color:rgba(185,122,78,.22)!important;box-shadow:none!important;}
-html[data-theme="holiday"] .msg-actions .msg-act:hover:not(:disabled){color:#563a2c!important;background:rgba(166,82,43,.09)!important;}
 @media(max-width:640px){
  #topbar{gap:5px;padding-inline:8px;}
  #topbar .tb-left{gap:5px;}
@@ -407,12 +366,6 @@ body.guest-mode #sidebar #sidebarProjectsSection{display:block!important;visibil
 
 /* Override legacy hover rules that used stronger, abrupt theme-specific colors. */
 :where(.sb-btn,.icon-btn,.tb-btn,.chat-act,.settings-nav-item,.mode-btn,.appearance-select-trigger,.appearance-select-option,.msg-act,.sb-recent-item):not(:disabled){transition-duration:.18s!important;transition-timing-function:ease!important;}
-html[data-theme="holiday"] #settingsModal .appearance-select-trigger:hover:not(:disabled),
-html[data-theme="holiday"] #settingsModal .appearance-select-option:hover:not(:disabled),
-html[data-theme="holiday"] #sidebar .sb-btn:hover:not(:disabled),
-html[data-theme="holiday"] #sidebar .sb-recent-item:hover:not(:disabled),
-html[data-theme="holiday"] #topbar .tb-actions button:hover:not(:disabled),
-html[data-theme="holiday"] .msg-actions .msg-act:hover:not(:disabled){background-color:rgba(166,82,43,.075)!important;color:var(--fg2)!important;border-color:rgba(185,122,78,.22)!important;box-shadow:none!important;filter:none!important;}
 
 /* Desktop message actions keep their labels; touch layouts use equal icon-only buttons. */
 .msg-actions .msg-act{flex:0 0 auto;width:auto;min-width:34px;height:auto;min-height:34px;padding:6px 9px;gap:6px;}
@@ -421,9 +374,6 @@ html[data-theme="holiday"] .msg-actions .msg-act:hover:not(:disabled){background
 @media(max-width:600px),(hover:none){.msg-actions .msg-act{flex:0 0 40px;width:40px;min-width:40px;height:40px;min-height:40px;padding:8px;}.msg-actions .msg-act>span{display:none;}}
 html[data-layout=mobile] .msg-actions .msg-act{flex:0 0 40px;width:40px;min-width:40px;height:40px;min-height:40px;padding:8px;}
 html[data-layout=mobile] .msg-actions .msg-act>span{display:none!important;}
-
-html[data-theme="holiday"] #settingsModal .appearance-select-trigger{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,opacity .18s ease!important;}
-html[data-theme="holiday"] #settingsModal .appearance-select-trigger:hover{background:rgba(166,82,43,.075)!important;color:var(--fg2)!important;border-color:rgba(185,122,78,.22)!important;box-shadow:none!important;}
 
 
 /* Unified composer shell: notices and input share one continuous frame. */
@@ -439,13 +389,6 @@ html[data-theme="holiday"] #settingsModal .appearance-select-trigger:hover{backg
 #chatModelBar #smartBtn.active{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 10%,var(--bg2));color:var(--accent)}
 #chatModelBar #smartBtn svg{width:14px;height:14px;flex:0 0 14px}
 #chatModelBar #chatModelName{flex:0 1 auto;min-width:0}
-html[data-theme="holiday"] #inputInner{border-color:#d6e0e9!important;background:linear-gradient(145deg,#fff,#f7f9fc)!important;box-shadow:0 5px 18px rgba(42,72,110,.07)!important}
-html[data-theme="holiday"] #inputInner>.modes,html[data-theme="holiday"] #inputInner>.input-box{background:transparent!important;border:0!important}
-html[data-theme="holiday"] #inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning,#nativeUpdateNotice,#pinnedMessages){border-top-color:rgba(110,139,174,.16)!important}
-html[data-theme="holiday"] #chatModelBar{background:transparent;border-bottom:1px solid rgba(110,139,174,.15)}
-html[data-theme="holiday"] #chatModelBar #smartBtn{background:rgba(255,255,255,.72);border-color:#d6e0e9;color:#526987}
-html[data-theme="holiday"] #chatModelBar #smartBtn.active{background:#eaf1f8;border-color:#aabed2;color:#385c7e}
-html[data-theme="holiday"] .chat-model-bar::before,html[data-theme="holiday"] .sb-bottom::after,html[data-theme="holiday"] .input-box::after,html[data-theme="holiday"] .welcome-inner::before,html[data-theme="holiday"] .welcome-inner::after,html[data-theme="holiday"] #newChatBtn::after{opacity:.28!important;filter:none!important}
 @media(max-width:700px){
  #inputArea{padding:6px 9px calc(8px + env(safe-area-inset-bottom,0px))!important}
  #inputInner{width:100%!important;max-width:100%!important;border-radius:16px!important}
@@ -468,7 +411,6 @@ html[data-theme="holiday"] .chat-model-bar::before,html[data-theme="holiday"] .s
 #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview)[hidden]{display:none!important}
 #inputInner>:is(#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){line-height:1.4}
 #inputInner>#slowdownNotice{border-radius:0!important}
-html[data-theme="holiday"] #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){border-top-color:rgba(110,139,174,.16)!important}
 @media(max-width:700px){
  #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){padding:7px 11px!important;font-size:12px}
  #inputInner>#voiceHelp{padding-right:48px!important}
@@ -513,18 +455,6 @@ body:not(.voice-mode) #inputArea{border-top:0!important;padding-top:4px!importan
  #directSupport{right:0;bottom:0;width:0;height:0}
  #directSupportPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;bottom:auto;width:min(380px,calc(100vw - 20px));height:min(570px,calc(100dvh - env(safe-area-inset-top,0px) - 72px));min-height:300px}
 }
-html[data-theme="holiday"] #topbar,html[data-theme="holiday"] .chat-model-bar,html[data-theme="holiday"] .sb-head{background:linear-gradient(100deg,#fffaf1,#f8efe2)!important;border-bottom:1px solid rgba(155,103,63,.22)!important}
-html[data-theme="holiday"] #inputInner{border-color:#dfc8b0!important;background:linear-gradient(180deg,#fffdf8,#fbf3e8)!important;box-shadow:0 6px 20px rgba(104,67,39,.08),inset 0 1px rgba(255,255,255,.85)!important}
-html[data-theme="holiday"] #inputInner>.modes{background:transparent!important;border:0!important}
-html[data-theme="holiday"] #inputInner>.input-box{background:transparent!important;border-top:0!important}
-html[data-theme="holiday"] #inputInner .mode-btn{color:#665747!important;border-color:rgba(155,103,63,.18)!important;background:rgba(255,255,255,.52)!important}
-html[data-theme="holiday"] #inputInner .mode-btn.active{color:#285f43!important;border-color:#b9d0b6!important;background:#e9f1e5!important}
-html[data-theme="holiday"] #chatModelName{color:#285f43!important}
-html[data-theme="holiday"] .chat-model-popup{background:#fffaf2!important;border-color:#dfc8b0!important;color:#45392f!important}
-html[data-theme="holiday"] .chat-model-option.active{background:#e9f1e5!important;color:#285f43!important}
-html[data-theme="holiday"] .chat-model-thinking-option[aria-pressed=true]{background:#e9f1e5!important;border-color:#b9d0b6!important;color:#285f43!important}
-html[data-theme="holiday"] #inputInner>:is(#voiceHelp,#voiceMeter,#musicBar,#replyPreview,#attachmentPreview,#moderationNotice,#chatLimitNotice,#slowdownNotice,#serviceWarning){border-top-color:rgba(155,103,63,.2)!important}
-html[data-theme="holiday"] .chat-model-bar::before,html[data-theme="holiday"] .sb-bottom::after,html[data-theme="holiday"] .input-box::after{content:none!important;display:none!important}
 
 /* Archive mode is a focused view: keep the brand/search controls and show only archived chats. */
 body.archive-mode #sidebar>.sb-new-chat,

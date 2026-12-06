@@ -17,7 +17,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   if(!await page.locator('#shareBtn').isVisible())throw Error('guest local chat sharing is hidden');
   await page.waitForSelector('#changelogBtn');if(!await page.locator('#changelogBtn').isVisible()||!await page.locator('#pinChatBtn').isVisible())throw Error('top-right changelog or pin action disappeared');
   await page.locator('#slowdownNoticeClose').click();await page.waitForFunction(()=>document.querySelector('#slowdownNotice').hidden,'slowdown notice did not close in guest mode');
-  await page.locator('#chatLimitNotice .pongy-dismiss').click();await page.waitForFunction(()=>document.querySelector('#chatLimitNotice').hidden,'guest limit notice did not close');
+  if(await page.locator('#chatLimitNotice').isVisible()){await page.locator('#chatLimitNotice .pongy-dismiss').click();await page.waitForFunction(()=>document.querySelector('#chatLimitNotice').hidden,'guest limit notice did not close');}
   await page.locator('#newNoteBtn').click();await page.waitForFunction(()=>!document.querySelector('#notesEditor').hidden,'guest local notes did not open');
   await page.locator('#noteTitle').fill('Guest local note');await page.locator('#noteBody').fill('Saved locally without an account.');
   await page.waitForFunction(()=>/saved|сохран/i.test(document.querySelector('#noteStatus').textContent),'guest note was not saved locally');

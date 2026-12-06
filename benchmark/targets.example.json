@@ -13,52 +13,52 @@
   },
   {
     "id": "chatgpt",
-    "label": "OpenAI API",
-    "model": "SET_EXACT_MODEL_ID",
+    "label": "OpenAI GPT-6.2 Sol API",
+    "model": "gpt-6.2-sol",
     "baseUrl": "https://api.openai.com/v1",
     "apiKeyEnv": "OPENAI_API_KEY",
     "provider": "OpenAI",
     "comparisonMode": "product",
     "plan": "API",
     "maxTokens": 2048,
-    "supportsImages": false,
+    "supportsImages": true,
     "maxTokensField": "max_completion_tokens"
   },
   {
     "id": "gemini",
-    "label": "Gemini API",
-    "model": "SET_EXACT_MODEL_ID",
+    "label": "Gemini 4 Hydrogen API",
+    "model": "gemini-4-hydrogen",
     "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
     "apiKeyEnv": "GEMINI_BENCH_API_KEY",
     "provider": "Gemini",
     "comparisonMode": "product",
     "plan": "API",
     "maxTokens": 2048,
-    "supportsImages": false
+    "supportsImages": true
   },
   {
     "id": "claude",
-    "label": "Claude API",
+    "label": "Claude Sonnet 5.5 API",
     "protocol": "anthropic-messages",
-    "model": "SET_EXACT_MODEL_ID",
+    "model": "claude-sonnet-5-5",
     "baseUrl": "https://api.anthropic.com/v1/messages",
     "apiKeyEnv": "ANTHROPIC_API_KEY",
     "maxTokens": 2048,
-    "supportsImages": false,
+    "supportsImages": true,
     "provider": "Claude",
     "comparisonMode": "product",
     "plan": "API"
   },
   {
     "id": "deepseek",
-    "label": "DeepSeek API",
-    "model": "SET_EXACT_MODEL_ID",
-    "baseUrl": "https://api.deepseek.com/v1",
+    "label": "DeepSeek V4.1 Flash API",
+    "model": "deepseek-flash",
+    "baseUrl": "https://api.deepseek.com",
     "apiKeyEnv": "DEEPSEEK_API_KEY",
     "provider": "DeepSeek",
     "comparisonMode": "product",
     "plan": "API",
     "maxTokens": 2048,
-    "supportsImages": false
+    "supportsImages": true
   }
 ]
