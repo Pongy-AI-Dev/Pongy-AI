@@ -1481,7 +1481,22 @@
     }
   }
   async function usage() {
-    if (!ctx.user()) return;
+    const currentUser = ctx.user();
+    if (!currentUser) return;
+    if (currentUser.guest === true) {
+      const remaining = Math.max(0, Math.min(10, Math.trunc(Number(currentUser.guestMessagesRemaining || 0))));
+      const used = 10 - remaining;
+      const description = $("settings-panel-usage").querySelector(":scope > p:first-of-type");
+      if (description) description.textContent = tr("Гостевой лимит: 10 запросов к ИИ за сеанс.", "Guest allowance: 10 AI requests per session.");
+      $("usageProgress").max = 100;
+      $("usageProgress").value = used * 10;
+      $("usageProgress").hidden = false;
+      $("settings-panel-usage").dataset.state = remaining === 0 ? "exhausted" : "normal";
+      $("usagePercent").textContent = tr("Использовано ", "Used ") + used + tr(" из 10 сообщений", " of 10 messages");
+      $("usageReset").textContent = "";
+      $("usageHint").textContent = remaining === 0 ? tr("Лимит исчерпан. Войдите в аккаунт, чтобы продолжить работу с ИИ.", "The guest allowance is exhausted. Sign in to continue using AI.") : tr("Осталось запросов: ", "Requests remaining: ") + remaining;
+      return;
+    }
     const token = epoch;
     try {
       const s = await ctx.api("/api/service-status");

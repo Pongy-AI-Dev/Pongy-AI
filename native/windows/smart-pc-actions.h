@@ -59,6 +59,8 @@ static bool smartBrightness(bool up){
  if(result)result->Release();if(input)input->Release();if(inputType)inputType->Release();if(methodClass)methodClass->Release();if(row)row->Release();if(rows)rows->Release();if(service)service->Release();if(locator)locator->Release();return ok;
 }
 static bool executeSmart(const std::string& command){
+ if(command=="pongy-smart-v1\nwindow\nshow_desktop"){INPUT keys[4]={};for(auto& key:keys)key.type=INPUT_KEYBOARD;keys[0].ki.wVk=VK_LWIN;keys[1].ki.wVk='D';keys[2].ki.wVk='D';keys[2].ki.dwFlags=KEYEVENTF_KEYUP;keys[3].ki.wVk=VK_LWIN;keys[3].ki.dwFlags=KEYEVENTF_KEYUP;return SendInput(4,keys,sizeof(INPUT))==4;}
+ if(command=="pongy-smart-v1\nmedia\nplay_pause"||command=="pongy-smart-v1\nmedia\nnext"||command=="pongy-smart-v1\nmedia\nprevious"){WORD key=command.find("play_pause")!=std::string::npos?VK_MEDIA_PLAY_PAUSE:command.find("next")!=std::string::npos?VK_MEDIA_NEXT_TRACK:VK_MEDIA_PREV_TRACK;INPUT keys[2]={};keys[0].type=keys[1].type=INPUT_KEYBOARD;keys[0].ki.wVk=keys[1].ki.wVk=key;keys[1].ki.dwFlags=KEYEVENTF_KEYUP;return SendInput(2,keys,sizeof(INPUT))==2;}
  if(command=="pongy-smart-v1\nvolume\nup"||command=="pongy-smart-v1\nvolume\ndown"||command=="pongy-smart-v1\nvolume\nmute"){
   WORD key=command.find("\nup")!=std::string::npos?VK_VOLUME_UP:command.find("\ndown")!=std::string::npos?VK_VOLUME_DOWN:VK_VOLUME_MUTE;INPUT input[2]={};input[0].type=input[1].type=INPUT_KEYBOARD;input[0].ki.wVk=input[1].ki.wVk=key;input[1].ki.dwFlags=KEYEVENTF_KEYUP;return SendInput(2,input,sizeof(INPUT))==2;
  }
@@ -72,6 +74,10 @@ static bool executeSmart(const std::string& command){
  }else if(command=="pongy-smart-v1\nopen\nnotepad"){GetSystemDirectoryW(directory,MAX_PATH);path=std::wstring(directory)+L"\\notepad.exe";}
  else if(command=="pongy-smart-v1\nopen\ncalculator"){GetSystemDirectoryW(directory,MAX_PATH);path=std::wstring(directory)+L"\\calc.exe";}
  else if(command=="pongy-smart-v1\nopen\nexplorer"){GetWindowsDirectoryW(directory,MAX_PATH);path=std::wstring(directory)+L"\\explorer.exe";}
+ else if(command=="pongy-smart-v1\nopen\nsettings")path=L"ms-settings:";
+ else if(command=="pongy-smart-v1\nopen\npaint"){GetSystemDirectoryW(directory,MAX_PATH);path=std::wstring(directory)+L"\\mspaint.exe";}
+ else if(command=="pongy-smart-v1\nopen\ntask_manager"){GetSystemDirectoryW(directory,MAX_PATH);path=std::wstring(directory)+L"\\Taskmgr.exe";}
+ else if(command=="pongy-smart-v1\nopen\nbrowser")path=L"https://www.google.com/";
  else return false;
  return reinterpret_cast<INT_PTR>(ShellExecuteW(smartWindow,L"open",path.c_str(),nullptr,nullptr,SW_SHOWNORMAL))>32;
 }
