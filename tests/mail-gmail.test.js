@@ -15,7 +15,7 @@ test('Gmail API transport refreshes OAuth token and sends through HTTPS',async()
  const calls=[];
  const fetchImpl=async(url,options)=>{
   calls.push({url,options});
-  if(url==='https://oauth2.googleapis.com/token')return {ok:true,status:200,json:async()=>({access_token:'temporary-access-token',expires_in:3600})};
+  if(url==='https://oauth2.googleapis.com/token')return {ok:true,status:200,json:async()=>({access_token:'fixture-access-token-not-valid',expires_in:3600})};
   if(url==='https://gmail.googleapis.com/gmail/v1/users/me/messages/send')return {ok:true,status:200,json:async()=>({id:'message-id'})};
   throw new Error('Unexpected URL');
  };
@@ -25,7 +25,7 @@ test('Gmail API transport refreshes OAuth token and sends through HTTPS',async()
  await mailer.send({to:'user@example.com',subject:'Pongy sign-in code',text:'Your code: 123456',id:'auth-test'});
  assert.equal(calls.length,2);
  assert.equal(calls[0].options.method,'POST');
- assert.equal(calls[1].options.headers.Authorization,'Bearer temporary-access-token');
+ assert.equal(calls[1].options.headers.Authorization,'Bearer fixture-access-token-not-valid');
  const payload=JSON.parse(calls[1].options.body);
  const raw=Buffer.from(payload.raw,'base64url').toString('utf8');
  assert.match(raw,/From: Pongy AI <pongy.support@gmail.com>/);
