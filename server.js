@@ -267,9 +267,9 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.post('/api/device-link/approve',authLimit,auth,(req,res)=>{if(!req.user.email_verified)return res.status(403).json({error:'Confirm your email first'});const cookies=res.getHeader('Set-Cookie'),fresh=(Array.isArray(cookies)?cookies:[]).find(c=>c.startsWith('pongy_session='));const token=fresh?decodeURIComponent(fresh.split(';')[0].slice(14)):req.cookies.pongy_session;if(!deviceLinks.approve(req.body?.id,req.body?.code,token))return res.status(400).json({error:'Request expired or code mismatch'});res.json({ok:true});});
  app.post('/api/device-link/poll',(req,res)=>{res.set('Cache-Control','no-store');const result=deviceLinks.poll(req.body?.id,req.body?.secret);if(result.token){res.cookie('pongy_session',result.token,cookieOptions);return res.json({authenticated:true});}res.json(result);});
  async function mail(to,subject,code){
-  if(!authMailer.configured)throw Object.assign(new Error('Отправка почты не настроена владельцем сервера.'),{status:503});
+  if(!authMailer.configured){console.warn('[auth-mail]','MAIL_NOT_CONFIGURED','provider='+String(authMailer.provider||'none'));throw Object.assign(new Error('Отправка почты не настроена владельцем сервера.'),{status:503});}
   try{await authMailer.send({to,subject,text:'Pongy AI\nВаш код: '+code+'\nДействует 10 минут. Никому не сообщайте код.',id:'auth-'+crypto.randomUUID()});}
-  catch{throw Object.assign(new Error('Не удалось отправить письмо. Попробуйте позже.'),{status:503});}
+  catch(error){const issue=mailFailure(error);console.warn('[auth-mail]',issue.code);throw Object.assign(new Error('Не удалось отправить письмо. Попробуйте позже.'),{status:503,code:issue.code});}
  }
 
  const registrationEmailLimit=new Map();
