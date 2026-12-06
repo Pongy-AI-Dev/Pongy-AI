@@ -1850,7 +1850,7 @@ html[data-motion=reduced] :is(.api-key-card,.response-recovery,.connection-row,.
 .guest-account-status a,.guest-import-warning{color:var(--accent);font-size:13px;text-decoration:underline;cursor:pointer;width:max-content}
 .guest-import-warning{display:block;margin:12px auto 0;text-align:center}
 body.guest-mode #guideBtn,body.guest-mode #shareBtn,body.guest-mode #attachBtn,body.guest-mode #fileBtn,body.guest-mode #micBtn,body.guest-mode #smartBtn,body.guest-mode #searchBtn,body.guest-mode #agentBtn,body.guest-mode #voiceBtn,body.guest-mode #downloadAppBtn{opacity:.34;filter:grayscale(1);cursor:not-allowed}
-body.guest-mode #chatLimitNotice{display:block}
+body.guest-mode #chatLimitNotice{display:none!important}
 
 /* Extended appearance preferences */
 .accent-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:8px 2px 4px}
@@ -2105,10 +2105,10 @@ html[data-accent=gray] body.dark{--accent:#b3b6c0;--accent-h:#d0d2d9;--accent-rg
 .admin-report-head .settings-action{font-size:12px;white-space:nowrap}
 @media(max-width:620px){.admin-report-status-menu{grid-template-columns:1fr}.admin-report-head{align-items:flex-start;flex-direction:column}}
 
-#deviceAccessModeBtn{display:none;align-items:center;justify-content:center;gap:6px;min-width:0;max-width:196px;height:38px;padding:0 10px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--fg);font-size:11.5px;font-weight:600;white-space:nowrap}
+#deviceAccessModeBtn{display:none;align-items:center;justify-content:center;gap:0;flex:0 0 38px;width:38px;min-width:38px;max-width:38px;height:38px;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--fg);font-size:0;white-space:nowrap;align-self:center}
 #deviceAccessModeBtn:not([hidden]){display:inline-flex}
-#deviceAccessModeBtn svg{flex:0 0 auto}
-#deviceAccessModeBtn .device-access-chevron{opacity:.65}
+#deviceAccessModeBtn svg{flex:0 0 auto;width:18px;height:18px}
+#deviceAccessModeBtn span,#deviceAccessModeBtn .device-access-chevron{display:none}
 #deviceAccessModeBtn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg2))}
 #deviceAccessModeMenu{position:absolute;z-index:90;left:48px;bottom:calc(100% + 9px);width:min(310px,calc(100vw - 38px));padding:7px;border:1px solid var(--border);border-radius:14px;background:var(--bg);box-shadow:0 16px 48px rgba(0,0,0,.2)}
 #deviceAccessModeMenu[hidden]{display:none}

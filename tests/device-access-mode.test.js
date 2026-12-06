@@ -30,7 +30,7 @@ test('Smart PC shares the live model and reasoning choice and falls back when Pl
  assert.ok(smart.includes("localStorage.getItem('pongy_settings_ui')"));
  assert.ok(smart.includes("if(selectedModel==='extra')selectedModel='standard'"));
  assert.ok(smart.includes("if(reasoningLevel==='extra')reasoningLevel='high'"));
- assert.ok(smart.includes('siteContext:{nativeApp:true,...modelContext()}'));
+ assert.ok(smart.includes('siteContext:{nativeApp:true,smartPC:true,...modelContext()}'));
 });
 
 test('Smart PC receives immediate account product changes across windows and coalesces refreshes',()=>{
@@ -50,11 +50,12 @@ test('session loss and network loss stop Smart PC immediately and require explic
  assert.match(smart,/poll=setInterval\(refresh,5000\)/);
 });
 
+test('Smart PC is a compact separate panel with voice and local settings controls',()=>{const html=read('public/smart-pc.html');for(const id of ['pcSettings','pcSettingsPanel','pcWakeToggle','pcSpeakToggle','pcAccessMode'])assert.ok(html.includes('id="'+id+'"'));assert.match(smart,/function setWakeEnabled\(value\)/);assert.match(smart,/pongy_smart_pc_speak/);});
 test('native permission prompt distinguishes ask, allow and full while keeping the built-in action boundary',()=>{
  assert.match(native,/message\.rfind\(consentPrefix,0\)==0/);
  assert.match(native,/mode==L":ask"/);
  assert.match(native,/mode==L":full"/);
  assert.match(native,/unrestricted disk access/);
- assert.match(site,/wholeDeviceAccess:false,commandsAllowed:false/);
+ assert.match(site,/wholeDeviceAccess:false,commandsAllowed:smartPC/);assert.match(site,/voiceInput:true,voiceResponses:true/);
  assert.match(site,/arbitrary shell commands/);
 });

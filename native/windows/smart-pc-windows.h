@@ -14,7 +14,7 @@ struct SmartReady:Handler<ICoreWebView2CreateCoreWebView2ControllerCompletedHand
 static void openSmartWindow(){
  if(smartWindow){ShowWindow(smartWindow,SW_RESTORE);SetForegroundWindow(smartWindow);return;}if(!smartEnvironment)return;
  WNDCLASSW wc={};wc.lpfnWndProc=smartProc;wc.hInstance=GetModuleHandleW(nullptr);wc.lpszClassName=L"PongySmartPC";wc.hIcon=LoadIconW(wc.hInstance,MAKEINTRESOURCEW(1));wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);RegisterClassW(&wc);
- RECT work;SystemParametersInfoW(SPI_GETWORKAREA,0,&work,0);UINT dpi=GetDpiForWindow(mainWindow);int width=MulDiv(352,dpi?dpi:96,96),height=MulDiv(540,dpi?dpi:96,96);width=std::min(width,int(work.right-work.left));height=std::min(height,int(work.bottom-work.top));
+ RECT work;SystemParametersInfoW(SPI_GETWORKAREA,0,&work,0);UINT dpi=GetDpiForWindow(mainWindow);int width=MulDiv(360,dpi?dpi:96,96),height=MulDiv(560,dpi?dpi:96,96);width=std::min(width,int(work.right-work.left));height=std::min(height,int(work.bottom-work.top));
  smartWindow=CreateWindowExW(WS_EX_TOOLWINDOW,wc.lpszClassName,L"Pongy Smart PC",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,work.right-width-12,work.bottom-height-12,width,height,mainWindow,nullptr,wc.hInstance,nullptr);if(!smartWindow)return;
  ShowWindow(smartWindow,SW_SHOW);if(view)view->PostWebMessageAsJson(L"{\"type\":\"smart-panel\",\"open\":true}");auto ready=new SmartReady;smartEnvironment->CreateCoreWebView2Controller(smartWindow,ready);ready->Release();
 }
