@@ -20,7 +20,10 @@ function parseReminderDraft(value,{now=Date.now(),zone,locale='en'}={}){
 function reminderDraft(value,options={}) {
  const now=options.now??Date.now(),zone=options.zone||'UTC';let today;
  try{today=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));}catch{today={year:new Date(now).getUTCFullYear(),month:new Date(now).getUTCMonth()+1,day:new Date(now).getUTCDate()};}
- let input=reminderWords(value).replace(/^(?:можешь|можете|могли бы вы)\s+/iu,'').replace(/^(?:добавь(?:те)?|заведи(?:те)?|запланируй(?:те)?|установите|поставьте)(?: мне)?\s+напоминание/iu,'создай напоминание'),description='';const desc=input.match(/(?:^|[\s;,])(?:описание|подробности|description|details)\s*:\s*([\s\S]*)$/iu);
+ let input=reminderWords(value).replace(/^(?:можешь|можете|могли бы вы)\s+/iu,'').replace(/^(?:добавь(?:те)?|заведи(?:те)?|запланируй(?:те)?|установите|поставьте)(?: мне)?\s+напоминание/iu,'создай напоминание'),description='';
+ // Notification preferences configure delivery channels; they are never part of the reminder title.
+ input=input.replace(/(?:^|[\s,;]+)(?:(?:и|and)\s+)?(?:включи(?:те)?|включить|отключи(?:те)?|отключить|выключи(?:те)?|выключить|активируй(?:те)?|enable|disable|turn\s+on|turn\s+off)\s+(?:(?:все|всё|all)\s+)?(?:(?:браузерные|на\s+устройстве|device|browser)\s+)*(?:push[- ]?)?(?:уведомления|notifications)(?:\s+(?:браузера|на\s+устройстве|на\s+всех\s+устройствах|browser|on\s+all\s+devices))?(?:\s+(?:для\s+напоминания|для\s+него|for\s+this\s+reminder))?[\s.!?]*$/iu,'').trim();
+ const desc=input.match(/(?:^|[\s;,])(?:описание|подробности|description|details)\s*:\s*([\s\S]*)$/iu);
  if(desc){description=desc[1].trim().slice(0,2000);input=input.slice(0,desc.index).replace(/[;,\s]+$/u,'');}
  const day=new Date(Date.UTC(today.year,today.month-1,today.day)),iso=d=>d.toISOString().slice(0,10);
  input=input.replace(/через\s+(\d{1,3})\s+час(?:а|ов)?\s+(?:и\s+)?(\d{1,2})\s+минут[а-яё]*/giu,(_,h,m)=>'через '+(Number(h)*60+Number(m))+' минут');
