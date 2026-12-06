@@ -268,7 +268,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.post('/api/device-link/poll',(req,res)=>{res.set('Cache-Control','no-store');const result=deviceLinks.poll(req.body?.id,req.body?.secret);if(result.token){res.cookie('pongy_session',result.token,cookieOptions);return res.json({authenticated:true});}res.json(result);});
  async function mail(to,subject,code){
   if(!authMailer.configured){console.warn('[auth-mail]','MAIL_NOT_CONFIGURED','provider='+String(authMailer.provider||'none'));throw Object.assign(new Error('Отправка почты не настроена владельцем сервера.'),{status:503});}
-  try{await authMailer.send({to,subject,text:'Pongy AI\\nВаш код: '+code+'\\nДействует 10 минут. Никому не сообщайте код.',id:'auth-'+crypto.randomUUID()});}
+  try{await authMailer.send({to,subject,text:'Pongy AI\nВаш код: '+code+'\nДействует 10 минут. Никому не сообщайте код.',id:'auth-'+crypto.randomUUID()});}
   catch(error){const issue=mailFailure(error);console.warn('[auth-mail]',issue.code);throw Object.assign(new Error('Не удалось отправить письмо. Попробуйте позже.'),{status:503,code:issue.code});}
  }
 
