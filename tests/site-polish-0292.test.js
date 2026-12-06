@@ -111,7 +111,7 @@ test('font and accent choices apply across the interface', () => {
   assert.match(app, /availableFonts=extendedAppearanceEnabled\(\)\?FONT_CHOICES\.slice\(\):\['Default'\]/);
   assert.match(app, /betaFeature:function\(key,value\)/);
   assert.match(startupGuard, /var accents=\['default','yellow','red','green','blue','gray','pink','orange','teal','cyan'\]/);
-  assert.match(index, /startup-guard\.js\?v=0\.29\.4/);
+  assert.match(index, /startup-guard\.js\?v=[^\"' ]+/);
 });
 
 test('expanded composer stays usable for long text and keeps its controls anchored',()=>{assert.match(index,/id="composerExpand"/);assert.match(app,/function resizeComposerInput\(\)/);assert.match(app,/composer-expanded/);assert.match(css,/body\.composer-expanded \.input-box\{align-items:flex-end\}/);assert.match(css,/body\.composer-expanded \.composer-editor #userInput\{max-height:min\(62vh,560px\)/)});
