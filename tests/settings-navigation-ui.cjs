@@ -31,7 +31,10 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   await page.locator('#aiFirmwareStyle').waitFor();await page.waitForFunction(()=>document.querySelector('#aiFirmwareStatus')?.textContent.length>0);
   await page.locator('#settings-tab-main').click();check(await page.locator('#pongyAbout').count()===0,'unrequested product information remains in settings');
   await page.locator('#settings-tab-interface').click();
-  await page.locator('#languageDropdownTrigger').click();await page.locator('#languageDropdownMenu button').filter({hasText:'Русский'}).click();await page.locator('#betaFunctions').check();
+  check(await page.locator('#accentPreferenceSetting').isVisible(),'five basic accent colors must be available without beta access');
+  check(await page.locator('#accentGrid .accent-swatch').count()===5,'basic appearance palette must contain exactly five colors');
+  await page.locator('#fontDropdownTrigger').click();check(await page.locator('#fontDropdownMenu [role=option]').count()===3,'three basic font choices must be available without beta access');await page.locator('#fontDropdownMenu [role=option]').filter({hasText:'Serif'}).click();
+  await page.locator('#languageDropdownTrigger').click();check(await page.locator('#languageDropdownMenu [role=option]').count()===2,'English and Russian must be available without beta access');await page.locator('#languageDropdownMenu button').filter({hasText:'Русский'}).click();await page.locator('#betaFunctions').check();
   check(await page.locator('#settings-panel-beta').isVisible(),'beta panel not selected');
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844],['landscape',844,390]]){
    await page.setViewportSize({width,height});await page.locator('.settings-tabs [aria-selected=true]').focus();await page.keyboard.press('Home');
