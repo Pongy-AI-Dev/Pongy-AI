@@ -16,7 +16,7 @@ test('the ordinary light appearance is the Default theme and legacy holiday pref
  assert.match(server,/theme:merged\.theme==='dark'\?'dark':'light'/);
  assert.match(site,/set_theme:\['dark','light'\]/);
 });
-test('five base accent colors are always available and extended controls remain beta-only',()=>{
+test('five core accent colors and three core fonts are always available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
  assert.match(app,/visible=enabled\?ACCENT_COLORS:ACCENT_COLORS\.slice\(0,5\)/);
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
