@@ -4,17 +4,16 @@ import fs from 'node:fs';
 const read=(p)=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const app=read('public/app.js'),css=read('public/app.css'),refresh=read('public/chat-refresh.css'),html=read('public/index.html'),startup=read('public/startup-guard.js'),server=read('server.js'),site=read('lib/site-context.js'),ai=read('lib/ai.js');
 import {requestProfile} from '../lib/model-policy.js';
-test('the ordinary light appearance is the Default theme and legacy holiday preferences migrate',()=>{
- assert.match(app,/if\(settings\.theme==='holiday'\)\{settings\.theme='light'/);
- assert.match(startup,/appearance\.theme==='holiday'\)\{appearance\.theme='light'/);
- assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\}\]/);
+test('light is the default and Christmas remains an explicit optional theme',()=>{
+ assert.match(app,/theme:'light'/);
+ assert.match(startup,/root\.dataset\.theme=\['dark','holiday'\]\.includes\(appearance\.theme\)\?appearance\.theme:'light'/);
+ assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\},\{k:'holiday',l:settings\.lang==='ru'\?'Рождественская':'Christmas'\}\]/);
+ assert.match(app,/document\.body\.classList\.toggle\('holiday',settings\.theme==='holiday'\)/);
  assert.match(app,/T\.en\.light="Default";T\.ru\.light="По умолчанию"/);
- assert.doesNotMatch(css,/data-theme\s*=\s*["']?holiday/);
- assert.doesNotMatch(refresh,/data-theme\s*=\s*["']?holiday/);
+ assert.match(css,/html\[data-theme=holiday\] body/);
  assert.doesNotMatch(html,/holiday-effects\.js/);
- assert.equal(fs.existsSync(new URL('../public/holiday-effects.js',import.meta.url)),false);
- assert.match(server,/theme:merged\.theme==='dark'\?'dark':'light'/);
- assert.match(site,/set_theme:\['dark','light'\]/);
+ assert.match(server,/theme:\['dark','holiday'\]\.includes\(merged\.theme\)\?merged\.theme:'light'/);
+ assert.match(site,/set_theme:\['dark','light','holiday'\]/);
 });
 test('five core accent colors and three core fonts are always available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
