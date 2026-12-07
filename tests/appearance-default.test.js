@@ -9,6 +9,8 @@ test('light is the default and Christmas remains an explicit optional theme',()=
  assert.match(startup,/root\.dataset\.theme=\['dark','holiday'\]\.includes\(appearance\.theme\)\?appearance\.theme:'light'/);
  assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\},\{k:'holiday',l:settings\.lang==='ru'\?'Рождественская':'Christmas'\}\]/);
  assert.match(app,/document\.body\.classList\.toggle\('holiday',settings\.theme==='holiday'\)/);
+ assert.match(app,/!['light','dark','holiday']\.includes\(settings\.theme\)/);
+ assert.match(app,/action==='set_theme'&&['dark','light','holiday']\.indexOf\(value\)!==-1/);
  assert.match(app,/T\.en\.light="Default";T\.ru\.light="По умолчанию"/);
  assert.match(css,/html\[data-theme=holiday\] body/);
  assert.doesNotMatch(html,/holiday-effects\.js/);
