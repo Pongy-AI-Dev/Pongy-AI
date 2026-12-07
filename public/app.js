@@ -1027,7 +1027,7 @@ function renderLang(){var g=$('langGrid'),languages=LANGS.filter(function(l){ret
 
 function renderGuide(){
 var ru=document.documentElement.lang==='ru';
-var title=ru?'О Pongy AI':'About Pongy AI';
+var title=ru?'Обзор':'Overview';
 var intro=ru?'Pongy AI — помощник для учёбы, работы и повседневных задач. В одном пространстве можно задавать вопросы, разбирать задания, работать с кодом и документами, вести заметки и напоминания.':'Pongy AI is an assistant for learning, work and everyday tasks. Ask questions, work through assignments, handle code and documents, and keep notes and reminders in one place.';
 var groups=ru?[
 ['Возможности',[
@@ -1081,6 +1081,10 @@ var groups=ru?[
 ]]
 ];
 var html='<p class="guide-intro">'+esc(intro)+'</p>';
+html+='<div class="overview-grid" aria-label="'+(ru?'Обзор состояния и тестов':'Overview, errors and tests')+'">';
+html+='<section class="overview-card" aria-labelledby="overviewErrorsTitle"><div class="overview-card-icon" aria-hidden="true">!</div><div><h4 id="overviewErrorsTitle">'+(ru?'Ошибки':'Errors')+'</h4><p>'+(ru?'Сообщить о найденной ошибке или проверить доступность сервера.':'Report a problem or check whether the server is reachable.')+'</p><div class="overview-card-links"><a href="mailto:support@pongy.ai?subject='+encodeURIComponent(ru?'Ошибка Pongy AI':'Pongy AI bug report')+'">'+(ru?'Сообщить об ошибке':'Report an error')+'</a><a href="/healthz" target="_blank" rel="noopener">'+(ru?'Состояние сервера':'Server status')+'</a></div></div></section>';
+html+='<section class="overview-card" aria-labelledby="overviewTestsTitle"><div class="overview-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h17"/><path d="M8 15v-4M13 15V7M18 15V3"/></svg></div><div><h4 id="overviewTestsTitle">'+(ru?'Тесты':'Tests')+'</h4><p>'+(ru?'Сравнение моделей и результаты независимого тестирования Pongy.':'Compare models and review Pongy benchmark results.')+'</p><div class="overview-card-links"><a href="/benchmark" target="_blank" rel="noopener">'+(ru?'Открыть Pongy Benchmark':'Open Pongy Benchmark')+'</a></div></div></section>';
+html+='</div>';
 groups.forEach(function(group){html+='<h4>'+esc(group[0])+'</h4><ul>'+group[1].map(function(item){return '<li>'+esc(item)+'</li>'}).join('')+'</ul>'});
 html+='<h4>'+esc(ru?'Поддержка':'Support')+'</h4><p><a href="mailto:support@pongy.ai">support@pongy.ai</a><br><a href="mailto:pongy.suppot@gmail.com">pongy.suppot@gmail.com</a></p>';
 $('guideSections').innerHTML=html;
