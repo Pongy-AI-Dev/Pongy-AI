@@ -68,3 +68,8 @@ test('Smart PC labels unsupported PC automation instead of treating it as ordina
  assert.deepEqual(smartCommand('Открой панель управления'),{kind:'unsupported',value:'automation'});
  assert.deepEqual(smartCommand('Удали файл из загрузок'),{kind:'unsupported',value:'automation'});
 });
+
+test('Smart PC chat receives explicit bounded Windows capability guidance',()=>{
+ assert.match(server,/Smart PC mode: you are running inside the separate compact Windows assistant/);
+ assert.match(server,/Every native action requires the configured Windows consent flow/);
+});
