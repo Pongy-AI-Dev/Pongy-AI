@@ -43,9 +43,7 @@ test('Thinking toggle stays above the composer; per-model thinking lives in the 
 });
 
 test('core accent colors keep readable contrast and no removed palette can be selected',()=>{
- assert.match(css,/html\\[data-accent=yellow\\] body\\{--accent:#8a6200/);
+ assert.match(css,/html\[data-accent=yellow\] body\{--accent:#8a6200/);
  assert.match(css,/--accent:#595bd5;--accent-h:#4b4dc4;--accent-rgb:89,91,213/);
-});
-
  assert.ok(['gray','pink','orange','teal','cyan'].every(color=>!css.includes('html[data-accent='+color+']')));
 });
