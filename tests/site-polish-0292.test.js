@@ -35,7 +35,7 @@ test('settings and subscription windows can stack as one related group', () => {
 });
 
 test('English and Russian are core languages and untranslated labels fall back to English', () => {
-  assert.match(app, /languages=LANGS\.filter\(function\(l\)\{return l\.code==='en'\|\|l\.code==='ru'\}\)/);
+  assert.match(app, /languages=enabled\?LANGS:LANGS\.filter\(function\(l\)\{return l\.code==='en'\|\|l\.code==='ru'\}\)/);
   assert.match(app, /lang:'en'/);
 });
 
