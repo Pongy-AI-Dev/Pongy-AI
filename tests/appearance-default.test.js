@@ -41,3 +41,9 @@ test('Thinking toggle stays above the composer; per-model thinking lives in the 
  assert.equal(requestProfile([{role:'user',content:'Сравни три архитектуры и подготовь подробный анализ рисков'}]),'complex');
  assert.equal(requestProfile([{role:'user',content:'Research and compare these approaches'}]),'complex');
 });
+
+test('core accent colors keep readable contrast and no removed palette can be selected',()=>{
+ assert.match(css,/html\\[data-accent=yellow\\] body\\{--accent:#8a6200/);
+ assert.match(css,/--accent:#595bd5;--accent-h:#4b4dc4;--accent-rgb:89,91,213/);
+ for(const obsolete of ['gray','pink','orange','teal','cyan'])assert.doesNotMatch(css,new RegExp('html\\\\\\[data-accent='+obsolete+'\\\\\\]'));
+});
