@@ -13,6 +13,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
  async function visibleTab(id){return page.locator('#settings-tab-'+id).evaluate(el=>{const r=el.getBoundingClientRect(),rail=el.closest('.settings-tabs').getBoundingClientRect();return r.width>0&&r.left>=rail.left-1&&r.right<=rail.right+1;});}
  try{
   await page.goto('http://127.0.0.1:'+server.address().port);
+  check((await page.locator('#sidebar').evaluate(el=>Array.from(el.querySelectorAll('#guideBtn,#sidebarChatsSection,#sidebarNotesSection,#sidebarProjectsSection,#sectionLibrary,#archiveChatsBtn')).map(node=>node.id))).join(',')==='guideBtn,sidebarChatsSection,sidebarNotesSection,sidebarProjectsSection,sectionLibrary,archiveChatsBtn','sidebar navigation order does not match Overview, Chats, Notes, Projects, Library, Archive');
   await page.locator('#authEmail').fill('pongy.support@gmail.com');await page.locator('#authPassword').fill('fixture-password');await page.locator('#authBtn').click();
   await page.waitForFunction(()=>!document.getElementById('userInput').disabled);
   await page.locator('#settingsBtn').click();await page.waitForFunction(()=>document.querySelector('#settingsModal').classList.contains('open'));
