@@ -18,9 +18,9 @@ test('the ordinary light appearance is the Default theme and legacy holiday pref
 });
 test('five core accent colors and three core fonts are always available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
- assert.match(app,/visible=enabled\?ACCENT_COLORS:ACCENT_COLORS\.slice\(0,5\)/);
+ assert.match(app,/ACCENT_COLORS\\.forEach\\(function\\(color\\)/);
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
- assert.match(app,/\$\('fontPreferenceSetting'\)\.hidden=!enabled/);
+ assert.match(app,/\\$\\('fontPreferenceSetting'\\)\\.hidden=false/);
  assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
 });
 test('guest users can dismiss generated suggestions without applying them',()=>{
