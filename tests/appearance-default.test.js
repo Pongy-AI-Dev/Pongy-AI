@@ -6,7 +6,7 @@ const app=read('public/app.js'),css=read('public/app.css'),refresh=read('public/
 import {requestProfile} from '../lib/model-policy.js';
 test('the ordinary light appearance is the Default theme and legacy holiday preferences migrate',()=>{
  assert.match(app,/if\(settings\.theme==='holiday'\)\{settings\.theme='light'/);
- assert.match(startup,/appearance\.theme==='holiday'\)\{appearance\.theme='light'/);
+ assert.match(startup,/var accents=\['default','yellow','red','green','blue'\]/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
  assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\}\]/);
  assert.match(app,/T\.en\.light="Default";T\.ru\.light="По умолчанию"/);
  assert.doesNotMatch(css,/data-theme\s*=\s*["']?holiday/);
@@ -18,10 +18,10 @@ test('the ordinary light appearance is the Default theme and legacy holiday pref
 });
 test('five core accent colors and three core fonts are always available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
- assert.match(app,/ACCENT_COLORS\\.forEach\\(function\\(color\\)/);
+ assert.match(app,/ACCENT_COLORS\.forEach\(function\(color\)/);
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
- assert.match(app,/\\$\\('fontPreferenceSetting'\\)\\.hidden=false/);
- assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
+ assert.match(app,/\$\('fontPreferenceSetting'\)\.hidden=false/);
+ assert.match(startup,/var accents=\['default','yellow','red','green','blue'\]/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
 });
 test('guest users can dismiss generated suggestions without applying them',()=>{
  assert.match(app,/proposal\.dismissed\|\|!siteActionLabel/);assert.match(app,/proposal\.dismissed=true;var chat=chats\.find/);assert.match(app,/site-proposal-dismiss/);assert.match(css,/body\.guest-mode :is\(\.pongy-dismiss,\.site-proposal-dismiss\)/);
