@@ -2687,3 +2687,7 @@ html[data-theme=holiday] body{--bg:#fffdf9;--bg2:#faf4ec;--bg3:#f2e8dd;--fg:#292
 html[data-theme=holiday] #topbar{background:linear-gradient(100deg,#fffdf9 0%,#fbf3e8 58%,#f4eee3 100%);border-bottom-color:#e7d9ce}
 html[data-theme=holiday] #sidebar{background:#fbf7f0;border-right-color:#e7d9ce}
 html[data-theme=holiday] .workspace-slider,html[data-theme=holiday] .settings-tab-indicator{background:rgba(154,53,64,.12)!important}
+
+
+.sb-workspace-nav.overview-nav{grid-template-columns:minmax(0,1fr);padding-bottom:2px;border-bottom:0}
+.sb-workspace-nav.sb-library-nav{border-top:1px solid var(--border);border-bottom:0;padding-top:8px}
