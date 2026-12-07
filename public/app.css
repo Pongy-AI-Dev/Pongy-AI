@@ -2668,3 +2668,15 @@ label:has(> input[type=checkbox]:not(.display-switch)),label.memory-setting:has(
 .response-recovery-action svg{flex:0 0 auto}
 @media(max-width:600px){.msg.ai .answer-body{font-size:14.5px;line-height:1.72}.response-recovery{grid-template-columns:24px minmax(0,1fr);gap:8px;padding:11px 12px}.response-recovery-action{grid-column:2;justify-self:start;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.response-recovery-action{transition:none!important}}
+
+
+/* Overview dashboard: errors and tests are first-class destinations, not sidebar clutter. */
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+.overview-card{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--bg2)}
+.overview-card-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:rgba(var(--accent-rgb,89,91,213),.12);color:var(--accent);font-size:19px;font-weight:700}
+.overview-card h4{margin:0 0 5px;font-size:14px;font-weight:700}
+.overview-card p{margin:0;color:var(--fg2);font-size:12px;line-height:1.5}
+.overview-card-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
+.overview-card-links a{color:var(--accent);font-size:12px;font-weight:650;text-decoration:none}
+.overview-card-links a:hover{text-decoration:underline}
+@media(max-width:560px){.overview-grid{grid-template-columns:minmax(0,1fr);gap:9px}.overview-card{padding:13px}}
