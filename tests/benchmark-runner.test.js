@@ -253,9 +253,14 @@ test("overall score requires three distinct reviewed repeats for every task",()=
  assert.equal(result.categories.DOC.fullyRepeated,true);
 });
 
-test("homepage exposes the standalone benchmark page",()=>{
+test("Overview places Benchmark under Tests instead of the sidebar",()=>{
  const html=fs.readFileSync(path.join(root,"public/index.html"),"utf8");
- assert.match(html,/id="benchmarkNavLink" href="\/benchmark"/);
+ const app=fs.readFileSync(path.join(root,"public/app.js"),"utf8");
+ assert.doesNotMatch(html,/benchmarkNavLink/);
+ assert.match(app,/overviewTestsTitle/);
+ assert.match(app,/href="\/benchmark"/);
+ assert.match(app,/overviewErrorsTitle/);
+ assert.match(app,/href="\/healthz"/);
 });
 test("public task route strips reference answers",()=>{
  const server=fs.readFileSync(path.join(root,"server.js"),"utf8");
