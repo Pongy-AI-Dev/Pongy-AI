@@ -2680,3 +2680,10 @@ label:has(> input[type=checkbox]:not(.display-switch)),label.memory-setting:has(
 .overview-card-links a{color:var(--accent);font-size:12px;font-weight:650;text-decoration:none}
 .overview-card-links a:hover{text-decoration:underline}
 @media(max-width:560px){.overview-grid{grid-template-columns:minmax(0,1fr);gap:9px}.overview-card{padding:13px}}
+
+
+/* Optional seasonal appearance. The standard light theme remains the default. */
+html[data-theme=holiday] body{--bg:#fffdf9;--bg2:#faf4ec;--bg3:#f2e8dd;--fg:#29241f;--fg2:#75685f;--border:#e7d9ce;--accent:#9a3540;--accent-h:#7c2832;--accent-rgb:154,53,64;--success:#28764a}
+html[data-theme=holiday] #topbar{background:linear-gradient(100deg,#fffdf9 0%,#fbf3e8 58%,#f4eee3 100%);border-bottom-color:#e7d9ce}
+html[data-theme=holiday] #sidebar{background:#fbf7f0;border-right-color:#e7d9ce}
+html[data-theme=holiday] .workspace-slider,html[data-theme=holiday] .settings-tab-indicator{background:rgba(154,53,64,.12)!important}
