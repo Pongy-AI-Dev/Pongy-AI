@@ -98,7 +98,7 @@ test('guest settings hide account email, lock nickname and retain sign-out', () 
 });
 
 test('font and accent choices apply across the interface', () => {
-  assert.match(app, /var FONT_CHOICES=\['Default','Serif','Monospace'\]/);
+  assert.match(app, /var BASIC_FONT_CHOICES=\['Default','Serif','Monospace'\]/);assert.match(app,/var FONT_CHOICES=BASIC_FONT_CHOICES\.concat\(EXTENDED_FONT_CHOICES\)/);
   assert.match(app, /item\.style\.setProperty\('font-family',fontCss\(font\),'important'\)/);
   assert.match(app, /document\.documentElement\.style\.setProperty\('--pongy-font',fontCss\(family\)\)/);
   assert.match(app, /function fontAvailable\(font\)/);assert.match(app, /function loadFontAsset\(font\).*document\.fonts\.load\(spec,sample\).*document\.fonts\.check\(spec,sample\)/);assert.match(app,/Pongy Inter/);assert.match(app,/Pongy Roboto Flex/);assert.match(css,/@font-face\{font-family:"Pongy Inter"/);for(const name of ['inter','roboto-flex','noto-sans','montserrat'])for(const subset of ['cyrillic','latin'])assert.ok(fs.existsSync(new URL('../public/fonts/'+name+'-'+subset+'.woff2',import.meta.url)));
@@ -106,11 +106,11 @@ test('font and accent choices apply across the interface', () => {
   assert.match(app, /function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
   assert.match(app, /\$\('accentPreferenceSetting'\)\.hidden=false/);
   assert.match(app, /var displayAccent=window\.PongyDisplay\?\.accent/);
-  assert.match(app, /ACCENT_COLORS\.forEach\(function\(color\)/);assert.match(app,/grid\.setAttribute\('aria-disabled','false'\)/);
+  assert.match(app,/var colors=extendedAppearanceEnabled\(\)\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);assert.match(app,/grid\.setAttribute\('aria-disabled','false'\)/);
   assert.match(app, /fontPreferenceSetting'\)\.hidden=false/);
-  assert.match(app, /availableFonts=FONT_CHOICES\.slice\(\)/);
+  assert.match(app,/availableFonts=extendedAppearanceEnabled\(\)\?FONT_CHOICES\.slice\(\):BASIC_FONT_CHOICES\.slice\(\)/);
   assert.match(app, /betaFeature:function\(key,value\)/);
-  assert.match(startupGuard, /var accents=\['default','yellow','red','green','blue'\]/);
+  assert.match(startupGuard,/extendedAccents=\['gray','pink','orange','teal','cyan'\]/);assert.match(startupGuard,/if\(earlyAccess\)accents=accents\.concat\(extendedAccents\)/);
   assert.match(index, /startup-guard\.js\?v=[^\"' ]+/);
 });
 
