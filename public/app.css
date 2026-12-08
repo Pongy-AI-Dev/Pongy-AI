@@ -2722,3 +2722,11 @@ html[data-accent=cyan] body.dark{--accent:#7bc9e4;--accent-h:#a1dced;--accent-rg
 /* Keep reminder actions centered even when the dialog is resized or changes mode. */
 #reminderSave{display:flex;align-items:center;justify-content:center;width:fit-content;min-width:calc(156px * var(--ui-scale,1));margin:calc(8px * var(--ui-scale,1)) auto 0;align-self:center;text-align:center}
 .reminder-cancel #reminderCancelConfirm{display:flex;align-items:center;justify-content:center;width:fit-content;min-width:calc(180px * var(--ui-scale,1));margin:calc(8px * var(--ui-scale,1)) auto 0;align-self:center;text-align:center}
+
+/* Make the first-screen download action discoverable without overpowering the workspace. */
+#downloadAppTop.app-download-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:38px;padding:8px 14px!important;border:1px solid var(--accent);border-radius:11px;background:var(--accent);color:#fff!important;font-size:13px!important;font-weight:700;line-height:1.15;box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 22%,transparent)}
+#downloadAppTop.app-download-link:hover{filter:brightness(1.07);box-shadow:0 4px 13px color-mix(in srgb,var(--accent) 28%,transparent)}
+#downloadAppTop.app-download-link:active{transform:translateY(1px)}
+html[data-accent=yellow] #downloadAppTop.app-download-link{color:#191919!important}
+body.dark #downloadAppTop.app-download-link{color:#171923!important}
+@media(max-width:480px){#downloadAppTop.app-download-link{min-height:36px;padding:7px 9px!important;font-size:11px!important;gap:5px}}
