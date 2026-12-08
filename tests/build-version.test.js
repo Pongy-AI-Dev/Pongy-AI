@@ -36,7 +36,7 @@ test('web, installers, release notes and download labels share authoritative rel
  assert.equal(manifest.version,version);
  assert.equal(notes.version,version);
  const staticDescription=html.match(/<meta name="description" content="([^"]+)"/);
- const appDescription=source.match(/T\\.ru\\.siteDescription="([^"]+)"/);
+ const appDescription=source.match(/T\.ru\.siteDescription="([^"]+)"/);
  assert(staticDescription,'static site description is missing');
  assert(appDescription,'localized app description is missing');
  assert.equal(staticDescription[1],appDescription[1]);
