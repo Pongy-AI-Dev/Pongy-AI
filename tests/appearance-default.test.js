@@ -19,7 +19,7 @@ test('light is the default and Christmas remains an explicit optional theme',()=
 });
 test('five core accent colors and three core fonts are always available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
- assert.match(app,/var colors=extendedAppearanceEnabled\(\)\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);
+ assert.match(app,/extended=extendedAppearanceEnabled\(\)[\s\S]{0,350}?var colors=extended\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
  assert.match(app,/\$\('fontPreferenceSetting'\)\.hidden=false/);
  assert.match(startup,/var accents=\['default','yellow','red','green','blue'\],extendedAccents=\['gray','pink','orange','teal','cyan'\],earlyAccess=appearance\.betaFunctions===true&&appearance\.betaFeatures&&appearance\.betaFeatures\.earlyAccess===true/);assert.match(startup,/if\(earlyAccess\)accents=accents\.concat\(extendedAccents\)/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);

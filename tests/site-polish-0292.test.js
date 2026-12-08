@@ -106,7 +106,7 @@ test('font and accent choices apply across the interface', () => {
   assert.match(app, /function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
   assert.match(app, /\$\('accentPreferenceSetting'\)\.hidden=false/);
   assert.match(app, /var displayAccent=window\.PongyDisplay\?\.accent/);
-  assert.match(app,/var colors=extendedAppearanceEnabled\(\)\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);assert.match(app,/grid\.setAttribute\('aria-disabled','false'\)/);
+  assert.match(app,/extended=extendedAppearanceEnabled\(\)[\s\S]{0,350}?var colors=extended\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);assert.match(app,/grid\.setAttribute\('aria-disabled','false'\)/);
   assert.match(app, /fontPreferenceSetting'\)\.hidden=false/);
   assert.match(app,/availableFonts=extendedAppearanceEnabled\(\)\?FONT_CHOICES\.slice\(\):BASIC_FONT_CHOICES\.slice\(\)/);
   assert.match(app, /betaFeature:function\(key,value\)/);

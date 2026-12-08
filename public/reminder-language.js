@@ -35,7 +35,7 @@ function reminderDraft(value,options={}) {
  input=input.replace(/(?:в|на)\s+(?:следующ(?:ий|ую|ее)\s+)?(понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)(?=\s|[,.!?]|$)/giu,(_,name)=>{const d=new Date(day),delta=(weekdays[name.toLowerCase()]-d.getUTCDay()+7)%7||7;d.setUTCDate(d.getUTCDate()+delta);return iso(d)});
  input=input.replace(/(?:^|\s)в\s+(\d{1,2})(?:[:.](\d{2}))?\s*(утра|дня|вечера|ночи)(?=\s|[,.!?]|$)/giu,(_,h,m,period)=>{let n=Number(h);if(n<1||n>12)return _;if(/вечера|дня/iu.test(period)&&n<12)n+=12;if(/ночи|утра/iu.test(period)&&n===12)n=0;return ' в '+String(n).padStart(2,'0')+':'+(m||'00')});
  input=input.replace(/\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/giu,(_,h,m,p)=>{const n=Number(h);if(n<1||n>12)return _;return 'at '+String(n%12+(p.toLowerCase()==='pm'?12:0)).padStart(2,'0')+':'+(m||'00')});
- input=input.replace(/(^|\s)(?:в|на)\s+(\d{1,2})(?![\d:.])(?=\s|[,!?]|$)/giu,(_,space,h)=>space+'в '+h.padStart(2,'0')+':00');
+ input=input.replace(/(^|\s)(?:в|на)\s+(\d{1,2})(?:\s+час(?:а|ов)?)?(?![\d:.])(?=\s|[,!?]|$)/giu,(_,space,h)=>space+'в '+h.padStart(2,'0')+':00');
  const invalid=[];const invalidClock=input.match(/(?:^|\s)(?:в|на|at)\s*(\d{1,2})[:.](\d{2})(?=\s|[,.!?]|$)/iu);if(invalidClock&&(Number(invalidClock[1])>23||Number(invalidClock[2])>59))invalid.push('time');
  if(/(?:^|\s)(?:позавчера|вчера|day before yesterday|yesterday)(?=\s|[,.!?]|$)/iu.test(input))invalid.push('past_date');
  input=input.replace(/(?:^|\s)(?:позавчера|вчера|day before yesterday|yesterday)(?=\s|[,.!?]|$)/giu,' ');

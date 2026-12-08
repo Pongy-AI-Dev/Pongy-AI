@@ -2730,3 +2730,20 @@ html[data-accent=cyan] body.dark{--accent:#7bc9e4;--accent-h:#a1dced;--accent-rg
 html[data-accent=yellow] #downloadAppTop.app-download-link{color:#191919!important}
 body.dark #downloadAppTop.app-download-link{color:#171923!important}
 @media(max-width:480px){#downloadAppTop.app-download-link{min-height:36px;padding:7px 9px!important;font-size:11px!important;gap:5px}}
+
+ 
+/* Keep the app-download CTA readable on phones without clipping its label. */
+@media(max-width:600px){
+ #topbar .tb-actions #downloadAppTop.app-download-link{
+  width:auto!important;
+  min-width:112px!important;
+  max-width:120px;
+  min-height:40px!important;
+  height:44px!important;
+  padding:0 10px!important;
+  font-size:11px!important;
+  gap:6px!important;
+  white-space:nowrap;
+ }
+ #topbar .tb-actions #downloadAppTop:before{display:none!important}
+}
