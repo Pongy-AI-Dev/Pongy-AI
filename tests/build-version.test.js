@@ -18,3 +18,29 @@ test('Windows native resources and embedded launcher versions are generated from
  assert.match(windowsBuild,/ProductVersion -ne \$appVersion/);
 });
 test('version comparison does not merge CSS number tokens or remove embedded quotes',()=>{for(const css of [version.replace(/\.(\d+)$/, ' .$1'),version.replace('.',".'")+"'"]){const {result}=check(css);assert.equal(result.mismatch,true)}});
+
+test('web, installers, release notes and download labels share authoritative release versions',()=>{
+ const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+ const html=fs.readFileSync('public/index.html','utf8');
+ const manifest=JSON.parse(fs.readFileSync('public/downloads/releases.json','utf8'));
+ const notes=JSON.parse(fs.readFileSync('public/release-notes.json','utf8'));
+ const downloads=fs.readFileSync('public/downloads.js','utf8');
+ const pongx=JSON.parse(fs.readFileSync('pongx/package.json','utf8'));
+ const ui=source.match(/var UI_VERSION='([^']+)'/);
+ const meta=html.match(/<meta name="pongy-version" content="([^"]+)"/);
+ assert.equal(lock.version,version);
+ assert(ui,'UI_VERSION marker is missing');
+ assert.equal(ui[1],version);
+ assert(meta,'HTML version marker is missing');
+ assert.equal(meta[1],version);
+ assert.equal(manifest.version,version);
+ assert.equal(notes.version,version);
+ for(const platform of ['windows','android']){
+  assert.equal(manifest.files[platform].version,version);
+  assert.ok(manifest.files[platform].name.includes(version),platform+' artifact filename is out of sync');
+ }
+ assert.equal(manifest.files.pongx.version,pongx.version);
+ assert.ok(manifest.files.pongx.name.includes(pongx.version),'PongX artifact filename is out of sync');
+ assert.doesNotMatch(downloads,/Pongy Desktop 0\\.29\\.4/);
+ assert.match(downloads,/release\\?\\.files\\?\\.windows\\?\\.version/);
+});
