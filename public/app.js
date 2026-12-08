@@ -680,7 +680,7 @@ fetch(API_URL+(currentUser&&currentUser.guest?'/api/guest/chat':'/api/chat'),{me
   var content=value.choices&&value.choices[0]&&value.choices[0].delta&&value.choices[0].delta.content;if(typeof content==='string'&&content){got+=content.length;onChunk(content)}
  }
  try{if(!supportsStream){var full=(await res.text()).replace(/\r\n/g,'\n');full.split('\n\n').forEach(function(block){if(!finished&&block.trim())event(block)});if(!finished){throw Object.assign(new Error(authText('Ответ прерван','Response interrupted')),{code:'RESPONSE_INTERRUPTED'})}return}while(!finished){var r=await reader.read();buffer+=r.done?decoder.decode():decoder.decode(r.value,{stream:true});buffer=buffer.replace(/\r\n/g,'\n');if(buffer.length>8388608)throw new Error('Oversized response');var cut;while(!finished&&(cut=buffer.indexOf('\n\n'))!==-1){event(buffer.slice(0,cut));buffer=buffer.slice(cut+2)}if(r.done){if(buffer.trim()&&!finished)event(buffer);if(!finished){throw Object.assign(new Error(authText('Ответ прерван','Response interrupted')),{code:'RESPONSE_INTERRUPTED'})}break}}}
- finally{if(reader){try{await reader.cancel()}catch(e){}}}
+ finally{if(reader){try{var cancelResult=reader.cancel();if(cancelResult&&typeof cancelResult.catch==='function')cancelResult.catch(function(){})}catch(e){}}}
 }).catch(fail);
 }
 
