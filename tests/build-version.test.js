@@ -35,6 +35,13 @@ test('web, installers, release notes and download labels share authoritative rel
  assert.equal(meta[1],version);
  assert.equal(manifest.version,version);
  assert.equal(notes.version,version);
+ const staticDescription=html.match(/<meta name="description" content="([^"]+)"/);
+ const appDescription=source.match(/T\\.ru\\.siteDescription="([^"]+)"/);
+ assert(staticDescription,'static site description is missing');
+ assert(appDescription,'localized app description is missing');
+ assert.equal(staticDescription[1],appDescription[1]);
+ assert(staticDescription[1].includes('напоминания'),'site description is incomplete');
+ assert(!notes.ru.join(' ').includes('образцы разными шрифтами'),'release notes contain the duplicated font wording');
  for(const platform of ['windows','android']){
   assert.equal(manifest.files[platform].version,version);
   assert.ok(manifest.files[platform].name.includes(version),platform+' artifact filename is out of sync');
