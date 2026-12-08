@@ -19,7 +19,7 @@ test('light is the default and Christmas remains an explicit optional theme',()=
 });
 test('five core accent colors and three core fonts are always available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
- assert.match(app,/ACCENT_COLORS\.forEach\(function\(color\)/);
+ assert.match(app,/var colors=extendedAppearanceEnabled\(\)\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
  assert.match(app,/\$\('fontPreferenceSetting'\)\.hidden=false/);
  assert.match(startup,/var accents=\['default','yellow','red','green','blue'\]/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
@@ -46,5 +46,5 @@ test('Thinking toggle stays above the composer; per-model thinking lives in the 
 test('core accent colors keep readable contrast and no removed palette can be selected',()=>{
  assert.match(css,/html\[data-accent=yellow\] body\{--accent:#8a6200/);
  assert.match(css,/--accent:#595bd5;--accent-h:#4b4dc4;--accent-rgb:89,91,213/);
- assert.ok(['gray','pink','orange','teal','cyan'].every(color=>!css.includes('html[data-accent='+color+']')));
+ assert.ok(['gray','pink','orange','teal','cyan'].every(color=>css.includes('html[data-accent='+color+']')));
 });
