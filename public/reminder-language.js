@@ -36,9 +36,12 @@ function reminderDraft(value,options={}) {
  input=input.replace(/(?:^|\s)в\s+(\d{1,2})(?:[:.](\d{2}))?\s*(утра|дня|вечера|ночи)(?=\s|[,.!?]|$)/giu,(_,h,m,period)=>{let n=Number(h);if(n<1||n>12)return _;if(/вечера|дня/iu.test(period)&&n<12)n+=12;if(/ночи|утра/iu.test(period)&&n===12)n=0;return ' в '+String(n).padStart(2,'0')+':'+(m||'00')});
  input=input.replace(/\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/giu,(_,h,m,p)=>{const n=Number(h);if(n<1||n>12)return _;return 'at '+String(n%12+(p.toLowerCase()==='pm'?12:0)).padStart(2,'0')+':'+(m||'00')});
  input=input.replace(/(^|\s)(?:в|на)\s+(\d{1,2})(?![\d:.])(?=\s|[,!?]|$)/giu,(_,space,h)=>space+'в '+h.padStart(2,'0')+':00');
+ const invalid=[];const invalidClock=input.match(/(?:^|\s)(?:в|на|at)\s*(\d{1,2})[:.](\d{2})(?=\s|[,.!?]|$)/iu);if(invalidClock&&(Number(invalidClock[1])>23||Number(invalidClock[2])>59))invalid.push('time');
+ if(/(?:^|\s)(?:позавчера|вчера|day before yesterday|yesterday)(?=\s|[,.!?]|$)/iu.test(input))invalid.push('past_date');
+ input=input.replace(/(?:^|\s)(?:позавчера|вчера|day before yesterday|yesterday)(?=\s|[,.!?]|$)/giu,' ');
  const count=input.match(/(\d{1,2})\s*(?:раз(?:а)?|times)(?=\s|[,.!?]|$)/iu);if(count)input=input.replace(count[0],'');
  input=input.replace(/(?:название|заголовок|title)\s*:\s*/giu,'');
- const result=parseReminderDraft(input,options);const explicit=input.match(/\b(20\d{2}-\d{2}-\d{2})\b/u);if(!result.date&&explicit)result.date=explicit[1];result.complete=!!(result.text&&result.time&&(result.mode==='daily'||result.date));if(description)result.description=description;if(result.mode==='daily'&&count)result.count=Number(count[1]);
+ const result=parseReminderDraft(input,options);if(invalid.length)result.invalid=invalid;const explicit=input.match(/\b(20\d{2}-\d{2}-\d{2})\b/u);if(!result.date&&explicit)result.date=explicit[1];result.complete=!!(result.text&&result.time&&(result.mode==='daily'||result.date));if(description)result.description=description;if(result.mode==='daily'&&count)result.count=Number(count[1]);
  result.missing=[...(!result.text?['text']:[]),...(!result.time?['time']:[]),...(!result.date&&result.mode!=='daily'?['date']:[])];
  return result;
 }
