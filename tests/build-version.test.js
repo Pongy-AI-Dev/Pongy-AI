@@ -41,6 +41,6 @@ test('web, installers, release notes and download labels share authoritative rel
  }
  assert.equal(manifest.files.pongx.version,pongx.version);
  assert.ok(manifest.files.pongx.name.includes(pongx.version),'PongX artifact filename is out of sync');
- assert.doesNotMatch(downloads,/Pongy Desktop 0\\.29\\.4/);
- assert.match(downloads,/release\\?\\.files\\?\\.windows\\?\\.version/);
+ assert.doesNotMatch(downloads,/Pongy Desktop 0\.29\.4/);
+ assert.match(downloads,/release\?\.files\?\.windows\?\.version/);
 });
