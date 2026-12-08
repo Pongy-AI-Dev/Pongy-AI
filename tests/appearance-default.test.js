@@ -22,7 +22,7 @@ test('five core accent colors and three core fonts are always available outside 
  assert.match(app,/var colors=extendedAppearanceEnabled\(\)\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
  assert.match(app,/\$\('fontPreferenceSetting'\)\.hidden=false/);
- assert.match(startup,/var accents=\['default','yellow','red','green','blue'\]/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
+ assert.match(startup,/var accents=\['default','yellow','red','green','blue'\],extendedAccents=\['gray','pink','orange','teal','cyan'\],earlyAccess=appearance\.betaFunctions===true&&appearance\.betaFeatures&&appearance\.betaFeatures\.earlyAccess===true/);assert.match(startup,/if\(earlyAccess\)accents=accents\.concat\(extendedAccents\)/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
 });
 test('guest users can dismiss generated suggestions without applying them',()=>{
  assert.match(app,/proposal\.dismissed\|\|!siteActionLabel/);assert.match(app,/proposal\.dismissed=true;var chat=chats\.find/);assert.match(app,/site-proposal-dismiss/);assert.match(css,/body\.guest-mode :is\(\.pongy-dismiss,\.site-proposal-dismiss\)/);
@@ -43,7 +43,7 @@ test('Thinking toggle stays above the composer; per-model thinking lives in the 
  assert.equal(requestProfile([{role:'user',content:'Research and compare these approaches'}]),'complex');
 });
 
-test('core accent colors keep readable contrast and no removed palette can be selected',()=>{
+test('core and expanded accent colors have readable contrast and matching styles',()=>{
  assert.match(css,/html\[data-accent=yellow\] body\{--accent:#8a6200/);
  assert.match(css,/--accent:#595bd5;--accent-h:#4b4dc4;--accent-rgb:89,91,213/);
  assert.ok(['gray','pink','orange','teal','cyan'].every(color=>css.includes('html[data-accent='+color+']')));
