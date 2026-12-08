@@ -2718,3 +2718,7 @@ html[data-accent=cyan] body.dark{--accent:#7bc9e4;--accent-h:#a1dced;--accent-rg
 .release-dialog .release-retry:hover{border-color:var(--accent)}
 .release-dialog[aria-busy=true] #changelogItems{opacity:.75}
 @media(max-width:520px){.release-dialog[open]{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);border-radius:14px}.release-dialog>.modal-head{min-height:58px;padding:10px 14px}.release-dialog .release-mark{flex-basis:34px;width:34px;height:34px}.release-dialog #changelogTitle{font-size:17px}.release-dialog #changelogVersion{padding:13px 16px 0}.release-dialog #changelogItems{padding:11px 16px 16px;gap:8px}.release-dialog #changelogItems li{padding:10px 11px 10px 28px;font-size:13px}.release-dialog #changelogItems li:not(.release-state)::before{top:17px;left:13px}}
+
+/* Keep reminder actions centered even when the dialog is resized or changes mode. */
+#reminderSave{display:flex;align-items:center;justify-content:center;width:fit-content;min-width:calc(156px * var(--ui-scale,1));margin:calc(8px * var(--ui-scale,1)) auto 0;align-self:center;text-align:center}
+.reminder-cancel #reminderCancelConfirm{display:flex;align-items:center;justify-content:center;width:fit-content;min-width:calc(180px * var(--ui-scale,1));margin:calc(8px * var(--ui-scale,1)) auto 0;align-self:center;text-align:center}
