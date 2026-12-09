@@ -1,6 +1,7 @@
 
 import test from 'node:test';
 import {shouldUseMultiAgent} from '../lib/model-policy.js';
+import {selectAgentRole} from '../lib/agent-orchestrator.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,18 +17,18 @@ const history=fs.readFileSync(path.join(root,'public/local-history.js'),'utf8');
 test('manual multi-agent control is removed and complex or coding tasks are routed automatically',()=>{
  assert.doesNotMatch(html,/id="multiAgentBtn"/);
  assert.doesNotMatch(app,/multiAgentBtn|state\.multiAgent/);
- assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);
+ assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);assert.match(ai,/selectedExtensions=\(Array\.isArray\(req\.selectedExtensions\)\?req\.selectedExtensions:\[\]\)/);assert.match(ai,/context:\{profile,mode:req\.body\?\.mode\|\|'chat',messages:agentContext,selectedExtensions\}/);
  assert.equal(shouldUseMultiAgent('complex','Россия, математика 5 класс номер 345'),false);
  assert.equal(shouldUseMultiAgent('complex','Подробно исследуй и сравни несколько архитектурных решений с проверкой рисков и ограничений.'),true);
  assert.equal(shouldUseMultiAgent('coding','Write a small function'),true);
- assert.equal(shouldUseMultiAgent('guest','Write a complex Python project'),false);
+ assert.equal(shouldUseMultiAgent('guest','Write a complex Python project'),false);assert.equal(shouldUseMultiAgent('general','Create a PowerPoint presentation'),true);assert.equal(shouldUseMultiAgent('general','Rewrite this paragraph'),true);assert.equal(shouldUseMultiAgent('general','Translate good morning into Russian'),false);assert.equal(shouldUseMultiAgent('general','Переведи good morning на русский.'),false);assert.equal(shouldUseMultiAgent('general','Describe something'),false);assert.equal(shouldUseMultiAgent('general','Describe what is visible in this screenshot'),true);assert.equal(shouldUseMultiAgent('general','Проанализируй прикреплённое изображение'),true);assert.equal(shouldUseMultiAgent('general','Что видно на картинке?'),true);assert.equal(shouldUseMultiAgent('general','Посмотри эту фотографию'),true);assert.equal(shouldUseMultiAgent('general','Что изображено на этом скрине?'),true);assert.equal(shouldUseMultiAgent('general','Расскажи короткую историю'),false);assert.equal(selectAgentRole({profile:'general',messages:[{role:'user',content:'Create slides about Mars'}]}),'presentation');
  assert.match(policy,/return 'coding'/);
  assert.match(policy,/'complex':'general'/);
 });
 test('automatic planner and reviewer handoff is bounded and has a normal-route fallback',()=>{
  assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,12000\)\)/);
  assert.match(ai,/agent_fallback/);
- assert.match(ai,/Independent multi-agent handoff \(planner \+ reviewer\)/);
+ assert.match(ai,/Independent multi-agent handoff \(specialist:/);assert.match(orchestrator,/export function selectAgentRole/);
  assert.match(orchestrator,/const planner = candidates\[1\]/);
  assert.match(orchestrator,/const reviewer = candidates\[2\] \|\| candidates\[0\]/);
 });
@@ -48,5 +49,5 @@ test('activity timeline distinguishes final review, worker repair and unresolved
  assert.match(activity,/Исправление по замечаниям рецензента/);
  assert.match(app,/agent_repair_start/);
  assert.match(history,/agent_review_result/);
- assert.match(history,/result_reviewer','worker/);
+ assert.match(history,/result_reviewer','worker/);assert.match(history,/scout','programmer','files','presentation','editor','viewer/);
 });
