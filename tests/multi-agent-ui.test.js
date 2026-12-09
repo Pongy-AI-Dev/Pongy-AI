@@ -17,7 +17,7 @@ const history=fs.readFileSync(path.join(root,'public/local-history.js'),'utf8');
 test('manual multi-agent control is removed and complex or coding tasks are routed automatically',()=>{
  assert.doesNotMatch(html,/id="multiAgentBtn"/);
  assert.doesNotMatch(app,/multiAgentBtn|state\.multiAgent/);
- assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);assert.match(ai,/selectedExtensions=\(Array\.isArray\(req\.selectedExtensions\)\?req\.selectedExtensions:\[\]\)/);assert.match(ai,/context:\{profile,mode:req\.body\?\.mode\|\|'chat',messages:agentContext,selectedExtensions\}/);
+ assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);assert.match(ai,/selectedExtensions=\(Array\.isArray\(req\.selectedExtensions\)\?req\.selectedExtensions:\[\]\)/);assert.match(ai,/context:\{profile,mode:req\.body\?\.mode\|\|'chat',selectedExtensions,messages:agentContext\}/);
  assert.equal(shouldUseMultiAgent('complex','Россия, математика 5 класс номер 345'),false);
  assert.equal(shouldUseMultiAgent('complex','Подробно исследуй и сравни несколько архитектурных решений с проверкой рисков и ограничений.'),true);
  assert.equal(shouldUseMultiAgent('coding','Write a small function'),true);
