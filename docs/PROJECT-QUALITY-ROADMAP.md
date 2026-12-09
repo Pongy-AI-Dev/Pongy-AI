@@ -11,6 +11,7 @@
 - Внешние зависимости, которые нельзя безопасно подменить тестовыми значениями: платежный провайдер и его секреты (последний Render startup сообщает `SBP payments: not configured`), доверенный Code Signing сертификат и Android release secrets GitHub Actions. Не включать фиктивные секреты, самоподписанную подпись или неподтверждённые возможности.
 - Read-only аудит названий Render environment variables (значения секретов не извлекались): присутствуют переменные для Gemini, DeepSeek, OpenRouter, Firebase/Firestore snapshots, Google/GitHub OAuth, Gmail, Cloudflare image generation и Tavily. Наличие названия переменной не подтверждает корректность значения или успешный ответ внешнего провайдера. Платёжные переменные в списке отсутствуют; startup подтверждает, что SBP payments не настроены.
 - PR #49 — объединён после полного CI 8/8: 1137/1137 Node-тестов, Chromium, Firefox, WebKit, аудит, синтаксис и изоляция прошли. Добавлены `COPYRIGHT.md`, `/copyright`, ссылки на документах и обновление главного плана. В репозитории нет открытых PR на момент сверки.
+- PR #50 — актуальная сверка плана и обязательный release-integrity gate: CI запускает `npm run check:release` при каждом PR; `MANIFEST.sha256` обновлён по точным байтам файлов. Полный CI для HEAD `6f655454` завершился success (8/8 jobs), включая Chromium, Firefox, WebKit и SHA-256. PR остаётся открытым, не объединён и не развёрнут в production.
 - SMTP/Resend остаётся отложенной задачей. Не менять её статус и не перенастраивать провайдера без отдельной потребности.
 
 
