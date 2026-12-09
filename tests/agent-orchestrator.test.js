@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {orchestrateAgents} from '../lib/agent-orchestrator.js';
+import {orchestrateAgents,selectAgentRole} from '../lib/agent-orchestrator.js';
 import {FreeAI} from '../lib/ai.js';
 
 test('planner and independent reviewer execute in order and hand off context', async () => {
   const calls = [], events = [];
   const result = await orchestrateAgents({
     models: ['model-worker','model-planner','model-reviewer'],
-    context: {profile:'coding',messages:[{role:'user',content:'Build a safe feature'}]},
+    context: {profile:'coding',messages:[{role:'user',content:'Build a safe feature'}],selectedExtensions:[{id:'translator',kind:'skills',name:'Translator',description:'Translate into five styles.',instructions:'Provide five clearly labelled versions: business-official, formal, conversational, plain, standard.'}]},
     invoke: async (model,messages) => {
       calls.push({model,messages});
       return model === 'model-planner' ? 'Plan: implement, test, document.' : 'Review: add permission and rollback tests.';
@@ -17,10 +17,65 @@ test('planner and independent reviewer execute in order and hand off context', a
   assert.deepEqual(calls.map(call=>call.model),['model-planner','model-reviewer']);
   assert.match(calls[1].messages[1].content,/Plan: implement, test, document/);
   assert.match(result.review,/permission and rollback tests/);
+  assert.equal(result.role,'programmer');
+  assert.match(calls[0].messages[0].content,/programming specialist/);
+  assert.match(calls[0].messages[1].content,/five clearly labelled versions/);
+  assert.match(calls[1].messages[1].content,/five clearly labelled versions/);
   assert.deepEqual(events.map(event=>event.type+':'+event.agent+':'+event.status),[
-    'agent_start:planner:undefined','agent_done:planner:completed',
+    'agent_start:programmer:undefined','agent_done:programmer:completed',
     'agent_start:reviewer:undefined','agent_done:reviewer:completed'
   ]);
+});
+
+test('explicit work types select a matching specialist instead of the generic planner',()=>{
+ const prompt=(content,profile='general')=>({profile,mode:'chat',messages:[{role:'user',content}]});
+ assert.equal(selectAgentRole(prompt('Create a 10-slide presentation about Mars')),'presentation');
+ assert.equal(selectAgentRole(prompt('Research three reliable sources about renewable energy')),'scout');
+ assert.equal(selectAgentRole(prompt('Analyze this attached XLSX spreadsheet')),'files');
+ assert.equal(selectAgentRole(prompt('Rewrite this paragraph without changing its meaning')),'editor');
+ assert.equal(selectAgentRole(prompt('Describe what is visible in this screenshot')),'viewer');
+ assert.equal(selectAgentRole(prompt('Write a Python script to parse the CSV')),'programmer');
+ assert.equal(selectAgentRole(prompt('Explain a simple concept')),'planner');
+ assert.equal(selectAgentRole(prompt('Проанализируй прикреплённое изображение')),'viewer');
+ assert.equal(selectAgentRole(prompt('Что видно на картинке?')),'viewer');
+ assert.equal(selectAgentRole(prompt('Посмотри эту фотографию и прочитай надпись')),'viewer');
+ assert.equal(selectAgentRole(prompt('Что изображено на этом скрине?')),'viewer');
+ assert.equal(selectAgentRole(prompt('Read the text in the attached screenshot')),'viewer');
+});
+
+
+test('agent routing follows the latest user request instead of stale earlier tasks', () => {
+ const conversation=(...turns)=>({profile:'general',messages:turns.flatMap((content,index)=>[
+   ...(index ? [{role:'assistant',content:'Previous task handled.'}] : []),
+   {role:'user',content}
+ ])});
+ assert.equal(selectAgentRole(conversation(
+   'Create a 12-slide presentation about Mars',
+   'Write a Python script that sorts a CSV file'
+  )),'programmer');
+ assert.equal(selectAgentRole(conversation(
+   'Research three sources about renewable energy',
+   'Explain what a black hole is in simple terms'
+  )),'planner');
+ assert.equal(selectAgentRole(conversation(
+   'Write a Python script to process invoices',
+   'Create a PowerPoint presentation about the water cycle'
+  )),'presentation');
+});
+
+test('a failed specialist uses an explicit fallback and still allows independent review',async()=>{
+ const events=[];
+ const result=await orchestrateAgents({
+  models:['worker','specialist','reviewer'],
+  context:{profile:'coding',messages:[{role:'user',content:'Implement a safe feature'}]},
+  invoke:async(model)=>{if(model==='specialist')throw new Error('specialist unavailable');return 'Review: continue with bounded tests.';},
+  emit:async event=>events.push(event)
+ });
+ assert.equal(result.role,'programmer');
+ assert.match(result.plan,/specialist was unavailable/);
+ assert.match(result.review,/bounded tests/);
+ assert(events.some(event=>event.type==='agent_fallback'&&event.agent==='programmer'));
+ assert.equal(events.at(-1).agent,'reviewer');
 });
 
 test('a single available model skips false multi-agent claims and records a normal-route fallback', async () => {
