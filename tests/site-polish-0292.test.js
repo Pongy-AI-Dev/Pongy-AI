@@ -34,7 +34,7 @@ test('settings and subscription windows can stack as one related group', () => {
   assert.match(app, /restorePanelLayer/);
 });
 
-test('additional languages are beta-gated and untranslated labels fall back to English', () => {
+test('English and Russian are core languages and untranslated labels fall back to English', () => {
   assert.match(app, /languages=enabled\?LANGS:LANGS\.filter\(function\(l\)\{return l\.code==='en'\|\|l\.code==='ru'\}\)/);
   assert.match(app, /lang:'en'/);
 });
@@ -98,26 +98,26 @@ test('guest settings hide account email, lock nickname and retain sign-out', () 
 });
 
 test('font and accent choices apply across the interface', () => {
-  assert.match(app, /var FONT_CHOICES=\['Default','System UI','Sans Serif','Serif','Monospace','Segoe UI','Arial','Aptos','Calibri','Cambria','Candara','Corbel','Verdana','Tahoma','Trebuchet MS','Georgia','Garamond','Palatino Linotype','Times New Roman','Consolas','Courier New','Lucida Sans Unicode','Franklin Gothic Medium','Inter','Roboto Flex','Noto Sans','Open Sans','Lato','Montserrat','Ubuntu','DejaVu Sans','Liberation Sans','PT Sans','Fira Sans','Nunito','Source Sans 3','Merriweather','Source Code Pro','JetBrains Mono'\]/);
+  assert.match(app, /var BASIC_FONT_CHOICES=\['Default','Serif','Monospace'\]/);assert.match(app,/var FONT_CHOICES=BASIC_FONT_CHOICES\.concat\(EXTENDED_FONT_CHOICES\)/);
   assert.match(app, /item\.style\.setProperty\('font-family',fontCss\(font\),'important'\)/);
   assert.match(app, /document\.documentElement\.style\.setProperty\('--pongy-font',fontCss\(family\)\)/);
   assert.match(app, /function fontAvailable\(font\)/);assert.match(app, /function loadFontAsset\(font\).*document\.fonts\.load\(spec,sample\).*document\.fonts\.check\(spec,sample\)/);assert.match(app,/Pongy Inter/);assert.match(app,/Pongy Roboto Flex/);assert.match(css,/@font-face\{font-family:"Pongy Inter"/);for(const name of ['inter','roboto-flex','noto-sans','montserrat'])for(const subset of ['cyrillic','latin'])assert.ok(fs.existsSync(new URL('../public/fonts/'+name+'-'+subset+'.woff2',import.meta.url)));
   assert.doesNotMatch(app, /fonts\.googleapis\.com/);
   assert.match(app, /function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
   assert.match(app, /\$\('accentPreferenceSetting'\)\.hidden=false/);
-  assert.match(app, /var enabled=extendedAppearanceEnabled\(\),displayAccent=window\.PongyDisplay\?\.accent/);
-  assert.match(app, /visible=enabled\?ACCENT_COLORS:ACCENT_COLORS\.slice\(0,5\)/);assert.match(app,/grid\.setAttribute\('aria-disabled','false'\)/);
-  assert.match(app, /fontPreferenceSetting'\)\.hidden=!enabled/);
-  assert.match(app, /availableFonts=extendedAppearanceEnabled\(\)\?FONT_CHOICES\.slice\(\):\['Default'\]/);
+  assert.match(app, /var displayAccent=window\.PongyDisplay\?\.accent/);
+  assert.match(app,/extended=extendedAppearanceEnabled\(\)[\s\S]{0,350}?var colors=extended\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);assert.match(app,/grid\.setAttribute\('aria-disabled','false'\)/);
+  assert.match(app, /fontPreferenceSetting'\)\.hidden=false/);
+  assert.match(app,/availableFonts=extendedAppearanceEnabled\(\)\?FONT_CHOICES\.slice\(\):BASIC_FONT_CHOICES\.slice\(\)/);
   assert.match(app, /betaFeature:function\(key,value\)/);
-  assert.match(startupGuard, /var accents=\['default','yellow','red','green','blue','gray','pink','orange','teal','cyan'\]/);
+  assert.match(startupGuard,/extendedAccents=\['gray','pink','orange','teal','cyan'\]/);assert.match(startupGuard,/if\(earlyAccess\)accents=accents\.concat\(extendedAccents\)/);
   assert.match(index, /startup-guard\.js\?v=[^\"' ]+/);
 });
 
 test('expanded composer stays usable for long text and keeps its controls anchored',()=>{assert.match(index,/id="composerExpand"/);assert.match(app,/function resizeComposerInput\(\)/);assert.match(app,/composer-expanded/);assert.match(css,/body\.composer-expanded \.input-box\{align-items:flex-end\}/);assert.match(css,/body\.composer-expanded \.composer-editor #userInput\{max-height:min\(62vh,560px\)/)});
 test('short answers are never clipped or faded; only long answers get an expand control',()=>{assert.match(app,/b\.classList\.toggle\('answer-collapsed',!open&&b\.dataset\.answerLong==='true'\)/);assert.match(app,/var isLong=lines\.length>collapseLines;b\.dataset\.answerLong=String\(isLong\)/);assert.match(app,/toggle\.hidden=!isLong;update\(\)/)});
 test('voice input reports silence instead of leaving a false listening state',()=>{assert.match(app,/voiceHasSpeech=false/);assert.match(app,/showNoSpeech=!voiceHasSpeech&&!voiceFinishing/);assert.match(app,/showVoiceHelp\('no-speech'\)/)});
-test('legacy holiday preferences migrate to the normal Default theme',()=>{assert.match(startupGuard,/appearance\.theme==='holiday'\)\{appearance\.theme='light'/);assert.match(server,/theme:merged\.theme==='dark'\?'dark':'light'/);assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\}\]/);});
+test('the Christmas theme remains optional and does not replace the Default theme',()=>{assert.match(startupGuard,/root\.dataset\.theme=\['dark','holiday'\]\.includes\(appearance\.theme\)\?appearance\.theme:'light'/);assert.match(server,/theme:\['dark','holiday'\]\.includes\(merged\.theme\)\?merged\.theme:'light'/);assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\},\{k:'holiday',l:settings\.lang==='ru'\?'Рождественская':'Christmas'\}\]/);});
 test('Smart PC shows payment only as the final action and does not display an early unavailable warning',()=>{assert.match(products,/buy\.textContent = current\?\.smart_pc\?\.active \? tr\("Скачать", "Download"\) : tr\("Оплатить", "Pay"\)/);assert.match(products,/buy\.disabled = false/);assert.match(products,/catch \(e\) \{\s*status\.textContent = "";/)});
 test('the old always-on duplicate accent palette is removed', () => {
   assert.doesNotMatch(interfaceUi, /interfaceColour|const colours=/);

@@ -3,17 +3,17 @@
   "ru": [
     "В гостевом режиме доступно 10 сообщений, локальные чаты и заметки, экспорт и основные настройки.",
     "Ограничения гостевого режима теперь описаны понятнее, а уведомления можно закрыть.",
-    "Новогодняя тема стала заметнее: снег оседает на панелях и смахивается движением курсора.",
-    "Цветовые настройки сбрасываются и отключаются в новогодней теме.",
-    "Предпросмотр шрифтов показывает образцы разными шрифтами.",
-    "Исправлены навигация, переход из заметок в чаты, верхние панели и значки под сообщениями.",
+    "Новогодняя тема стала детальнее: снег оседает на панелях, а движение курсора смахивает его.",
+    "В новогодней теме цветовые настройки сбрасываются и временно недоступны.",
+    "Предпросмотр показывает образец каждого доступного шрифта.",
+    "Исправлены навигация, переход из заметок к чатам, верхние панели и значки действий под сообщениями.",
     "Повторное нажатие на логотип не перезапускает текущую анимацию."
   ],
   "en": [
     "Guest mode now includes 10 messages, local chats and notes, export and basic settings.",
     "Guest restrictions are explained more clearly, and notices can be dismissed.",
-    "The holiday theme has more detail: snow settles on panels and moves away from cursor motion.",
-    "Accent settings are reset and disabled while the holiday theme is active.",
+    "The holiday theme is more detailed: snow settles on panels and is brushed aside by cursor movement.",
+    "Accent settings are reset and unavailable while the holiday theme is active.",
     "Font previews now display samples in distinct typefaces.",
     "Navigation, switching from notes to chats, top bars and message action icons have been improved.",
     "Clicking the logo again no longer restarts an animation that is already running."

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = path => fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const html=read('public/index.html'),app=read('public/app.js'),smart=read('public/smart-pc-panel.js'),native=read('native/windows/launcher.cpp'),site=read('lib/site-context.js');
+const html=read('public/index.html'),app=read('public/app.js'),smart=read('public/smart-pc-panel.js'),native=read('native/windows/launcher.cpp'),smartNative=read('native/windows/smart-pc-windows.h'),site=read('lib/site-context.js');
 
 test('desktop-only composer access control is placed next to attachments and exposes exactly three modes',()=>{
  const plus=html.indexOf('id="attachBtn"'),mode=html.indexOf('id="deviceAccessModeBtn"'),menu=html.indexOf('id="deviceAccessModeMenu"');
@@ -50,7 +50,7 @@ test('session loss and network loss stop Smart PC immediately and require explic
  assert.match(smart,/poll=setInterval\(refresh,5000\)/);
 });
 
-test('Smart PC is a compact separate panel with voice and local settings controls',()=>{const html=read('public/smart-pc.html');for(const id of ['pcSettings','pcSettingsPanel','pcWakeToggle','pcSpeakToggle','pcAccessMode'])assert.ok(html.includes('id="'+id+'"'));assert.match(smart,/function setWakeEnabled\(value\)/);assert.match(smart,/pongy_smart_pc_speak/);});
+test('Smart PC is a compact separate panel with voice and local settings controls',()=>{const html=read('public/smart-pc.html');for(const id of ['pcSettings','pcSettingsPanel','pcWakeToggle','pcSpeakToggle','pcAccessMode'])assert.ok(html.includes('id="'+id+'"'));assert.match(smart,/function setWakeEnabled\(value\)/);assert.match(smart,/pongy_smart_pc_speak/);assert.match(smartNative,/MulDiv\(360/);assert.match(smartNative,/MulDiv\(560/);assert.match(smartNative,/CreateWindowExW\(WS_EX_TOOLWINDOW/);assert.match(smartNative,/smart-pc\.html/);});
 test('native permission prompt distinguishes ask, allow and full while keeping the built-in action boundary',()=>{
  assert.match(native,/message\.rfind\(consentPrefix,0\)==0/);
  assert.match(native,/mode==L":ask"/);

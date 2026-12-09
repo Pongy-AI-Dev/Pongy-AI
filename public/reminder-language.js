@@ -20,7 +20,10 @@ function parseReminderDraft(value,{now=Date.now(),zone,locale='en'}={}){
 function reminderDraft(value,options={}) {
  const now=options.now??Date.now(),zone=options.zone||'UTC';let today;
  try{today=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));}catch{today={year:new Date(now).getUTCFullYear(),month:new Date(now).getUTCMonth()+1,day:new Date(now).getUTCDate()};}
- let input=reminderWords(value).replace(/^(?:можешь|можете|могли бы вы)\s+/iu,'').replace(/^(?:добавь(?:те)?|заведи(?:те)?|запланируй(?:те)?|установите|поставьте)(?: мне)?\s+напоминание/iu,'создай напоминание'),description='';const desc=input.match(/(?:^|[\s;,])(?:описание|подробности|description|details)\s*:\s*([\s\S]*)$/iu);
+ let input=reminderWords(value).replace(/^(?:можешь|можете|могли бы вы)\s+/iu,'').replace(/^(?:добавь(?:те)?|заведи(?:те)?|запланируй(?:те)?|установите|поставьте)(?: мне)?\s+напоминание/iu,'создай напоминание'),description='';
+ // Notification preferences configure delivery channels; they are never part of the reminder title.
+ input=input.replace(/(?:^|[\s,;]+)(?:(?:и|and)\s+)?(?:включи(?:те)?|включить|отключи(?:те)?|отключить|выключи(?:те)?|выключить|активируй(?:те)?|enable|disable|turn\s+on|turn\s+off)\s+(?:(?:все|всё|all)\s+)?(?:(?:браузерные|на\s+устройстве|device|browser)\s+)*(?:push[- ]?)?(?:уведомления|notifications)(?:\s+(?:браузера|на\s+устройстве|на\s+всех\s+устройствах|browser|on\s+all\s+devices))?(?:\s+(?:для\s+напоминания|для\s+него|for\s+this\s+reminder))?[\s.!?]*$/iu,'').trim();
+ const desc=input.match(/(?:^|[\s;,])(?:описание|подробности|description|details)\s*:\s*([\s\S]*)$/iu);
  if(desc){description=desc[1].trim().slice(0,2000);input=input.slice(0,desc.index).replace(/[;,\s]+$/u,'');}
  const day=new Date(Date.UTC(today.year,today.month-1,today.day)),iso=d=>d.toISOString().slice(0,10);
  input=input.replace(/через\s+(\d{1,3})\s+час(?:а|ов)?\s+(?:и\s+)?(\d{1,2})\s+минут[а-яё]*/giu,(_,h,m)=>'через '+(Number(h)*60+Number(m))+' минут');
@@ -32,10 +35,13 @@ function reminderDraft(value,options={}) {
  input=input.replace(/(?:в|на)\s+(?:следующ(?:ий|ую|ее)\s+)?(понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)(?=\s|[,.!?]|$)/giu,(_,name)=>{const d=new Date(day),delta=(weekdays[name.toLowerCase()]-d.getUTCDay()+7)%7||7;d.setUTCDate(d.getUTCDate()+delta);return iso(d)});
  input=input.replace(/(?:^|\s)в\s+(\d{1,2})(?:[:.](\d{2}))?\s*(утра|дня|вечера|ночи)(?=\s|[,.!?]|$)/giu,(_,h,m,period)=>{let n=Number(h);if(n<1||n>12)return _;if(/вечера|дня/iu.test(period)&&n<12)n+=12;if(/ночи|утра/iu.test(period)&&n===12)n=0;return ' в '+String(n).padStart(2,'0')+':'+(m||'00')});
  input=input.replace(/\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/giu,(_,h,m,p)=>{const n=Number(h);if(n<1||n>12)return _;return 'at '+String(n%12+(p.toLowerCase()==='pm'?12:0)).padStart(2,'0')+':'+(m||'00')});
- input=input.replace(/(^|\s)(?:в|на)\s+(\d{1,2})(?![\d:.])(?=\s|[,!?]|$)/giu,(_,space,h)=>space+'в '+h.padStart(2,'0')+':00');
+ input=input.replace(/(^|\s)(?:в|на)\s+(\d{1,2})(?:\s+час(?:а|ов)?)?(?![\d:.])(?=\s|[,!?]|$)/giu,(_,space,h)=>space+'в '+h.padStart(2,'0')+':00');
+ const invalid=[];const invalidClock=input.match(/(?:^|\s)(?:в|на|at)\s*(\d{1,2})[:.](\d{2})(?=\s|[,.!?]|$)/iu);if(invalidClock&&(Number(invalidClock[1])>23||Number(invalidClock[2])>59))invalid.push('time');
+ if(/(?:^|\s)(?:позавчера|вчера|day before yesterday|yesterday)(?=\s|[,.!?]|$)/iu.test(input))invalid.push('past_date');
+ input=input.replace(/(?:^|\s)(?:позавчера|вчера|day before yesterday|yesterday)(?=\s|[,.!?]|$)/giu,' ');
  const count=input.match(/(\d{1,2})\s*(?:раз(?:а)?|times)(?=\s|[,.!?]|$)/iu);if(count)input=input.replace(count[0],'');
  input=input.replace(/(?:название|заголовок|title)\s*:\s*/giu,'');
- const result=parseReminderDraft(input,options);const explicit=input.match(/\b(20\d{2}-\d{2}-\d{2})\b/u);if(!result.date&&explicit)result.date=explicit[1];result.complete=!!(result.text&&result.time&&(result.mode==='daily'||result.date));if(description)result.description=description;if(result.mode==='daily'&&count)result.count=Number(count[1]);
+ const result=parseReminderDraft(input,options);if(invalid.length)result.invalid=invalid;const explicit=input.match(/\b(20\d{2}-\d{2}-\d{2})\b/u);if(!result.date&&explicit)result.date=explicit[1];result.complete=!!(result.text&&result.time&&(result.mode==='daily'||result.date));if(description)result.description=description;if(result.mode==='daily'&&count)result.count=Number(count[1]);
  result.missing=[...(!result.text?['text']:[]),...(!result.time?['time']:[]),...(!result.date&&result.mode!=='daily'?['date']:[])];
  return result;
 }

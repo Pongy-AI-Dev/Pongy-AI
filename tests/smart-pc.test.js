@@ -54,3 +54,22 @@ test('server lease validation and Windows native host share the same bounded act
  assert.match(nativeActions,/SendInput/);
  assert.doesNotMatch(nativeActions,/CreateProcess|system\s*\(/);
 });
+
+test('Smart PC understands natural polite variants for supported commands',()=>{
+ assert.deepEqual(smartCommand('Пожалуйста, открой мне калькулятор'),{kind:'open',value:'calculator'});
+ assert.deepEqual(smartCommand('Запусти Хром'),{kind:'open',value:'browser'});
+ assert.deepEqual(smartCommand('Открой диспетчер задач Windows'),{kind:'open',value:'task_manager'});
+ assert.deepEqual(smartCommand('Сделай звук громче'),{kind:'volume',value:'up'});
+ assert.deepEqual(smartCommand('Сделай экран ярче'),{kind:'brightness',value:'up'});
+ assert.deepEqual(smartCommand('Сверни окна'),{kind:'window',value:'show_desktop'});
+});
+
+test('Smart PC labels unsupported PC automation instead of treating it as ordinary chat',()=>{
+ assert.deepEqual(smartCommand('Открой панель управления'),{kind:'unsupported',value:'automation'});
+ assert.deepEqual(smartCommand('Удали файл из загрузок'),{kind:'unsupported',value:'automation'});
+});
+
+test('Smart PC chat receives explicit bounded Windows capability guidance',()=>{
+ assert.match(server,/Smart PC mode: you are running inside the separate compact Windows assistant/);
+ assert.match(server,/Every native action requires the configured Windows consent flow/);
+});
