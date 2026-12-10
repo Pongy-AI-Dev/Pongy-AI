@@ -27,7 +27,6 @@
     "@modelcontextprotocol/sdk": "^1.32.1",
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^13.0.3",
-    "cheerio": "^1.2.0",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
