@@ -23,18 +23,21 @@ test('web release advances while native installers retain their packaged version
   const smartPcActions = fs.readFileSync('native/windows/smart-pc-actions.h', 'utf8');
 
   assert.equal(version, '0.29.5');
-  assert(readme.includes('Windows MSI 0.29.5 (unsigned)'));
-  assert(readme.includes('Android APK 0.29.5'));
+  assert(readme.includes('Windows MSI'));
+  assert(readme.includes('Authenticode'));
+  assert(readme.includes('0.29.5'));
+  assert(readme.includes('Android APK'));
+  assert(readme.includes('versionCode'));
   assert(readme.includes('Pongy Wake Focus'));
-  assert(readme.includes('светлая тема по умолчанию'));
+  assert(/светлая тема по умолчанию/i.test(readme));
   assert(!readme.includes('Новогодняя тема стала заметнее'));
   assert(readme.includes('docs/releases/TEST-0.29.5.md'));
   const security = fs.readFileSync('SECURITY.md', 'utf8');
   assert(security.includes('0.29.5'));
   assert(security.includes('Render Free'));
   assert(fs.readFileSync('docs/releases/TEST-0.29.5.md', 'utf8').includes('48857831843'));
-  assert(releases.includes('Windows MSI: 0.29.5 (unsigned)'));
-  assert(releases.includes('Android APK: 0.29.5'));
+  assert(releases.includes('Windows MSI: **0.29.5**'));
+  assert(releases.includes('Android APK: **0.29.5**'));
   assert(changes.includes(version));
   assert(changes.split('\n').find(line => line.startsWith('## ')).startsWith('## ' + version + ' '));
   assert.equal(downloads.version, '0.29.5');
