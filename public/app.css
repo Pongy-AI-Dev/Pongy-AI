@@ -2775,3 +2775,5 @@ input[type=checkbox]:not(.display-switch){accent-color:var(--accent);width:18px;
 #settingsModal .sound-settings[open]>summary .settings-section-chevron{transform:rotate(180deg)}
 #settingsModal .sound-settings>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){input.display-switch[type=checkbox],input.display-switch[type=checkbox]::before,#settingsModal .sound-settings>summary .settings-section-chevron{transition:none!important}}
+
+@media(max-width:520px){#topbar .tb-actions>#notificationsBtn{flex-basis:34px;width:34px;min-width:34px;height:34px;min-height:34px}}
