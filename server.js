@@ -809,7 +809,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.get('/app-config.js',(_req,res)=>res.type('application/javascript').set('Cache-Control','no-store').send('window.PONGY_CONFIG='+JSON.stringify({apiUrl:''}).replace(/</g,'\\u003c')+';'));
  mountSpeechModels(app,moduleRoot,config.publicApiOrigin);
  mountAppDownloads(app,moduleRoot);
- for(const name of ['privacy','terms','about','copyright'])app.get('/'+name,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'public',name+'.html')));
+ for(const name of ['privacy','terms','about','copyright','security'])app.get('/'+name,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'public',name+'.html')));
  app.get('/benchmark',(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'public','benchmark.html')));
  app.get('/benchmark/public-results.json',(_req,res)=>res.type('application/json').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','public-results.json')));
  app.get('/benchmark/model-catalog.json',(_req,res)=>res.type('application/json').set('Cache-Control','no-store').sendFile(path.join(moduleRoot,'benchmark','model-catalog.json')));
