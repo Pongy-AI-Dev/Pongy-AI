@@ -22,6 +22,8 @@ jobs:
           node-version: '22'
       - name: Check project files and syntax
         run: node tests/project-check.cjs
+      - name: Verify release manifest SHA-256
+        run: npm run check:release
   security:
     name: Dependency audit
     runs-on: ubuntu-24.04
@@ -34,7 +36,7 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev --audit-level=moderate
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
