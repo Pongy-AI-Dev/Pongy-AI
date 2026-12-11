@@ -9,7 +9,7 @@ Keep default pull-request checks deterministic, affordable and useful. Test each
 1. `npm run check` — repository structure, source references, JavaScript/JSON syntax and release-integrity checks where requested.
 2. `npm test` — unit and HTTP integration tests. Keep Node's test concurrency at one until the shared SQLite/temp-directory/network assumptions are audited; raising concurrency blindly can create flaky resource contention.
 3. `npm run test:ui` — Playwright browser suites on Chromium, Firefox and WebKit. Existing feature-specific suites remain the source of truth for their own controls and flows. The deep responsive reflow test adds a distinct stress case (long tokens/URLs, mixed RTL/LTR text, tables/code, eight viewport profiles and 200% text scaling) rather than repeating feature assertions.
-4. Production dependency audit — `npm audit --omit=dev --audit-level=high`.
+4. Production dependency audit — `npm audit --omit=dev --audit-level=moderate`.
 
 ## Safe CI efficiency improvements
 
