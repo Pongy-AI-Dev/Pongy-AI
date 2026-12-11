@@ -46,3 +46,7 @@ Verification record: 2026-12-11. This report separates repository/CI evidence fr
 - Customer-managed WAF/CAPTCHA/ASN/country controls; the domain's DNS/CDN account is not under project control.
 
 Successful automated checks are evidence for the tested paths only. They are not a guarantee that the software is bug-free, an SLA, a security certification or a substitute for real-device testing.
+
+## Versioning rule
+
+The release line remains pinned to 0.29.5 until a separately reviewed version change updates the package metadata, native metadata, public download links, release notes, checksums and regression tests together. Cache-busting tokens are treated as active release metadata, not historical release records.
