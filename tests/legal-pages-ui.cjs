@@ -9,7 +9,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
  const server=await new Promise(r=>{const s=rt.app.listen(0,'127.0.0.1',()=>r(s));});
  const base='http://127.0.0.1:'+server.address().port,browser=await launchBrowser();
  let checks=0;
- const pages=['privacy','terms','about','copyright','security','support'];
+ const pages=['privacy','terms','about','copyright','security','support','guide'];
  try{
   for(const width of [320,390,1280]){
    const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width,height:844}});
@@ -23,6 +23,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
      checks++;
      if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))throw Error(name+' overflows at '+width);
      checks++;
+     if(!await page.locator('a[href="/guide"]').first().isVisible())throw Error(name+' is missing the guide link');
      checks++;
      await page.locator('a[href="/terms"]').first().click();
      if(!page.url().endsWith('/terms'))throw Error(name+' cannot navigate to terms');
