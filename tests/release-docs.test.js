@@ -18,6 +18,9 @@ test('web release advances while native installers retain their packaged version
   const releases = fs.readFileSync('RELEASES.md', 'utf8');
   const changes = fs.readFileSync('CHANGELOG.md', 'utf8');
   const downloads = JSON.parse(fs.readFileSync('public/downloads/releases.json', 'utf8'));
+  const indexHtml = fs.readFileSync('public/index.html', 'utf8');
+  const reminderWorker = fs.readFileSync('public/reminder-sw.js', 'utf8');
+  const smartPcActions = fs.readFileSync('native/windows/smart-pc-actions.h', 'utf8');
 
   assert.equal(version, '0.29.5');
   assert(readme.includes('Windows MSI 0.29.5 (unsigned)'));
@@ -27,6 +30,10 @@ test('web release advances while native installers retain their packaged version
   assert(changes.includes(version));
   assert(changes.split('\n').find(line => line.startsWith('## ')).startsWith('## ' + version + ' '));
   assert.equal(downloads.version, '0.29.5');
+  assert(indexHtml.includes('/extensions/Pongy-Wake-Focus-0.29.5.zip'));
+  assert(!/(?:[?&]v=)(?:0\\.29\\.[0-4]|0\\.30\\.4)/.test(indexHtml));
+  assert(reminderWorker.includes('pongy-public-shell-0.29.5-recovery1'));
+  assert(smartPcActions.includes('PongySmartPC/0.29.5'));
   assert.deepEqual(Object.keys(downloads.files).sort(), ['android', 'pongx', 'windows']);
 
   for (const platform of ['windows', 'android', 'pongx']) {
@@ -59,7 +66,7 @@ test('older release history and patch documents remain available', () => {
 });
 
 test('voice activation offers the current extension ZIP matching every source file', async () => {
-  const extensionVersion = '0.29.4';
+  const extensionVersion = '0.29.5';
   const file = 'public/extensions/Pongy-Wake-Focus-' + extensionVersion + '.zip';
   const html = fs.readFileSync('public/index.html', 'utf8');
 
