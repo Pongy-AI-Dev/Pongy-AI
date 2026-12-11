@@ -14,14 +14,14 @@ Helmet security headers/CSP, bounded JSON bodies, Node HTTP timeouts, route-spec
 
 | Area | Evidence/status | Required action |
 |---|---|---|
-| DDoS/WAF | Active edge WAF is not proven by repository source | DNS owner must proxy hostname and enable managed WAF/DDoS rules |
+| Platform DDoS | Render automatically routes public web-service traffic through its edge DDoS protection; network-layer floods are filtered and high-volume HTTP floods receive heuristic filtering | No DNS ownership or user-side proxy change is required for this baseline protection. It does not provide user-managed WAF rules or guarantee blocking targeted, legitimate-looking API abuse. Keep application rate limits and abuse controls enabled. |
 | Shared quotas | Express counters are process-local | Configure shared Redis-compatible rate-limit store before multiple replicas |
 | Trusted proxy | Configurable; Render defaults to one hop | Verify actual proxy chain; never trust arbitrary forwarded headers |
 | Durable storage | Render Free filesystem is ephemeral | Keep encrypted backups off-instance and test restoration |
 | Monitoring | Health endpoint exists; full alerting unverified | Configure latency/error/CPU/memory/disk alerts and incident contact |
 | Audit | Independent review not evidenced | Arrange external security review before certification claims |
 
-Do not claim active Cloudflare/WAF, Redis quotas, multi-region failover, tested RTO/RPO or certification until configuration and evidence exist.
+Render platform DDoS protection is documented for public web services and is automatic; do not imply that Pongy owns or configures that edge network. Do not claim a user-managed WAF/custom edge rules, shared Redis quotas before configuration, multi-region failover, tested RTO/RPO or certification without evidence.
 
 ## Release gate
 
