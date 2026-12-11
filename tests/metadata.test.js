@@ -24,7 +24,7 @@ test('canonical and preview image use the public HTTPS hostname',()=>{
  assert.equal(attr('meta',{property:'og:url'},'content'),'https://pongy-ai.devs.surf/');
  assert.equal(image,'https://pongy-ai.devs.surf/favicon.png');
  assert.equal(attr('meta',{name:'twitter:image'},'content'),image);
- assert.equal(attr('meta',{property:'og:type},'content'),'website');
+ assert.equal(attr('meta',{property:'og:type'},'content'),'website');
  assert.equal(attr('meta',{property:'og:title'},'content'),'Pongy AI — персональный помощник');
  assert.equal(attr('meta',{name:'twitter:title'},'content'),'Pongy AI — персональный помощник');
  assert.equal(attr('meta',{property:'og:image:alt'},'content'),'Логотип Pongy AI');
