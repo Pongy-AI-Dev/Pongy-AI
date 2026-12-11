@@ -29,9 +29,8 @@ Do not include passwords, API keys, access tokens, private user data, or product
 
 Pongy AI is hosted on Render. Render provides managed edge DDoS mitigation for public web services, including Free services. This platform protection does not require the application owner to control DNS or configure a separate Cloudflare account. It is not a guarantee against every targeted application-layer request.
 
-Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), and [incident response](docs/operations/INCIDENT-RESPONSE.md), and [production monitoring](docs/operations/PRODUCTION-MONITORING.md). These separate source-level controls from infrastructure actions requiring operator access.
+Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), [incident response](docs/operations/INCIDENT-RESPONSE.md), and [production monitoring](docs/operations/PRODUCTION-MONITORING.md). These separate source-level controls from infrastructure actions requiring operator access.
 
-The application applies layered origin-side safeguards: per-IP Express rate limits, stricter limits for authentication, mail, AI chat, billing, uploads, speech and camera routes; per-account AI concurrency limits; bounded upload concurrency and cleanup; JSON body-size limits; and bounded Node.js HTTP header, request and keep-alive timeouts.
 Pongy applies layered origin-side controls: per-IP global and route-specific Express rate limits (including authentication, email, AI, uploads, speech, camera, billing, MCP and OpenAI-compatible routes); account-scoped AI request/concurrency quotas; bounded upload and processing concurrency; request, JSON-body and upload-size limits with cleanup; origin/CSRF checks; Helmet/CSP security headers; and Node.js HTTP header, request and keep-alive timeouts.
 
 The project supports shared rate-limit counters through Render Key Value (Valkey/Redis-compatible) or Upstash REST. With REDIS_URL configured, counters are shared across app instances. If the shared store fails, requests fall back to local per-instance counters and the service remains available. During that fallback, quotas are no longer global. If no shared backend is configured, rate-limit counters use process-local memory and protect only the current running instance. The free Key Value instance is ephemeral and is suitable only for short-lived counters; do not store user content, sessions, refresh tokens, purchases or other durable data in it.
@@ -45,3 +44,13 @@ Before scaling beyond one instance, verify that every instance uses the same sha
 Security statements must describe controls that are implemented and tested, not absolute outcomes. Pongy AI is not end-to-end encrypted: the server processes authenticated content and sends selected prompts or files to the configured AI provider when a feature requires it. Cloud-history encryption at rest does not mean that the application server or the AI provider cannot process the content. Provider retention and training policies vary by provider and account plan.
 
 The automated suite covers important authorization, account-isolation, authentication, input-validation, encryption and failure-handling paths. Passing CI is not a penetration test, independent security audit, disaster-recovery exercise or proof of capacity under attack. Report vulnerabilities privately using the channel above.
+
+## 0.29.5 production verification notes
+
+- The production service is on Render Free with one instance. Render-managed edge DDoS mitigation is provided by the platform; customer-managed WAF, CAPTCHA, country/ASN rules and DNS/CDN policy are not configured by this project.
+- Shared Redis-compatible counters are configured for the production service. If the shared backend becomes unavailable, the application falls back to local per-instance counters; global quota enforcement is then temporarily reduced. Free Key Value is ephemeral and is used only for short-lived counters.
+- The production health workflow probes the Render origin and configured custom hostname every 15 minutes. It is an automated health/issue monitor, not an on-call pager or SLA.
+- Firestore snapshot restore and subsequent snapshot creation were observed in production logs. Render Free local storage remains ephemeral; the snapshot interval leaves a non-zero recovery-point window.
+- A green CI run does not replace physical-device testing, interactive OAuth, multi-instance Redis consistency testing, isolated disaster-recovery drills or an independent security audit.
+
+See the [0.29.5 verification report](docs/releases/TEST-0.29.5.md) and [production monitoring runbook](docs/operations/PRODUCTION-MONITORING.md).
