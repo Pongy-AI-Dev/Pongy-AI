@@ -24,13 +24,25 @@ Do not include passwords, API keys, access tokens, private user data, or product
 
 ## Availability and DDoS protection
 
+<<<<<<< HEAD
 Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), and [incident response](docs/operations/INCIDENT-RESPONSE.md). These separate source-level controls from infrastructure actions requiring operator access.
 
 
 The application has layered origin-side safeguards: per-IP Express rate limits, stricter limits for authentication, mail, AI chat, billing, uploads, speech and camera routes; per-account AI concurrency limits; bounded upload concurrency and cleanup; JSON body-size limits; and bounded Node.js HTTP header, request and keep-alive timeouts.
+=======
+Pongy AI is hosted on Render. Render documents automatic DDoS protection for every public web service, including Free services, through its managed edge network. This protection does not require the application owner to control DNS or configure a separate Cloudflare account. Render describes network-layer (L3/L4) filtering and heuristic mitigation for large, obvious HTTP floods. This is not a guarantee against every targeted application-layer request.
+>>>>>>> 42165e2 (Add Render Valkey shared rate limits and origin safeguards)
 
-The built-in rate-limit counters use process-local memory. They protect a single running instance, but are not a shared quota across multiple Render instances. Do not treat them as network-layer DDoS protection.
+Pongy also applies origin-side controls: per-IP global and route-specific rate limits; stricter limits for authentication, email, AI, uploads, speech, camera, billing, MCP and OpenAI-compatible routes; account-scoped AI request limits; request-body and upload-size bounds; bounded concurrency; origin/CSRF checks; Helmet security headers; and Node.js HTTP header, request and keep-alive timeouts.
 
-For production, place the public DNS hostname behind Cloudflare (proxied DNS), keep its DDoS protection and managed WAF rules enabled, and add conservative rate-limiting rules for expensive POST endpoints such as `/api/chat`, `/v1/chat/completions`, `/mcp`, authentication and upload routes. Tune edge thresholds against real traffic and shared-IP users; do not cache authenticated `/api/*` or `/auth/*` responses. Verify the trusted proxy hop count before setting `TRUST_PROXY`; never trust arbitrary client-supplied forwarding headers.
+The project supports shared rate-limit counters through Render Key Value (Valkey/Redis-compatible) or Upstash REST. With REDIS_URL configured, counters are shared across app instances. If the shared store fails, requests fall back to local per-instance counters and the service remains available. During that fallback, quotas are no longer global. The free Key Value instance is ephemeral and is suitable only for short-lived counters; do not store user content, sessions, refresh tokens, purchases or other durable data in it.
 
-Before scaling Pongy beyond one application instance, configure a shared Redis-compatible rate-limit store and verify that all replicas use the same counters. Cloudflare/WAF, shared counters and Render infrastructure settings require explicit account-level configuration; source-code changes alone cannot enable them. Validate protection using controlled staging traffic only.
+Render's built-in DDoS protection is not the same as a customer-managed WAF. Custom WAF rules, CAPTCHA/bot challenges, country/ASN blocks and customer-configured edge rate limits require control of the DNS/CDN account serving the hostname. They cannot be activated by a repository change. Do not claim that such customer-managed controls are enabled unless the authorized domain owner has configured and verified them. The Render onrender.com origin hostname remains publicly reachable, so Pongy's own protections must remain active regardless of which hostname a request uses.
+
+Before scaling beyond one instance, verify that every instance uses the same shared counter store and that fallback alerts are monitored. Run load tests against a dedicated staging service only. Measure request rate, p95/p99 latency, status codes, CPU, memory, connection counts and behavior during Redis failure. Never run an unbounded load test against production. Render Free services and free Key Value have availability and persistence limitations; do not promise an SLA or zero downtime on that plan.
+
+## Security guarantees and limitations
+
+Security statements must describe controls that are implemented and tested, not absolute outcomes. Pongy AI is not end-to-end encrypted: the server processes authenticated content and sends selected prompts or files to the configured AI provider when a feature requires it. Cloud-history encryption at rest does not mean that the application server or the AI provider cannot process the content. Provider retention and training policies vary by provider and account plan.
+
+The automated suite covers important authorization, account-isolation, authentication, input-validation, encryption and failure-handling paths. Passing CI is not a penetration test, independent security audit, disaster-recovery exercise or proof of capacity under attack. Report vulnerabilities privately using the channel above.
