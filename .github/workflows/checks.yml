@@ -22,6 +22,8 @@ jobs:
           node-version: '22'
       - name: Check project files and syntax
         run: node tests/project-check.cjs
+      - name: Verify release manifest SHA-256
+        run: npm run check:release
   security:
     name: Dependency audit
     runs-on: ubuntu-24.04
