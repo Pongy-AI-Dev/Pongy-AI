@@ -179,7 +179,7 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
  let rateLimitSequence=0;
  const createRateLimiter=options=>{
   const store=config.rateLimitRedisUrl&&config.rateLimitRedisToken?createRedisRateLimitStore({url:config.rateLimitRedisUrl,token:config.rateLimitRedisToken,fetchImpl,keySecret:config.sessionSecret,prefix:'route-'+(++rateLimitSequence)}):undefined;
-  const limiter=createRateLimiter({...options,...(store?{store}:{})});
+  const limiter=rateLimit({...options,...(store?{store}:{})});
   return (req,res,next)=>limiter(req,res,error=>{
    if(error){console.error('[rate-limit] shared store unavailable');return res.status(503).json({error:'Защита запросов временно недоступна. Повторите попытку позже.',code:'RATE_LIMIT_STORE_UNAVAILABLE'});}
    next();
