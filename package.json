@@ -61,7 +61,8 @@
     "playwright": "^1.64.0"
   },
   "overrides": {
-    "image-size": "2.0.3"
+    "image-size": "2.0.3",
+    "css-what": "8.1.0"
   },
   "allowScripts": {
     "better-sqlite3@13.0.3": true
