@@ -21,7 +21,8 @@
     "benchmark:publish": "node benchmark/publish-results.mjs",
     "benchmark:import": "node benchmark/external-suite.mjs --import",
     "benchmark:external": "node benchmark/external-suite.mjs --run",
-    "benchmark:health": "node benchmark/provider-health.mjs"
+    "benchmark:health": "node benchmark/provider-health.mjs",
+    "load:staging": "node scripts/staging-health-load.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
