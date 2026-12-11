@@ -35,6 +35,10 @@ test('web release advances while native installers retain their packaged version
   const security = fs.readFileSync('SECURITY.md', 'utf8');
   assert(security.includes('0.29.5'));
   assert(security.includes('Render Free'));
+  const encryptionGuide = fs.readFileSync('docs/guides/SECURITY-ENCRYPTION.md', 'utf8');
+  assert(encryptionGuide.includes('pongySystem/pongyHistoryEncryptionKey'));
+  assert(encryptionGuide.includes('FIRESTORE_BACKUP_ENCRYPTION_KEY'));
+  assert(encryptionGuide.includes('not end-to-end encryption'));
   assert(fs.readFileSync('docs/releases/TEST-0.29.5.md', 'utf8').includes('48857831843'));
   assert(releases.includes('Windows MSI: **0.29.5**'));
   assert(releases.includes('Android APK: **0.29.5**'));
