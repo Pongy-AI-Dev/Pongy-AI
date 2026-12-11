@@ -46,6 +46,8 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run check
+      - name: Verify release artifacts and SHA-256 manifest
+        run: npm run check:release
       - name: Unit and integration tests
         shell: bash
         run: |
