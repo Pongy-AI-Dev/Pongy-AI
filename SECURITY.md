@@ -1,13 +1,16 @@
 # Security Policy
 
+Current project release: **0.29.5**. This policy describes the current release line; it is not a security certification or an independent penetration-test report.
+
 ## Supported Versions
 
 Security fixes are provided for the latest supported Pongy AI release line.
 
 | Version | Supported |
 | --- | --- |
-| 0.29.x | Yes (current release line) |
-| Older versions | No; upgrade to the latest release |
+| **0.29.5** | **Yes — current release** |
+| 0.29.x (other patch releases) | Upgrade to 0.29.5 for current fixes |
+| Older versions | No; upgrade to 0.29.5 |
 
 ## Reporting a Vulnerability
 
