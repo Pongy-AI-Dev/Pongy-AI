@@ -8,7 +8,7 @@ Cloud chat history is encrypted before Firestore storage using AES-256-GCM, with
 
 ## Source-level controls
 
-Helmet security headers/CSP, bounded JSON bodies, Node HTTP timeouts, route-specific Express rate limits, per-account AI concurrency limits, bounded upload processing, account-scoped access, moderation/appeals, encrypted cloud history and configured encrypted snapshots are present in the application. These controls do not replace edge filtering, monitoring, restore drills or independent review.
+Helmet security headers/CSP, bounded JSON bodies, Node HTTP timeouts, route-specific Express rate limits, per-account AI concurrency limits, bounded upload processing, account-scoped access, moderation/appeals, encrypted cloud history and configured encrypted snapshots are present in the application. These controls do not replace edge filtering, monitoring, restore drills or independent review. See the [production monitor](PRODUCTION-MONITORING.md), [backup runbook](FIRESTORE-SQLITE-BACKUP.md) and [incident response](INCIDENT-RESPONSE.md).
 
 High-signal request diagnostics cover server errors, rate-limit and oversized-request responses, authentication failures, and requests taking at least one second. They contain the method, coarse route group, status, duration and a validated CF-Ray ID when present; they exclude query strings, request bodies, client IPs and arbitrary header values. This supports correlation with Render without adding user content to routine request logs.
 
@@ -17,10 +17,10 @@ High-signal request diagnostics cover server errors, rate-limit and oversized-re
 | Area | Evidence/status | Required action |
 |---|---|---|
 | Platform DDoS | Render automatically routes public web-service traffic through its edge DDoS protection; network-layer floods are filtered and high-volume HTTP floods receive heuristic filtering | No DNS ownership or user-side proxy change is required for this baseline protection. It does not provide user-managed WAF rules or guarantee blocking targeted, legitimate-looking API abuse. Keep application rate limits and abuse controls enabled. |
-| Shared quotas | Express counters are process-local | Configure shared Redis-compatible rate-limit store before multiple replicas |
+| Shared quotas | Redis/Valkey shared-counter implementation and two-instance tests are present; production activation is pending a private REDIS_URL reference and live verification | Link the existing Render Key Value store and verify counters/fallback logs before scaling replicas |
 | Trusted proxy | Configurable; Render defaults to one hop | Verify actual proxy chain; never trust arbitrary forwarded headers |
 | Durable storage | Render Free filesystem is ephemeral | Keep encrypted backups off-instance and test restoration |
-| Monitoring | Health endpoint exists; full alerting unverified | Configure latency/error/CPU/memory/disk alerts and incident contact |
+| Monitoring | GitHub Actions polls both production health endpoints every 15 minutes and opens one incident issue on failure; Render HTTP latency/request metrics are not currently exposed in the retrieved metrics | Validate the first scheduled run and GitHub notifications; use an external pager if on-call paging is required |
 | Audit | Independent review not evidenced | Arrange external security review before certification claims |
 
 Render platform DDoS protection is documented for public web services and is automatic; do not imply that Pongy owns or configures that edge network. Do not claim a user-managed WAF/custom edge rules, shared Redis quotas before configuration, multi-region failover, tested RTO/RPO or certification without evidence.

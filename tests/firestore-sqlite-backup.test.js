@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {loadConfig} from '../lib/config.js';
@@ -129,4 +129,34 @@ test('persistent history key is encrypted in Firestore and reused across instanc
  assert.equal(reused.created,false);assert.equal(reused.key,original);
  await assert.rejects(second.loadOrCreateHistoryEncryptionKey('different-explicit-history-key-'.repeat(2),{explicit:true}),/does not match/);
  await assert.rejects(new FirestoreSqliteBackup({...options,encryptionKey:'wrong-wrapping-key-'.repeat(3)}).loadOrCreateHistoryEncryptionKey(original),/cannot be decrypted/);
+});
+
+test('periodic backup logs success only after the uploaded snapshot decrypts and verifies',async()=>{
+ const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3)});
+ const uploaded={id:'sqliteBackup-1770000000000-abcdef123456',bytes:4096,parts:1},verified={id:uploaded.id,bytes:Buffer.from('SQLite format 3\0fixture')};
+ let downloads=0;
+ backup.backupDatabase=async()=>uploaded;
+ backup.downloadLatest=async()=>{downloads++;return verified;};
+ let resolveSuccess,rejectError;
+ const completed=new Promise((resolve,reject)=>{resolveSuccess=resolve;rejectError=reject;});
+ backup.start({}, {intervalMs:3600000,onSuccess:resolveSuccess,onError:rejectError});
+ try{
+  const result=await completed;
+  assert.equal(downloads,1);
+  assert.deepEqual(result,{...uploaded,verified:true});
+ }finally{backup.stop();}
+});
+
+test('periodic backup reports verification failure instead of claiming an unverified upload',async()=>{
+ const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3)});
+ backup.backupDatabase=async()=>({id:'sqliteBackup-1770000000000-abcdef123456',bytes:4096,parts:1});
+ backup.downloadLatest=async()=>({id:'sqliteBackup-1770000000001-abcdef123456',bytes:Buffer.from('SQLite format 3\0fixture')});
+ let resolveError;
+ const failed=new Promise(resolve=>{resolveError=resolve;});
+ backup.start({}, {intervalMs:3600000,onError:resolveError,onSuccess:()=>assert.fail('Unverified snapshot must not be reported as successful')});
+ try{
+  const error=await failed;
+  assert.equal(error.code,'FIRESTORE_BACKUP_VERIFY_FAILED');
+  assert.equal(error.stage,'snapshot_verify');
+ }finally{backup.stop();}
 });
