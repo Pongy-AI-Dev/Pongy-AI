@@ -522,11 +522,11 @@
     var b = document.createElement("button");
     b.id = "notificationsBtn";
     b.type = "button";
-    b.className = "icon-btn";
+    b.className = "tb-btn";
     b.hidden = true;
     b.innerHTML = icons.bell;
     b.onclick = () => (opened ? close() : open());
-    $("newChatBtn").before(b);
+    $("topbar").querySelector(".tb-actions").append(b);
     var modal = document.createElement("div");
     modal.id = "notificationsModal";
     modal.className = "notification-popover";
