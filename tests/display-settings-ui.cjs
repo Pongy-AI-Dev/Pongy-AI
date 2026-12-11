@@ -24,6 +24,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   await toggle(page,'largeIcons',true);check(await page.evaluate(()=>PongyDisplay.large()),'large icons did not apply');
   await page.locator('#closeSettings').click();await page.locator('#menuBtn').click();
   check(await page.locator('#notificationsBtn').evaluate(el=>el.getBoundingClientRect().width>=44),'large notification target is too small');
+  if(await page.locator('#sidebar').evaluate(el=>el.classList.contains('open')))await page.locator('#overlay').click({position:{x:740,y:100}});
   const iconCenter=await page.locator('#notificationsBtn svg').evaluate(el=>{const r=el.getBoundingClientRect(),b=el.closest('button').getBoundingClientRect();return {x:r.x+r.width/2-b.x,y:r.y+r.height/2-b.y};});await page.locator('#notificationsBtn').hover();await page.waitForTimeout(300);check(await page.locator('#notificationsBtn svg').evaluate((el,before)=>{const r=el.getBoundingClientRect(),b=el.closest('button').getBoundingClientRect();return Math.abs(r.x+r.width/2-b.x-before.x)<.2&&Math.abs(r.y+r.height/2-b.y-before.y)<.2;},iconCenter),'large icon drifted away from center on hover');
   await page.locator('#notificationsBtn').click();await page.evaluate(()=>{PongyReminders.enablePush=async()=>false;});
   check(await page.locator('#enableNotifications').isVisible(),'permission prompt missing before grant');await page.locator('#enableNotifications').click();
