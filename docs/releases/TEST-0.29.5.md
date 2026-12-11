@@ -1,6 +1,6 @@
 # Pongy AI 0.29.5 — release verification
 
-Verification record: 2026-12-11. This report separates repository/CI evidence from checks that still require real devices or external accounts.
+Verification record: 2026-12-11. PR #62 CI run `48857831843` completed successfully across the required jobs. This report separates repository/CI evidence from checks that still require real devices or external accounts.
 
 ## Version matrix
 
@@ -31,8 +31,9 @@ Verification record: 2026-12-11. This report separates repository/CI evidence fr
 
 - Release documentation and artifact integrity tests verify version strings, package IDs, file names, byte counts and SHA-256 digests.
 - The extension test verifies every ZIP entry against the matching source file and checks the extension's minimal permissions and allowed origin.
-- Earlier CI for the production line passed dependency audit, unit/integration tests, Chromium, Firefox, WebKit and deep browser account-isolation checks.
+- PR #62 CI run `48857831843` completed with success for files/syntax, dependency audit, unit/integration, Chromium, Firefox, WebKit and deep browser account-isolation checks.
 - Production health endpoints returned HTTP 200; the 15-minute GitHub Actions monitor successfully probed both the Render origin and configured custom hostname.
+- Staging GET-only `/healthz` load test completed 84 requests with concurrency up to 5, all HTTP 200 and 0% errors; p95 during the five-client soak was about 366 ms. This does not establish AI/API capacity or multi-instance quota consistency.
 - A verified Firestore snapshot was restored on startup and a subsequent snapshot was created. Render Free local storage remains ephemeral and the five-minute snapshot interval is not zero-data-loss protection.
 
 ## Not yet independently verified
