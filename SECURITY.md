@@ -24,18 +24,14 @@ Do not include passwords, API keys, access tokens, private user data, or product
 
 ## Availability and DDoS protection
 
-<<<<<<< HEAD
+Pongy AI is hosted on Render. Render provides managed edge DDoS mitigation for public web services, including Free services. This platform protection does not require the application owner to control DNS or configure a separate Cloudflare account. It is not a guarantee against every targeted application-layer request.
+
 Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), and [incident response](docs/operations/INCIDENT-RESPONSE.md). These separate source-level controls from infrastructure actions requiring operator access.
 
-
-The application has layered origin-side safeguards: per-IP Express rate limits, stricter limits for authentication, mail, AI chat, billing, uploads, speech and camera routes; per-account AI concurrency limits; bounded upload concurrency and cleanup; JSON body-size limits; and bounded Node.js HTTP header, request and keep-alive timeouts.
-=======
-Pongy AI is hosted on Render. Render documents automatic DDoS protection for every public web service, including Free services, through its managed edge network. This protection does not require the application owner to control DNS or configure a separate Cloudflare account. Render describes network-layer (L3/L4) filtering and heuristic mitigation for large, obvious HTTP floods. This is not a guarantee against every targeted application-layer request.
->>>>>>> 42165e2 (Add Render Valkey shared rate limits and origin safeguards)
-
+The application applies layered origin-side safeguards: per-IP Express rate limits, stricter limits for authentication, mail, AI chat, billing, uploads, speech and camera routes; per-account AI concurrency limits; bounded upload concurrency and cleanup; JSON body-size limits; and bounded Node.js HTTP header, request and keep-alive timeouts.
 Pongy also applies origin-side controls: per-IP global and route-specific rate limits; stricter limits for authentication, email, AI, uploads, speech, camera, billing, MCP and OpenAI-compatible routes; account-scoped AI request limits; request-body and upload-size bounds; bounded concurrency; origin/CSRF checks; Helmet security headers; and Node.js HTTP header, request and keep-alive timeouts.
 
-The project supports shared rate-limit counters through Render Key Value (Valkey/Redis-compatible) or Upstash REST. With REDIS_URL configured, counters are shared across app instances. If the shared store fails, requests fall back to local per-instance counters and the service remains available. During that fallback, quotas are no longer global. The free Key Value instance is ephemeral and is suitable only for short-lived counters; do not store user content, sessions, refresh tokens, purchases or other durable data in it.
+The project supports shared rate-limit counters through Render Key Value (Valkey/Redis-compatible) or Upstash REST. With REDIS_URL configured, counters are shared across app instances. If the shared store fails, requests fall back to local per-instance counters and the service remains available. During that fallback, quotas are no longer global. If no shared backend is configured, rate-limit counters use process-local memory and protect only the current running instance. The free Key Value instance is ephemeral and is suitable only for short-lived counters; do not store user content, sessions, refresh tokens, purchases or other durable data in it.
 
 Render's built-in DDoS protection is not the same as a customer-managed WAF. Custom WAF rules, CAPTCHA/bot challenges, country/ASN blocks and customer-configured edge rate limits require control of the DNS/CDN account serving the hostname. They cannot be activated by a repository change. Do not claim that such customer-managed controls are enabled unless the authorized domain owner has configured and verified them. The Render onrender.com origin hostname remains publicly reachable, so Pongy's own protections must remain active regardless of which hostname a request uses.
 

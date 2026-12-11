@@ -7,6 +7,7 @@ import {RedisRestRateLimitStore,RenderRedisRateLimitStore,createRenderRedisConne
 import {loadConfig} from '../lib/config.js';
 import {createApp} from '../server.js';
 import jwt from 'jsonwebtoken';
+import crypto from 'node:crypto';
 
 const response=(result,status=200)=>({ok:status>=200&&status<300,status,json:async()=>result});
 
@@ -133,6 +134,10 @@ test('authenticated AI account quota is shared across routes and changing IP add
  const runtime=createApp({config});
  const userId=runtime.db.prepare('INSERT INTO users(email,password,email_verified) VALUES(?,?,1)').run('account-limit@example.test','fixture-password').lastInsertRowid;
  const token=jwt.sign({id:userId,v:0},config.jwtSecret,{algorithm:'HS256',issuer:'pongy-server',audience:'pongy-web',expiresIn:'1h'});
+ const apiToken='pongy_api_'+'A'.repeat(43),mcpToken='pongy_'+'B'.repeat(43);
+ const apiHash=crypto.createHash('sha256').update(apiToken).digest('hex'),mcpHash=crypto.createHash('sha256').update(mcpToken).digest('hex');
+ runtime.db.prepare('INSERT INTO api_keys(user_id,token_hash,created_at) VALUES(?,?,?)').run(userId,apiHash,Date.now());
+ runtime.db.prepare('INSERT INTO mcp_tokens(user_id,token_hash,created_at) VALUES(?,?,?)').run(userId,mcpHash,Date.now());
  const server=await new Promise(resolve=>{const instance=runtime.app.listen(0,'127.0.0.1',()=>resolve(instance));});
  try{
   const origin='http://127.0.0.1:'+server.address().port;
@@ -151,6 +156,20 @@ test('authenticated AI account quota is shared across routes and changing IP add
   });
   assert.equal(limited.status,429);
   assert.equal((await limited.json()).code,'ACCOUNT_AI_RATE_LIMIT');
+  const externalApiLimited=await fetch(origin+'/v1/chat/completions',{
+   method:'POST',
+   headers:{Authorization:'Bearer '+apiToken,'Content-Type':'application/json','X-Forwarded-For':'198.51.100.251'},
+   body:JSON.stringify({messages:[]})
+  });
+  assert.equal(externalApiLimited.status,429,'OpenAI-compatible API must share the same per-account AI budget');
+  assert.equal((await externalApiLimited.json()).code,'ACCOUNT_AI_RATE_LIMIT');
+  const mcpLimited=await fetch(origin+'/mcp',{
+   method:'POST',
+   headers:{Authorization:'Bearer '+mcpToken,'Content-Type':'application/json','X-Forwarded-For':'198.51.100.252'},
+   body:JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2024-11-05',capabilities:{},clientInfo:{name:'rate-limit-test',version:'1.0'}}})
+  });
+  assert.equal(mcpLimited.status,429,'MCP must share the same per-account AI budget');
+  assert.equal((await mcpLimited.json()).code,'ACCOUNT_AI_RATE_LIMIT');
  }finally{
   server.closeAllConnections?.();
   await new Promise(resolve=>server.close(resolve));
