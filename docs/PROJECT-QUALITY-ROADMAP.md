@@ -1,5 +1,22 @@
 # Pongy AI — единый план качества и выпуска
-## Текущая сверка главного плана — 09.12.2026
+
+## Текущая сверка главного плана — 11.12.2026
+
+- **Версия:** package.json, package-lock.json и актуальные release docs указывают 0.29.5. PongX остаётся отдельным продуктом версии 0.1.1. Новая версия выше 0.29.5 не создаётся; GitHub Release не публиковался.
+- **Документация:** PR #62 выравнивает README, CHANGELOG, RELEASES, SECURITY, release notes, verification report и MANIFEST.sha256. Предыдущие релизы и patch-документы сохраняются как история.
+- **PR #59 и #60:** объединены. #59 содержит документы безопасности/поддержки, UI и operational runbooks; #60 добавляет общий Redis/Valkey rate-limit store, проверку резервных копий и production health monitor.
+- **PR #61:** остаётся на HOLD. Windows MSI unsigned; без доверенного Authenticode-сертификата его нельзя публиковать как подписанный установщик. Новые Android signing secrets GitHub Actions отсутствуют; нельзя подменять их фиктивными значениями или менять ключ.
+- **PR #62:** полный CI run `48857831843` завершился success: files/syntax, dependency audit, unit/integration, Chromium, Firefox, WebKit и deep browser isolation. Документные follow-up изменения требуют повторного CI перед merge.
+- **Production:** commit `c433acc8182fd24f73c0e7401232bb594ad8ae39` находится в live deploy. Render Free, Frankfurt, один instance. `/healthz` на origin и custom hostname возвращал HTTP 200; production monitor проверил оба адреса успешно.
+- **Rate limits:** production использует Render Key Value через `REDIS_URL`. После deploy в проверенных логах не было сообщения о fallback на local counters. Staging smoke не показал Redis fallback, но согласованность счётчиков между несколькими экземплярами ещё не проверена.
+- **Backups:** startup восстановил ранее проверенный зашифрованный Firestore SQLite snapshot (528384 bytes), затем верифицировал новый snapshot после read-back/decryption/SHA-256. Следующий периодический snapshot также создался. Это не заменяет восстановление в отдельную scratch-БД; Render Free filesystem эфемерна, интервал snapshot не гарантирует нулевую потерю данных.
+- **Staging:** GET-only `/healthz` smoke/load run — 84 запроса, concurrency до 5, все HTTP 200, 0% ошибок; p95 на soak около 366 ms. Это не нагрузочный тест AI, авторизации, загрузок или multi-instance quota.
+- **Monitoring:** GitHub Actions проверяет origin и custom hostname каждые 15 минут и создаёт/закрывает issue при сбое/восстановлении. Это не внешний pager, on-call или SLA.
+- **Security boundary:** Render-managed edge DDoS mitigation действует на публичном сервисе. Пользовательский домен не принадлежит проекту; customer-managed WAF/CAPTCHA, ASN/country blocks и DNS/CDN rules не заявлять как настроенные.
+- **Оставшиеся реальные проверки:** интерактивный GitHub OAuth; живой микрофон и Fish Audio TTS/STT; Smart PC E2E на целевой Windows; установка/обновление MSI/APK на физических устройствах; multi-instance Redis consistency; isolated disaster-recovery drill; independent security audit. Платёжный провайдер не настроен. Массовые/платные benchmark-прогоны не запускать без отдельной оценки стоимости и решения пользователя.
+- Ранее завершённые пользователем пункты (аудиораспознавание, форматы файлов, базовая синхронизация/история, модельные обновления и AI stability) не открывать повторно без свежего воспроизводимого дефекта.
+
+## Историческая сверка главного плана — 09.12.2026
 
 - Production: PR #46, #48 и #47 прошли полный CI и объединены. Render автоматически начал деплой commit `81fb4e9` после merge PR #47; на момент этой сверки сборка ещё выполняется, поэтому статус `live` и восстановление данных после этого deploy нужно подтвердить отдельно. Предыдущий deploy `37d5c6a` был `live`; при запуске он восстановил проверенный зашифрованный Firestore snapshot размером 528384 байта. Render Free по-прежнему использует эфемерную локальную файловую систему.
 - PR #46 — объединён: голосовые fallback/диагностика, исправления писем и напоминаний, полировка интерфейса и version/download UI. Полный CI был зелёным до merge.
