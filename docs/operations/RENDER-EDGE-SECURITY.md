@@ -59,3 +59,29 @@ The Render service's onrender.com hostname remains an additional public entry po
 - Verify cross-instance enforcement only after the web service has been connected to the shared store and at least two test instances have been exercised in staging.
 - Do not infer request capacity from a quiet period. CI tests prove the tested code paths, not the service's sustained capacity.
 - The current service uses Render Free. Free web services and free Key Value have important limitations and are not an appropriate basis for an uptime/SLA guarantee.
+
+
+## Controlled staging health check (11 December 2026)
+
+A read-only GET-only check was performed against the isolated Frankfurt staging service `pongy-security-staging.onrender.com`. It used the guarded `scripts/staging-health-load.mjs` runner, quick profile, 10-second ramp stages, a 30-second soak, and the script's hard stop conditions. No production host was targeted and no account, login, AI, upload, billing or write endpoints were exercised.
+
+The first ramp reached 20 clients and stopped automatically because p95 exceeded the 1,500 ms guardrail. All 303 requests in that run returned HTTP 200; no HTTP/network errors occurred.
+
+| Ramp concurrency | Requests | Error rate | p95 |
+|---:|---:|---:|---:|
+| 1 | 9 | 0% | 465 ms |
+| 2 | 18 | 0% | 409 ms |
+| 5 | 45 | 0% | 453 ms |
+| 10 | 81 | 0% | 927 ms |
+| 20 | 150 | 0% | 1,800 ms — automatic stop |
+
+A second run capped at 10 clients completed its 30-second soak:
+
+| Stage | Requests | Error rate | p95 | p99 |
+|---|---:|---:|---:|---:|
+| 10-client ramp | 83 | 0% | 774 ms | 846 ms |
+| 10-client soak | 247 | 0% | 777 ms | 1,159 ms |
+
+Render metrics during the check showed staging CPU peaking around 0.033 CPU units and memory around 100 MB. Render did not return HTTP request/latency series for this service in the queried interval. These are observations from one Free, single-instance staging service and a health-only workload; they are not a production capacity estimate, an AI/API load test, a DDoS simulation, an uptime/SLA guarantee, or evidence of cross-instance rate-limit sharing.
+
+The staging service has no production secrets, uses `MAINTENANCE_MODE=true`, and has no `REDIS_URL`. Consequently this check exercised the local per-instance limiter only; it did not exercise the newly provisioned Key Value backend. The Key Value resource is available in Frankfurt but production/staging shared-counter activation remains pending the internal connection URL being added securely as `REDIS_URL` to the intended service. Do not copy the staging test's results into a product capacity claim.
