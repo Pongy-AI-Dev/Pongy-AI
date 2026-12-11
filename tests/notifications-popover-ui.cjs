@@ -10,6 +10,10 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  try{
   await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#authEmail').fill('popover@example.test');await page.locator('#authPassword').fill('fixture-password');await page.locator('#authBtn').click();await page.waitForFunction(()=>!document.querySelector('#userInput').disabled);
+   await page.waitForFunction(()=>document.querySelector('#notificationsBtn')&&!document.querySelector('#notificationsBtn').hidden);
+   const bellPlacement=await page.evaluate(()=>{const bell=document.querySelector('#notificationsBtn'),actions=document.querySelector('#topbar .tb-actions'),share=document.querySelector('#shareBtn');if(!bell||!actions||!share)return null;const a=bell.getBoundingClientRect(),b=share.getBoundingClientRect();return {insideToolbar:bell.parentElement===actions,toolbarButton:bell.classList.contains('tb-btn'),centerDelta:Math.abs((a.top+a.height/2)-(b.top+b.height/2)),size:a.width};});
+   if(!bellPlacement?.insideToolbar||!bellPlacement.toolbarButton||bellPlacement.centerDelta>1.5||bellPlacement.size<36)throw Error('notification bell is not aligned in the top toolbar: '+JSON.stringify(bellPlacement));
+
   await page.locator('#notificationsBtn').click();await page.locator('#notificationsModal.open').waitFor();
   if(await page.locator('.notification-row').count()!==5)throw Error('initial notification list is not limited to five rows');
   await page.locator('#notificationsExpand').click();

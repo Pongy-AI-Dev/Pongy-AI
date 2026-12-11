@@ -130,7 +130,7 @@ html[data-theme=dark] .input-box{box-shadow:0 4px 18px rgba(0,0,0,.22),0 0 0 1px
 #footerText,.legal-links{color:var(--fg2);opacity:1}
 .appearance-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px}.appearance-font-preview{flex:0 0 auto;color:var(--fg2);font-size:15px;line-height:1.2;opacity:.9}
 .appearance-select-option:hover .appearance-font-preview,.appearance-select-option.active .appearance-font-preview{color:var(--fg)}
-@media(prefers-reduced-motion:no-preference){:where(.sb-btn,.tb-btn,.icon-btn,.chat-act,.appearance-select-trigger,.note-tool):hover svg{animation:icon-hover-arrive .34s cubic-bezier(.2,.8,.2,1) both}@keyframes icon-hover-arrive{0%{transform:translateY(1px) scale(.88);opacity:.65}65%{transform:translateY(-1px) scale(1.08);opacity:1}100%{transform:none;opacity:1}}}
+@media(prefers-reduced-motion:no-preference){:where(.sb-btn,.tb-btn,.icon-btn,.chat-act,.appearance-select-trigger,.note-tool):hover svg{transform-box:fill-box;transform-origin:center;animation:icon-hover-arrive .34s cubic-bezier(.2,.8,.2,1) both}@keyframes icon-hover-arrive{0%{transform:scale(.88);opacity:.65}65%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}}
 @media(prefers-reduced-motion:reduce){:where(.sb-btn,.tb-btn,.icon-btn,.chat-act,.appearance-select-trigger,.note-tool):hover svg{animation:none!important}}
 /* Winter palette: cool snow, evergreen, cranberry and warm gold. */
 @media(prefers-reduced-motion:no-preference){@keyframes winter-garland{to{background-position:200% 0}}}

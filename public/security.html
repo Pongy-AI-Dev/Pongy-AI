@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Безопасность и защита данных — Pongy AI</title>
+<link rel="stylesheet" href="/legal.css">
+<meta name="description" content="Как Pongy AI защищает аккаунты, историю и пользовательские данные.">
+</head>
+<body>
+<header><a href="/">Pongy AI</a><nav aria-label="Документы"><a href="/about">О сервисе</a><a href="/privacy">Конфиденциальность</a><a href="/terms">Условия</a><a href="/copyright">Авторские права</a><a href="/guide">Руководство</a></nav></header>
+<main>
+<h1>Безопасность и защита данных</h1>
+<p class="meta">Информация о действующих механизмах и их ограничениях · 11 декабря 2026 года</p>
+<p>Pongy AI использует несколько уровней защиты. Ни один интернет-сервис не может гарантировать абсолютную защиту от взломов, утечек, DDoS-атак или перебоев. Ниже описаны реальные меры, а не обещание полной неуязвимости.</p>
+<h2>Передача и хранение данных</h2>
+<ul>
+<li>Соединение с сайтом и API должно использовать HTTPS.</li>
+<li>Облачная история чатов шифруется на серверной стороне алгоритмом AES-256-GCM перед записью в Firestore. Для шифрования используются случайные векторы и проверка целостности данных.</li>
+<li>Доступ к пользовательским записям ограничивается аккаунтом Firebase UID; правила базы данных должны требовать аутентификацию и подтверждение адреса почты.</li>
+<li>Настроенные снимки SQLite для восстановления шифруются отдельно.</li>
+</ul>
+<h2>Что важно понимать</h2>
+<p>Pongy AI не использует сквозное шифрование (E2EE). Сервер расшифровывает историю для работы приложения и ответа на запрос. При использовании функций ИИ, речи, поиска и других подключений необходимые для выполнения запроса данные могут передаваться выбранному внешнему поставщику. Условия хранения и обработки у поставщиков различаются.</p>
+<p>Шифрование облачной истории не означает, что автоматически зашифрованы все локальные копии на устройстве, серверная SQLite-база, журналы, резервные копии или копии у внешних поставщиков. Эти хранилища имеют отдельные правила и сроки хранения.</p>
+<h2>Защита от злоупотреблений</h2>
+<p>В приложении используются заголовки безопасности, ограничения размера запросов, тайм-ауты, лимиты частоты обращений к отдельным функциям, ограничения параллельной обработки и проверки модерации. Они помогают снижать риск спама и перегрузки, но не заменяют защиту сетевого периметра.</p>
+<p>Внешняя WAF/анти-DDoS-защита зависит от конфигурации DNS, хостинга и сетевого провайдера. Мы не заявляем о наличии конкретного активного WAF или гарантированной пропускной способности без подтверждения соответствующих настроек.</p>
+<h2>Удаление данных и обращения</h2>
+<p>Чтобы запросить удаление аккаунта или данных, сообщить о проблеме безопасности или задать вопрос об обработке информации, напишите на <a href="mailto:pongy.support@gmail.com">pongy.support@gmail.com</a>. Не отправляйте пароли, коды входа, API-ключи или другие секреты. Подробности обработки, передачи и хранения приведены в <a href="/privacy">Политике конфиденциальности</a>.</p>
+<h2 lang="en">English summary</h2>
+<p lang="en">Pongy AI uses HTTPS, account-scoped access controls, AES-256-GCM server-side encryption for cloud chat history, encrypted configured snapshots, request limits and abuse-prevention checks. It is not end-to-end encrypted: the server processes chat content and may send content needed for a requested feature to the selected external provider. Local databases, browser copies, logs, backups and provider copies have separate protections and retention. Network-edge DDoS/WAF protection depends on infrastructure configuration and is not guaranteed by application code. No online service can promise absolute security or uninterrupted availability.</p>
+</main>
+<footer><a href="/privacy">Политика конфиденциальности</a><a href="/terms">Условия пользования</a><a href="/copyright">Авторские права</a><a href="mailto:pongy.support@gmail.com">Поддержка</a><a href="/">Вернуться в Pongy</a></footer>
+</body></html>
