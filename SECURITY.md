@@ -24,6 +24,9 @@ Do not include passwords, API keys, access tokens, private user data, or product
 
 ## Availability and DDoS protection
 
+Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), and [incident response](docs/operations/INCIDENT-RESPONSE.md). These separate source-level controls from infrastructure actions requiring operator access.
+
+
 The application has layered origin-side safeguards: per-IP Express rate limits, stricter limits for authentication, mail, AI chat, billing, uploads, speech and camera routes; per-account AI concurrency limits; bounded upload concurrency and cleanup; JSON body-size limits; and bounded Node.js HTTP header, request and keep-alive timeouts.
 
 The built-in rate-limit counters use process-local memory. They protect a single running instance, but are not a shared quota across multiple Render instances. Do not treat them as network-layer DDoS protection.
