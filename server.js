@@ -177,6 +177,23 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
  app.disable('x-powered-by');if(config.trustProxy!==false){if(!Number.isInteger(config.trustProxy)||config.trustProxy<1)throw new Error('TRUST_PROXY must be a trusted hop count');app.set('trust proxy',config.trustProxy);}
  app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'"],scriptSrcAttr:["'none'"],workerSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','blob:','https:'],connectSrc:["'self'",...config.allowedOrigins,...(config.publicApiOrigin?[config.publicApiOrigin]:[])],mediaSrc:["'self'",'blob:'],fontSrc:["'self'"],objectSrc:["'none'"],frameAncestors:["'none'"],baseUri:["'none'"],formAction:["'self'"],upgradeInsecureRequests:config.production?[]:null}},strictTransportSecurity:config.production?undefined:false,referrerPolicy:{policy:'no-referrer'}}));
  app.use(compression({threshold:1024,level:6,filter(req,res){const route=req.path||'/';if(route==='/api'||route.startsWith('/api/')||route==='/auth'||route.startsWith('/auth/')||route==='/mcp'||route.startsWith('/mcp')||route.startsWith('/v1/'))return false;return compression.filter(req,res);}}));
+ app.use((req,res,next)=>{
+  const startedAt=Date.now(),rawRay=String(req.get('cf-ray')||'').trim();
+  const cfRay=/^[a-f0-9]{16}(?:-[a-z0-9]{3,8})?$/i.test(rawRay)?rawRay:null;
+  res.once('finish',()=>{
+   const durationMs=Math.max(0,Date.now()-startedAt);
+   const segments=(req.path||'/').split('/').filter(Boolean);
+   const firstSegment=segments[0]||'root',secondSegment=segments[1]||'';
+   const authRoute=firstSegment==='auth'||(firstSegment==='api'&&['login','register','password','firebase'].includes(secondSegment));
+   const routeGroup=authRoute?'auth':['api','v1','mcp','downloads'].includes(firstSegment)?firstSegment:'other';
+   const highSignalFailure=res.statusCode>=500||res.statusCode===429||res.statusCode===413||(routeGroup==='auth'&&(res.statusCode===401||res.statusCode===403));
+   if(!highSignalFailure&&durationMs<1000)return;
+   const entry={method:req.method,routeGroup,status:res.statusCode,durationMs};
+   if(cfRay)entry.cfRay=cfRay;
+   (res.statusCode>=500?console.warn:console.info)('[request]',JSON.stringify(entry));
+  });
+  next();
+ });
  const ownOrigin=req=>req.protocol+'://'+req.get('host');
  const allowed=(origin,req)=>!origin||config.allowedOrigins.has(origin)||origin===ownOrigin(req);
  app.use((req,res,next)=>{const origin=req.get('origin');if(!allowed(origin,req))return res.status(403).json({error:'Недопустимый источник запроса'});next();});
