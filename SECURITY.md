@@ -29,7 +29,7 @@ Do not include passwords, API keys, access tokens, private user data, or product
 
 Pongy AI is hosted on Render. Render provides managed edge DDoS mitigation for public web services, including Free services. This platform protection does not require the application owner to control DNS or configure a separate Cloudflare account. It is not a guarantee against every targeted application-layer request.
 
-Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), [incident response](docs/operations/INCIDENT-RESPONSE.md), and [production monitoring](docs/operations/PRODUCTION-MONITORING.md). These separate source-level controls from infrastructure actions requiring operator access.
+Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), [incident response](docs/operations/INCIDENT-RESPONSE.md), and [production monitoring](docs/operations/PRODUCTION-MONITORING.md), and [cloud-history encryption](docs/guides/SECURITY-ENCRYPTION.md). These separate source-level controls from infrastructure actions requiring operator access.
 
 Pongy applies layered origin-side controls: per-IP global and route-specific Express rate limits (including authentication, email, AI, uploads, speech, camera, billing, MCP and OpenAI-compatible routes); account-scoped AI request/concurrency quotas; bounded upload and processing concurrency; request, JSON-body and upload-size limits with cleanup; origin/CSRF checks; Helmet/CSP security headers; and Node.js HTTP header, request and keep-alive timeouts.
 
