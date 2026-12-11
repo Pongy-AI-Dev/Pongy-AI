@@ -28,6 +28,7 @@ This protects the key across Render Free restarts after the first successful ini
 - Restore verifies the authentication tag, exact byte count and SHA-256 digest before writing the database file.
 - Three recent snapshots are retained; incomplete uploads are not published as manifests.
 - The snapshot interval is five minutes. This reduces data loss risk but does not guarantee zero data loss; writes since the latest completed snapshot may be lost after an abrupt termination.
+- After upload, the service logs a safe `snapshot_created` event containing only the snapshot ID, byte count, part count and SHA-256. At startup and at least daily, it downloads the latest snapshot, decrypts it, validates its ID and SHA-256, then logs `snapshot_verified`; verification failures are logged as errors and are not reported as successes.
 - Firestore quotas and storage limits apply. Large databases or frequent snapshots may exceed the free quota.
 
 ## Critical first-deployment warning
@@ -46,3 +47,8 @@ The restore command refuses to overwrite a non-empty database. Do not copy a liv
 ## Recovery
 
 A missing local database can be restored from the newest verified Firestore snapshot before the application opens SQLite. Existing non-empty databases are never overwritten. Keep the encryption key and service-account credentials outside the repository.
+
+
+## Production verification completed 2026-12-11
+
+The production deploy restored a previously verified 528,384-byte Firestore SQLite snapshot before opening the database. The backup verifier then logged `snapshot_verified` for the retrieved snapshot, including a SHA-256 digest. A subsequent five-minute cycle logged `snapshot_created` for a new 528,384-byte encrypted snapshot. This confirms live restore/startup and upload behavior; it is not a separate scratch-database disaster-recovery drill.
