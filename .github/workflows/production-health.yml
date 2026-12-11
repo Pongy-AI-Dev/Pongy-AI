@@ -1,0 +1,68 @@
+name: Production availability monitor
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: pongy-production-availability
+  cancel-in-progress: true
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Probe Render origin
+        id: origin
+        continue-on-error: true
+        env:
+          HEALTH_URL: https://pongy-server.onrender.com/healthz
+        run: |
+          set -euo pipefail
+          body="$(curl --fail --silent --show-error --location --connect-timeout 10 --max-time 35 --retry 2 --retry-delay 10 --retry-connrefused "$HEALTH_URL")"
+          jq -e '.status == "ok"' <<<"$body" >/dev/null
+      - name: Probe configured custom hostname
+        id: custom
+        continue-on-error: true
+        env:
+          HEALTH_URL: https://pongy-ai.devs.surf/healthz
+        run: |
+          set -euo pipefail
+          body="$(curl --fail --silent --show-error --location --connect-timeout 10 --max-time 35 --retry 2 --retry-delay 10 --retry-connrefused "$HEALTH_URL")"
+          jq -e '.status == "ok"' <<<"$body" >/dev/null
+      - name: Open one availability incident
+        if: steps.origin.outcome != 'success' || steps.custom.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ORIGIN_RESULT: ${{ steps.origin.outcome }}
+          CUSTOM_RESULT: ${{ steps.custom.outcome }}
+        run: |
+          set -euo pipefail
+          title="[monitor] Pongy production health check failed"
+          issue="$(gh issue list --repo "$GH_REPO" --state open --json number,title --jq '.[] | select(.title == "[monitor] Pongy production health check failed") | .number' | head -n1)"
+          body="Automated GET /healthz probe failed. Render origin: $ORIGIN_RESULT. Custom hostname: $CUSTOM_RESULT. Run: $RUN_URL. No request bodies, user data or credentials are collected."
+          if [ -z "$issue" ]; then
+            gh issue create --repo "$GH_REPO" --title "$title" --body "$body"
+          fi
+      - name: Close incident after recovery
+        if: steps.origin.outcome == 'success' && steps.custom.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="[monitor] Pongy production health check failed"
+          issue="$(gh issue list --repo "$GH_REPO" --state open --json number,title --jq '.[] | select(.title == "[monitor] Pongy production health check failed") | .number' | head -n1)"
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --repo "$GH_REPO" --body "Both production health probes recovered. Automatically closed by the availability monitor."
+            gh issue close "$issue" --repo "$GH_REPO"
+          fi
+      - name: Report failed probes
+        if: steps.origin.outcome != 'success' || steps.custom.outcome != 'success'
+        run: |
+          echo "At least one production health endpoint failed. See the monitoring issue."
+          exit 1

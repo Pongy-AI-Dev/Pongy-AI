@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pongy-server
+    repo: https://github.com/Pongy-AI-Dev/Pongy-AI
+    branch: main
+    runtime: node
+    plan: free
+    region: frankfurt
+    numInstances: 1
+    buildCommand: npm ci
+    startCommand: npm start
+    autoDeployTrigger: commit
+    healthCheckPath: /healthz
+    renderSubdomainPolicy: enabled
+    previews:
+      generation: off
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: pongy-rate-limit
+          property: connectionString

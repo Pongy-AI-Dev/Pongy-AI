@@ -46,6 +46,7 @@
     "passport-google-oauth20": "^2.0.0",
     "pdf-parse": "^2.4.5",
     "pptxgenjs": "4.0.1",
+    "redis": "^6.4.0",
     "saxes": "^6.0.0",
     "session-file-store": "^1.5.0",
     "sharp": "^0.35.5",
@@ -60,7 +61,8 @@
     "playwright": "^1.64.0"
   },
   "overrides": {
-    "image-size": "2.0.3"
+    "image-size": "2.0.3",
+    "css-what": "8.1.0"
   },
   "allowScripts": {
     "better-sqlite3@13.0.3": true

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: pongy-security-staging
+    repo: https://github.com/Pongy-AI-Dev/Pongy-AI
+    branch: security/shared-rate-limit-store
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm start
+    autoDeployTrigger: off
+    healthCheckPath: /healthz
+    previews:
+      generation: off
+    envVars:
+      - key: FRONTEND_URL
+        value: https://pongy-security-staging.onrender.com
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: MAINTENANCE_MODE
+        value: "true"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: pongy-rate-limit
+          property: connectionString
