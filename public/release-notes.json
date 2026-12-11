@@ -1,21 +1,21 @@
 {
   "version": "0.29.5",
   "ru": [
-    "В гостевом режиме доступно 10 сообщений, локальные чаты и заметки, экспорт и основные настройки.",
-    "Ограничения гостевого режима теперь описаны понятнее, а уведомления можно закрыть.",
-    "Новогодняя тема стала детальнее: снег оседает на панелях, а движение курсора смахивает его.",
-    "В новогодней теме цветовые настройки сбрасываются и временно недоступны.",
-    "Предпросмотр показывает образец каждого доступного шрифта.",
-    "Исправлены навигация, переход из заметок к чатам, верхние панели и значки действий под сообщениями.",
-    "Повторное нажатие на логотип не перезапускает текущую анимацию."
+    "Единая версия веб-приложения, сервера, Windows, Android и Pongy Wake Focus — 0.29.5; PongX сохраняет отдельную версию 0.1.1.",
+    "Умный ПК получил компактное отдельное окно настроек и безопасный набор команд Windows.",
+    "Гостевой режим показывает использование десяти запросов в настройках и предлагает войти после исчерпания лимита.",
+    "Светлая тема установлена по умолчанию; праздничное оформление остаётся дополнительным вариантом, базовая палитра содержит пять цветов.",
+    "Улучшены навигация, типографика, предпросмотр шрифтов, ошибки и восстановление ответов.",
+    "Улучшена работа с документами, видео и аудио, учебным поиском и подготовкой промптов для генерации изображений.",
+    "Улучшены повторные попытки Firestore backup и диагностика сетевых ошибок."
   ],
   "en": [
-    "Guest mode now includes 10 messages, local chats and notes, export and basic settings.",
-    "Guest restrictions are explained more clearly, and notices can be dismissed.",
-    "The holiday theme is more detailed: snow settles on panels and is brushed aside by cursor movement.",
-    "Accent settings are reset and unavailable while the holiday theme is active.",
-    "Font previews now display samples in distinct typefaces.",
-    "Navigation, switching from notes to chats, top bars and message action icons have been improved.",
-    "Clicking the logo again no longer restarts an animation that is already running."
+    "The web app, server, Windows, Android and Pongy Wake Focus now share version 0.29.5; PongX keeps its separate 0.1.1 version.",
+    "Smart PC now has a compact standalone settings window and a restricted safe set of Windows actions.",
+    "Guest mode shows usage of its ten-request allowance in Settings and asks users to sign in when it is exhausted.",
+    "The light theme is the default; holiday styling remains optional, and the base palette contains five colors.",
+    "Navigation, typography, font previews, error states and response recovery have been improved.",
+    "Document, video and audio handling, homework search and image-generation prompt preparation have been improved.",
+    "Firestore backup retries and network-error diagnostics have been improved."
   ]
 }
