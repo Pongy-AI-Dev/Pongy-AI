@@ -86,7 +86,17 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ matrix.engine }}-${{ hashFiles('package-lock.json') }}
-      - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
+      - name: Disable unreachable third-party Microsoft apt source before WebKit dependency install
+        if: matrix.engine == 'webkit'
+        shell: bash
+        run: |
+          while IFS= read -r source; do
+            [ -n "$source" ] || continue
+            echo "Temporarily disabling unreachable package source: $source"
+            sudo mv "$source" "$source.disabled"
+          done < <(grep -rl --include='*.list' --include='*.sources' 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true)
+      - name: Install browser and operating-system dependencies
+        run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
       - name: Prepare virtual audio for real speech tests
         timeout-minutes: 15
         shell: bash

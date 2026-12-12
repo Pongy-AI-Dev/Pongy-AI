@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 function references(root,files,pkg){
  const errors=[],present=new Set(files);
  const check=(target,owner)=>{if(!target.startsWith(root+path.sep)||!fs.existsSync(target)||!fs.statSync(target).isFile())errors.push('Missing local dependency: '+path.relative(root,target)+' (referenced by '+owner+')')};
@@ -16,8 +16,27 @@ function references(root,files,pkg){
  }
  return [...new Set(errors)];
 }
+function gitNormalizedContents(root,names){
+ try{
+  if(!names.length)return new Map();
+  const nl=String.fromCharCode(10),input=Buffer.from(names.join(nl)+nl);
+  const ids=execFileSync('git',['hash-object','-w','--stdin-paths'],{cwd:root,input,maxBuffer:64*1024*1024,timeout:60000}).toString('utf8').trim().split(/\r?\n/);
+  if(ids.length!==names.length||ids.some(id=>!/^[a-f0-9]{40,64}$/.test(id)))return null;
+  const batch=execFileSync('git',['cat-file','--batch'],{cwd:root,input:Buffer.from(ids.join(nl)+nl),maxBuffer:512*1024*1024,timeout:60000});
+  const result=new Map();let offset=0;
+  for(let i=0;i<ids.length;i++){
+   const end=batch.indexOf(10,offset);if(end<0)return null;
+   const header=batch.subarray(offset,end).toString('ascii').split(' '),size=Number(header[2]);
+   if(header[0]!==ids[i]||header[1]!=='blob'||!Number.isSafeInteger(size)||size<0)return null;
+   const start=end+1,finish=start+size;if(finish>batch.length)return null;
+   result.set(names[i],batch.subarray(start,finish));
+   offset=finish+1;
+  }
+  return result;
+ }catch{return null;}
+}
 function releaseIntegrity(root,files){
- const manifest=path.join(root,'MANIFEST.sha256'),errors=[],seen=new Set();
+ const manifest=path.join(root,'MANIFEST.sha256'),errors=[],seen=new Set(),entries=[];
  if(!fs.existsSync(manifest))return ['Missing release manifest: MANIFEST.sha256'];
  for(const line of fs.readFileSync(manifest,'utf8').split(/\r?\n/).filter(Boolean)){
   const m=line.match(/^([a-f0-9]{64})  (.+)$/);
@@ -26,7 +45,14 @@ function releaseIntegrity(root,files){
   if(seen.has(name)||name==='MANIFEST.sha256'||!target.startsWith(root+path.sep)){errors.push('Invalid or duplicate release manifest path: '+name);continue;}
   seen.add(name);
   if(!files.includes(name)){errors.push('Release file missing: '+name);continue;}
-  if(crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex')!==m[1])errors.push('Release file differs (mixed version or local edit): '+name);
+  entries.push({name,target,expected:m[1]});
+ }
+ // Git's clean filters normalize text files consistently across Windows and Linux.
+ // Hash the canonical Git blob bytes instead of platform-specific working-tree line endings.
+ const normalized=gitNormalizedContents(root,entries.map(entry=>entry.name));
+ for(const entry of entries){
+  const bytes=normalized?.get(entry.name)||fs.readFileSync(entry.target);
+  if(crypto.createHash('sha256').update(bytes).digest('hex')!==entry.expected)errors.push('Release file differs (mixed version or local edit): '+entry.name);
  }
  for(const file of files)if(file!=='MANIFEST.sha256'&&!seen.has(file))errors.push('File is not in release manifest: '+file);
  return errors;
