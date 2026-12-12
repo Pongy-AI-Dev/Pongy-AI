@@ -2539,21 +2539,6 @@ html[data-motion="reduced"] .activity-card[data-state="running"] .activity-statu
 @media(max-width:720px){.welcome{padding:18px 12px}.welcome-inner{padding:22px 16px;border-radius:18px;box-shadow:none}#messages{padding-block:10px}.chat-item{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.chat-item{transition:none}}
 
-/* Beta-only custom accent sliders */
-.accent-custom-controls{display:grid;gap:calc(13px * var(--ui-scale,1));padding:calc(12px * var(--ui-scale,1)) calc(12px * var(--ui-scale,1)) calc(14px * var(--ui-scale,1));margin:calc(6px * var(--ui-scale,1)) 0 calc(12px * var(--ui-scale,1));border:1px solid var(--border);border-radius:calc(12px * var(--ui-scale,1));background:var(--bg2)}
-#accentCustomControls[hidden]{display:none!important}
-.accent-slider-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(7px * var(--ui-scale,1)) calc(12px * var(--ui-scale,1));min-width:0}
-.accent-slider-row label{font-size:calc(12px * var(--ui-scale,1));font-weight:600;color:var(--fg2)}
-.accent-slider-row output{font-size:calc(12px * var(--ui-scale,1));font-variant-numeric:tabular-nums;color:var(--fg);min-width:calc(38px * var(--ui-scale,1));text-align:right}
-.accent-slider-row input[type=range]{grid-column:1/-1;width:100%;height:calc(26px * var(--ui-scale,1));margin:0;accent-color:var(--accent);cursor:pointer;touch-action:pan-y}
-.accent-slider-row input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-#accentHue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);border-radius:999px}
-#accentCustomPreview{display:inline-block;width:calc(24px * var(--ui-scale,1));height:calc(24px * var(--ui-scale,1));border:2px solid var(--bg);outline:1px solid var(--border);border-radius:50%;flex-shrink:0}
-.accent-custom-preview-row{display:flex;align-items:center;gap:calc(9px * var(--ui-scale,1));min-width:0;font-size:calc(12px * var(--ui-scale,1));color:var(--fg2)}
-.accent-reset{margin-left:auto;min-height:calc(34px * var(--ui-scale,1));padding:calc(6px * var(--ui-scale,1)) calc(10px * var(--ui-scale,1));border:1px solid var(--border);border-radius:calc(8px * var(--ui-scale,1));color:var(--accent);font-size:calc(12px * var(--ui-scale,1));white-space:nowrap}
-.accent-reset:hover{background:var(--hover)}
-@media(max-width:420px){.accent-custom-controls{padding:10px}.accent-custom-preview-row{flex-wrap:wrap}}
-
 /* Clear, calm recovery notices under incomplete assistant answers. */
 .response-recovery{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;margin:12px 0 4px;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--border));border-radius:13px;background:color-mix(in srgb,var(--accent) 4%,var(--bg));color:var(--fg);box-shadow:0 2px 10px rgba(0,0,0,.035)}
 .response-recovery-copy{display:flex;flex:1 1 240px;min-width:0;flex-direction:column;gap:3px}
@@ -2683,10 +2668,6 @@ label:has(> input[type=checkbox]:not(.display-switch)),label.memory-setting:has(
 
 
 /* Optional seasonal appearance. The standard light theme remains the default. */
-html[data-theme=holiday] body{--bg:#fffdf9;--bg2:#faf4ec;--bg3:#f2e8dd;--fg:#29241f;--fg2:#75685f;--border:#e7d9ce;--accent:#9a3540;--accent-h:#7c2832;--accent-rgb:154,53,64;--success:#28764a}
-html[data-theme=holiday] #topbar{background:linear-gradient(100deg,#fffdf9 0%,#fbf3e8 58%,#f4eee3 100%);border-bottom-color:#e7d9ce}
-html[data-theme=holiday] #sidebar{background:#fbf7f0;border-right-color:#e7d9ce}
-html[data-theme=holiday] .workspace-slider,html[data-theme=holiday] .settings-tab-indicator{background:rgba(154,53,64,.12)!important}
 
 
 .sb-workspace-nav.overview-nav{grid-template-columns:minmax(0,1fr);padding-bottom:2px;border-bottom:0}
