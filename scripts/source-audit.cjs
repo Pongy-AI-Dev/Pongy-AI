@@ -52,7 +52,7 @@ function releaseIntegrity(root,files){
  const normalized=gitNormalizedContents(root,entries.map(entry=>entry.name));
  for(const entry of entries){
   const bytes=normalized?.get(entry.name)||fs.readFileSync(entry.target);
-  if(crypto.createHash('sha256').update(bytes).digest('hex')!==entry.expected)errors.push('Release file differs (mixed version or local edit): '+entry.name);
+  const actual=crypto.createHash('sha256').update(bytes).digest('hex');if(actual!==entry.expected)errors.push('Release file differs (mixed version or local edit): '+entry.name+' expected='+entry.expected+' actual='+actual);
  }
  for(const file of files)if(file!=='MANIFEST.sha256'&&!seen.has(file))errors.push('File is not in release manifest: '+file);
  return errors;
