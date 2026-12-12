@@ -2,22 +2,24 @@
 
 ## Текущая сверка главного плана — 12.12.2026
 
-### Security-hardening follow-up для 0.29.5 — подготовка в отдельной ветке
+### Security-hardening follow-up для 0.29.5 — опубликовано 12.12.2026
 
-- Ветка `security/hardening-review-20261212` подготовлена от актуального `main`; production и `main` не изменялись. До push и открытия PR изменения находятся только в рабочей копии.
-- Developer allowlist перенесён из исходников в закрытую переменную `PONGY_DEVELOPER_EMAILS`; production startup откажет при пустом списке. Read-only проверка Render показала, что такой переменной пока нет, поэтому развёртывание этого кода заблокировано до ручного добавления разрешённых адресов в Render Environment.
+- PR #66 объединён в `main` коммитом `775ecf4cb5bd6038dfac786caf341ddb76c6e921`; Render production deploy `dep-dcepm1vb9u1s73cu7q5g` достиг статуса `live`. `/healthz` на custom hostname отвечает HTTP 200.
+- Developer allowlist перенесён из исходников в закрытую переменную `PONGY_DEVELOPER_EMAILS`. Ключ присутствует в Render Environment, сервер успешно запустился с этой конфигурацией. Render API показывает имя переменной, но не её значение; сервер дополнительно требует `email_verified = true` и совпадение адреса с allowlist.
 - Добавлены account-boundary тесты для проектов, библиотеки, чатов, заметок, напоминаний и файлов; межаккаунтные delete/update возвращают `404` без раскрытия наличия объекта.
-- Добавлены мокированные HTTP-тесты YooKassa/Stripe: подмена цены, количества, скидки, статуса, cross-account order lookup, provider amount mismatch и повторное подтверждение.
+- Добавлены мокированные HTTP-тесты YooKassa/Stripe: подмена цены, количества, скидки, статуса, cross-account order lookup, provider amount mismatch и повторное подтверждение. Платёжные провайдеры в production не включались.
 - Добавлен `npm run security:scan` — сканирование рабочего дерева и доступной Git-истории на набор высокодостоверных сигнатур. Это дополнительный CI-guard, не полноценная инвентаризация всех типов секретов.
-- Обновлены README, CHANGELOG, RELEASES, SECURITY, security baseline и отдельный отчёт `docs/releases/SECURITY-HARDENING-0.29.5.md`. Версия остаётся 0.29.5; GitHub Release не создаётся.
-- Оставшиеся этапы: полный локальный Node/UI/manifest/audit набор, commit/push, PR, зелёный GitHub CI. Merge и production deploy требуют отдельного решения пользователя после прохождения CI.
+- PR #66 прошёл полный CI до merge; post-merge run также завершился success: unit/integration, Chromium, Firefox, WebKit (75/75 каждый), secret/dependency audit, files/syntax и deep-browser-isolation.
+- Версия остаётся 0.29.5; отдельный GitHub Release не создавался. Документация и `MANIFEST.sha256` обновляются после rollout без изменения runtime-кода.
+- PR #61 остаётся на HOLD: новый Windows MSI собрался, но не подписан доверенным Authenticode-сертификатом; не заменять им действующий файл в публичном manifest до настройки подписания. Android APK уже подписан прежним сертификатом, PongX ZIP доступен; публичные размеры и SHA-256 сверены с фактическими загрузками.
+- Внешняя независимая проверка безопасности, интерактивный GitHub OAuth, реальный TTS/STT, physical-device E2E, multi-instance Redis consistency и isolated disaster-recovery drill остаются отдельными проверками.
 
 - **Версия:** package.json, package-lock.json и актуальные release docs указывают 0.29.5. PongX остаётся отдельным продуктом версии 0.1.1. Новая версия выше 0.29.5 не создаётся; GitHub Release не публиковался.
 - **Документация:** PR #62 выравнивает README, CHANGELOG, RELEASES, SECURITY, release notes, verification report и MANIFEST.sha256. Предыдущие релизы и patch-документы сохраняются как история.
 - **PR #59 и #60:** объединены. #59 содержит документы безопасности/поддержки, UI и operational runbooks; #60 добавляет общий Redis/Valkey rate-limit store, проверку резервных копий и production health monitor.
 - **PR #61:** остаётся на HOLD. Windows MSI unsigned; без доверенного Authenticode-сертификата его нельзя публиковать как подписанный установщик. Новые Android signing secrets GitHub Actions отсутствуют; нельзя подменять их фиктивными значениями или менять ключ.
 - **PR #62:** полный CI run `48857831843` завершился success: files/syntax, dependency audit, unit/integration, Chromium, Firefox, WebKit и deep browser isolation. Документные follow-up изменения требуют повторного CI перед merge.
-- **Production:** commit `c433acc8182fd24f73c0e7401232bb594ad8ae39` находится в live deploy. Render Free, Frankfurt, один instance. `/healthz` на origin и custom hostname возвращал HTTP 200; production monitor проверил оба адреса успешно.
+- **Production:** актуальный `main` commit `775ecf4cb5bd6038dfac786caf341ddb76c6e921` развернут в Render deploy `dep-dcepm1vb9u1s73cu7q5g` со статусом `live`. Render Free, Frankfurt, один instance. `/healthz` на custom hostname возвращает HTTP 200; публичный download manifest и все три текущих файла сверены по размеру и SHA-256.
 - **Rate limits:** production использует Render Key Value через `REDIS_URL`. После deploy в проверенных логах не было сообщения о fallback на local counters. Staging smoke не показал Redis fallback, но согласованность счётчиков между несколькими экземплярами ещё не проверена.
 - **Backups:** startup восстановил ранее проверенный зашифрованный Firestore SQLite snapshot (528384 bytes), затем верифицировал новый snapshot после read-back/decryption/SHA-256. Следующий периодический snapshot также создался. Это не заменяет восстановление в отдельную scratch-БД; Render Free filesystem эфемерна, интервал snapshot не гарантирует нулевую потерю данных.
 - **Staging:** GET-only `/healthz` smoke/load run — 84 запроса, concurrency до 5, все HTTP 200, 0% ошибок; p95 на soak около 366 ms. Это не нагрузочный тест AI, авторизации, загрузок или multi-instance quota.
