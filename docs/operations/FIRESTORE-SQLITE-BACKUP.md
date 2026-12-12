@@ -52,3 +52,8 @@ A missing local database can be restored from the newest verified Firestore snap
 ## Production verification completed 2026-12-11
 
 The production deploy restored a previously verified 528,384-byte Firestore SQLite snapshot before opening the database. The backup verifier then logged `snapshot_verified` for the retrieved snapshot, including a SHA-256 digest. A subsequent five-minute cycle logged `snapshot_created` for a new 528,384-byte encrypted snapshot. This confirms live restore/startup and upload behavior; it is not a separate scratch-database disaster-recovery drill.
+
+
+## Post-merge production check 2026-12-12
+
+The PR #62 merge commit `458b90e7dde2ad57914e4cb0a8a36a686c285326` reached Render `live` at `2026-12-12T09:10:54Z`. The next scheduled production backup logged `snapshot_created` at `2026-12-12T09:15:51Z`: 528,384 bytes, two parts, SHA-256 `5063e41cbe7edc7dccbaa7379aa370b994a0ac3566072239e05f7e0098e9cd6c`. This confirms a new encrypted snapshot upload after the deploy. A separate `snapshot_verified` event was not present in the inspected post-deploy log window, so this check does not claim a new startup restore/read-back verification. A restore into an isolated scratch database remains outstanding.
