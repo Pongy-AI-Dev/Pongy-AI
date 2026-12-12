@@ -11,25 +11,26 @@
 <header><a href="/">Pongy AI</a><nav aria-label="Документы"><a href="/about">О сервисе</a><a href="/privacy">Конфиденциальность</a><a href="/terms">Условия</a><a href="/copyright">Авторские права</a><a href="/guide">Руководство</a></nav></header>
 <main>
 <h1>Безопасность и защита данных</h1>
-<p class="meta">Информация о действующих механизмах и их ограничениях · 11 декабря 2026 года</p>
+<p class="meta">Информация о действующих механизмах и их ограничениях · 12 декабря 2026 года</p>
 <p>Pongy AI использует несколько уровней защиты. Ни один интернет-сервис не может гарантировать абсолютную защиту от взломов, утечек, DDoS-атак или перебоев. Ниже описаны реальные меры, а не обещание полной неуязвимости.</p>
 <h2>Передача и хранение данных</h2>
 <ul>
 <li>Соединение с сайтом и API должно использовать HTTPS.</li>
 <li>Облачная история чатов шифруется на серверной стороне алгоритмом AES-256-GCM перед записью в Firestore. Для шифрования используются случайные векторы и проверка целостности данных.</li>
 <li>Доступ к пользовательским записям ограничивается аккаунтом Firebase UID; правила базы данных должны требовать аутентификацию и подтверждение адреса почты.</li>
-<li>Настроенные снимки SQLite для восстановления шифруются отдельно.</li>
+<li>Резервные снимки SQLite шифруются отдельно перед отправкой в Firestore. Обновлённая политика хранения предусматривает три недавние скользящие точки восстановления и семь ежедневных; каждая новая копия проверяется до удаления старых. Доступны список снимков и выборочное восстановление в пустую базу; существующая база не перезаписывается. Расширенный срок хранения активируется вместе с обновлённым серверным механизмом.</li>
 </ul>
 <h2>Что важно понимать</h2>
 <p>Pongy AI не использует сквозное шифрование (E2EE). Сервер расшифровывает историю для работы приложения и ответа на запрос. При использовании функций ИИ, речи, поиска и других подключений необходимые для выполнения запроса данные могут передаваться выбранному внешнему поставщику. Условия хранения и обработки у поставщиков различаются.</p>
-<p>Шифрование облачной истории не означает, что автоматически зашифрованы все локальные копии на устройстве, серверная SQLite-база, журналы, резервные копии или копии у внешних поставщиков. Эти хранилища имеют отдельные правила и сроки хранения.</p>
+<p>Шифрование облачной истории не означает, что автоматически зашифрованы все локальные копии на устройстве, серверная SQLite-база, журналы или копии у внешних поставщиков. Firestore-снимки базы шифруются отдельно и помогают восстановить данные, но не гарантируют нулевую потерю последних записей: пятиминутный интервал действует только пока серверный процесс работает, а Render Free может приостанавливать бездействующий сервис.</p>
+<p>Резервные снимки содержат базу SQLite и записи внутри неё, но не исходный код, установщики, настройки Render или данные сторонних поставщиков. История изменений кода хранится отдельно в GitHub.</p>
 <h2>Защита от злоупотреблений</h2>
 <p>В приложении используются заголовки безопасности, ограничения размера запросов, тайм-ауты, лимиты частоты обращений к отдельным функциям, ограничения параллельной обработки и проверки модерации. Они помогают снижать риск спама и перегрузки, но не заменяют защиту сетевого периметра.</p>
 <p>Внешняя WAF/анти-DDoS-защита зависит от конфигурации DNS, хостинга и сетевого провайдера. Мы не заявляем о наличии конкретного активного WAF или гарантированной пропускной способности без подтверждения соответствующих настроек.</p>
 <h2>Удаление данных и обращения</h2>
 <p>Чтобы запросить удаление аккаунта или данных, сообщить о проблеме безопасности или задать вопрос об обработке информации, напишите на <a href="mailto:pongy.support@gmail.com">pongy.support@gmail.com</a>. Не отправляйте пароли, коды входа, API-ключи или другие секреты. Подробности обработки, передачи и хранения приведены в <a href="/privacy">Политике конфиденциальности</a>.</p>
 <h2 lang="en">English summary</h2>
-<p lang="en">Pongy AI uses HTTPS, account-scoped access controls, AES-256-GCM server-side encryption for cloud chat history, encrypted configured snapshots, request limits and abuse-prevention checks. It is not end-to-end encrypted: the server processes chat content and may send content needed for a requested feature to the selected external provider. Local databases, browser copies, logs, backups and provider copies have separate protections and retention. Network-edge DDoS/WAF protection depends on infrastructure configuration and is not guaranteed by application code. No online service can promise absolute security or uninterrupted availability.</p>
+<p lang="en">Pongy AI uses HTTPS, account-scoped access controls, AES-256-GCM server-side encryption for cloud chat history, encrypted Firestore SQLite snapshots, request limits and abuse-prevention checks. The updated backup policy provides three rolling snapshots plus seven daily recovery points; each new snapshot is read back and verified before older points are pruned. Operators can list recovery points and restore a selected snapshot to a missing database without overwriting an existing one. The daily tier becomes active with the updated server backup code. Five-minute snapshots run only while the server process is awake, and Render Free may suspend idle services, so zero data loss or uninterrupted availability is not guaranteed. Database snapshots do not contain application source code, installers, Render configuration or third-party provider data; source history is maintained separately in GitHub. Pongy AI is not end-to-end encrypted: the server processes chat content and may send content needed for a requested feature to the selected external provider. Network-edge DDoS/WAF protection depends on infrastructure configuration and is not guaranteed by application code.</p>
 </main>
 <footer><a href="/privacy">Политика конфиденциальности</a><a href="/terms">Условия пользования</a><a href="/copyright">Авторские права</a><a href="mailto:pongy.support@gmail.com">Поддержка</a><a href="/">Вернуться в Pongy</a></footer>
 </body></html>

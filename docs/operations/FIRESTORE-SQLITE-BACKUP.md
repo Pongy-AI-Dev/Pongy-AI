@@ -26,23 +26,32 @@ This protects the key across Render Free restarts after the first successful ini
 - Encrypted bytes are split into Firestore documents below the document size limit.
 - A manifest is written last and contains the SHA-256 digest of the original SQLite file.
 - Restore verifies the authentication tag, exact byte count and SHA-256 digest before writing the database file.
-- Three recent snapshots are retained; incomplete uploads are not published as manifests.
-- The snapshot interval is five minutes. This reduces data loss risk but does not guarantee zero data loss; writes since the latest completed snapshot may be lost after an abrupt termination.
-- After upload, the service logs a safe `snapshot_created` event containing only the snapshot ID, byte count, part count and SHA-256. At startup and at least daily, it downloads the latest snapshot, decrypts it, validates its ID and SHA-256, then logs `snapshot_verified`; verification failures are logged as errors and are not reported as successes.
-- Firestore quotas and storage limits apply. Large databases or frequent snapshots may exceed the free quota.
+- Three recent rolling snapshots are retained, providing short-term recovery points. Existing snapshots without a retention label are treated as rolling snapshots for backward compatibility.
+- After the two-tier backup update is deployed, one daily snapshot is created when the latest daily point is at least 24 hours old. The seven newest daily snapshots are retained, providing approximately seven days of historical database recovery points in addition to the rolling window.
+- Rolling snapshots run every five minutes while the server process is awake. Render Free may suspend an idle service, so this interval is not a promise of continuous execution or zero data loss; startup immediately creates a fresh rolling snapshot and catches up a missing daily point.
+- Every new snapshot is read back from Firestore and decrypted before retention cleanup is allowed. The service validates the persisted manifest, authentication tag, exact byte count, SQLite file signature and SHA-256 digest before any older recovery point can be pruned.
+- The service also verifies the latest rolling snapshot at startup and at least daily. Each daily point is independently verified before it is reported as successful. Safe logs contain snapshot IDs, retention tier, byte count, part count and checksum, not user content or encryption credentials.
+- Firestore quotas and storage limits apply. The 100 MiB per-database safety limit is enforced; large databases or frequent snapshots can exceed free quotas.
 
 ## Critical first-deployment warning
 
-Do not deploy this feature to an existing Render Free service until a complete first snapshot of its *currently running* SQLite database has been uploaded and verified. Render Free's filesystem is ephemeral; a deploy can replace the instance and its local database before the new backup code gets a chance to run. The first snapshot must therefore be captured from the currently running instance or by exporting its database before the first deployment. Never enable automatic restore against an empty Firestore backup collection until this migration is complete.
+For the initial enablement of Firestore backup on a Render Free service, do not deploy until a complete first snapshot of its *currently running* SQLite database has been uploaded and verified. Render Free's filesystem is ephemeral; a deploy can replace the instance and its local database before the new backup code gets a chance to run. The first snapshot must therefore be captured from the currently running instance or by exporting its database before enabling automatic restore.
+
+For an upgrade to an already enabled backup service, preserve `FIRESTORE_BACKUP_ENCRYPTION_KEY`, the service-account configuration and the existing verified Firestore snapshots. The new code treats older manifests without a retention label as rolling snapshots; it does not require re-encrypting existing recovery points. Do not rotate the encryption key as part of this retention update. Confirm at least one current snapshot can be downloaded and verified before rollout.
 
 ## Manual backup and restore
 
 With the required environment variables configured in a trusted environment:
 
-- Create a snapshot of an accessible SQLite database: `node scripts/firestore-sqlite-backup.mjs backup [database-path]`
-- Restore into a missing database path: `node scripts/firestore-sqlite-backup.mjs restore [database-path]`
+- List retained recovery points: `node scripts/firestore-sqlite-backup.mjs list`
+- Create an immediate rolling snapshot: `node scripts/firestore-sqlite-backup.mjs backup [database-path] rolling`
+- Create a daily recovery point: `node scripts/firestore-sqlite-backup.mjs backup [database-path] daily`
+- Restore the newest verified snapshot into a missing database path: `node scripts/firestore-sqlite-backup.mjs restore [database-path]`
+- Restore one selected snapshot into a missing database path: `node scripts/firestore-sqlite-backup.mjs restore [database-path] [snapshot-id]`
 
-The restore command refuses to overwrite a non-empty database. Do not copy a live SQLite database file without its WAL state; use SQLite's online backup API or take the source offline and checkpoint it first.
+The restore command refuses to overwrite a non-empty database, even when a snapshot ID is specified. To roll back a database deliberately, preserve the current database first, restore to a separate empty path, validate the restored content, and perform a separately approved cutover. Do not copy a live SQLite database file without its WAL state; use SQLite's online backup API or take the source offline and checkpoint it first.
+
+These snapshots cover the SQLite database and the records stored inside it; they are not copies of the Git repository, application binaries, Render configuration or third-party provider data. Source-code versions are retained by Git history. Database snapshots do not automatically roll application code backward.
 
 ## Recovery
 
@@ -51,4 +60,4 @@ A missing local database can be restored from the newest verified Firestore snap
 
 ## Production verification completed 2026-12-11
 
-The production deploy restored a previously verified 528,384-byte Firestore SQLite snapshot before opening the database. The backup verifier then logged `snapshot_verified` for the retrieved snapshot, including a SHA-256 digest. A subsequent five-minute cycle logged `snapshot_created` for a new 528,384-byte encrypted snapshot. This confirms live restore/startup and upload behavior; it is not a separate scratch-database disaster-recovery drill.
+The production deploy restored a previously verified 528,384-byte Firestore SQLite snapshot before opening the database. The backup verifier then logged `snapshot_verified` for the retrieved snapshot, including a SHA-256 digest. A subsequent five-minute cycle logged `snapshot_created` for a new 528,384-byte encrypted snapshot. At that verification point, production used the earlier three-rolling-snapshot retention policy; the seven-daily-point tier in this runbook is introduced by this follow-up and must not be described as production-active until the update is deployed and verified. This confirms live restore/startup and rolling upload behavior; it is not a separate scratch-database disaster-recovery drill.

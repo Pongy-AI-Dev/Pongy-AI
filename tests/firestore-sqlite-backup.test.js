@@ -55,6 +55,82 @@ test('backup validates snapshot ID and encrypts bytes before Firestore upload',a
  const stored=[...docs.values()].find(doc=>doc.fields?.payload?.stringValue);
  assert.ok(stored);
  assert.notEqual(stored.fields.payload.stringValue,input.toString('base64').slice(0,480000));
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-snapshot-restore-')),databasePath=path.join(root,'restored.db');
+ try{
+  const result=await backup.restoreIfMissing(databasePath,{snapshotId:uploaded.id});
+  assert.equal(result.restored,true);assert.equal(result.id,uploaded.id);assert.equal(result.retention,'rolling');
+  assert.deepEqual(fs.readFileSync(databasePath),input);
+  assert.deepEqual(await backup.restoreIfMissing(databasePath,{snapshotId:uploaded.id}),{restored:false,reason:'database_exists'});
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('a caller-supplied snapshot ID cannot overwrite an existing recovery point',async()=>{
+ const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3)});
+ const id='sqliteBackup-1770000000000-abcdef123456',calls=[];
+ backup.request=async(resource,{method='GET'}={})=>{calls.push({resource,method});return {fields:{id:{stringValue:id}}};};
+ await assert.rejects(backup.upload(Buffer.from('SQLite fixture'),{snapshotId:id}),error=>error.code==='FIRESTORE_BACKUP_ID_CONFLICT');
+ assert.deepEqual(calls,[{resource:'/pongySystem/'+id,method:'GET'}]);
+});
+
+test('new snapshots are read back and verified before retention prunes older recovery points',async()=>{
+ const snapshotId='sqliteBackup-1770000000000-abcdef123456',input=Buffer.concat([Buffer.from('SQLite format 3\0'),Buffer.from('verified database')]);
+ const makeBackup=()=>{
+  const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),now:()=>1770000000000});
+  const events=[];let persisted=null;
+  backup.request=async(resource,{method='GET',body}={})=>{
+   events.push(method+' '+resource);
+   if(method==='PATCH'&&resource==='/pongySystem/'+snapshotId){persisted={fields:body.fields};return {};}
+   if(method==='GET'&&resource==='/pongySystem/'+snapshotId)return persisted;
+   return {};
+  };
+  return {backup,events};
+ };
+ const success=makeBackup();let pruneCalls=0;
+ success.backup.readManifest=async manifest=>{
+  success.events.push('verify');
+  assert.equal(manifest.id,snapshotId);
+  return {bytes:input};
+ };
+ success.backup.prune=async()=>{success.events.push('prune');pruneCalls++;};
+ const uploaded=await success.backup.upload(input,{snapshotId});
+ assert.equal(uploaded.verified,true);
+ assert.equal(pruneCalls,1);
+ assert.ok(success.events.indexOf('verify')>=0);
+ assert.ok(success.events.indexOf('prune')>success.events.indexOf('verify'));
+
+ const failed=makeBackup();let failedPruneCalls=0;
+ failed.backup.readManifest=async()=>{failed.events.push('verify');throw Object.assign(new Error('read-back verification failed'),{code:'FIRESTORE_BACKUP_VERIFY_FAILED'});};
+ failed.backup.prune=async()=>{failedPruneCalls++;};
+ await assert.rejects(failed.backup.upload(input,{snapshotId}),/read-back verification failed/);
+ assert.equal(failedPruneCalls,0);
+ assert.ok(failed.events.includes('DELETE /pongySystem/'+snapshotId));
+ assert.ok(failed.events.includes('DELETE /pongySystem/'+snapshotId+'/parts/00000'));
+});
+
+test('manifest listing skips invalid timestamps and keeps legacy snapshots in the rolling tier',async()=>{
+ const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3)});
+ const manifest=(id,createdAt,retention)=>({fields:{format:{stringValue:'pongy-sqlite-backup-v1'},id:{stringValue:id},createdAt:{integerValue:String(createdAt)},...(retention?{retention:{stringValue:retention}}:{})}});
+ backup.request=async()=>({documents:[
+  manifest('sqliteBackup-1770000000000-abcdef123456',1770000000000),
+  manifest('sqliteBackup-1770000000001-fedcba654321','not-a-timestamp','daily')
+ ]});
+ const snapshots=await backup.manifests();
+ assert.deepEqual(snapshots.map(({id,createdAt,retention})=>({id,createdAt,retention})),[
+  {id:'sqliteBackup-1770000000000-abcdef123456',createdAt:1770000000000,retention:'rolling'}
+ ]);
+});
+
+test('retention keeps three rolling snapshots and seven daily recovery points',async()=>{
+ const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),keep:3,keepDaily:7});
+ const manifests=[];
+ for(let index=0;index<4;index++)manifests.push({id:'sqliteBackup-'+String(1770000000000-index).padEnd(13,'0')+'-'+String(index+1).repeat(12),createdAt:1770000000000-index,retention:'rolling',parts:1});
+ for(let index=0;index<8;index++)manifests.push({id:'sqliteBackup-'+String(1771000000000-index).padEnd(13,'0')+'-'+String(index+1).repeat(12),createdAt:1771000000000-index,retention:'daily',parts:1});
+ backup.manifests=async()=>manifests;
+ const deleted=[];
+ backup.request=async(resource,{method}={})=>{if(method==='DELETE')deleted.push(resource);return {};};
+ await backup.prune();
+ const deletedManifests=deleted.filter(resource=>!resource.includes('/parts/'));
+ assert.deepEqual(deletedManifests.sort(),[manifests[3].id,manifests[11].id].map(id=>'/pongySystem/'+id).sort());
 });
 
 test('Firestore backup retries transient OAuth token failures before accessing Firestore',async()=>{
@@ -136,7 +212,8 @@ test('periodic backup logs success only after the uploaded snapshot decrypts and
  const uploaded={id:'sqliteBackup-1770000000000-abcdef123456',bytes:4096,parts:1},verified={id:uploaded.id,bytes:Buffer.from('SQLite format 3\0fixture')};
  let downloads=0;
  backup.backupDatabase=async()=>uploaded;
- backup.downloadLatest=async()=>{downloads++;return verified;};
+ backup.downloadSnapshot=async id=>{downloads++;return {...verified,id};};
+ backup.manifests=async()=>[{id:'sqliteBackup-1770000000000-abcdef123456',createdAt:Date.now(),retention:'daily'}];
  let resolveSuccess,rejectError;
  const completed=new Promise((resolve,reject)=>{resolveSuccess=resolve;rejectError=reject;});
  backup.start({}, {intervalMs:3600000,onSuccess:resolveSuccess,onError:rejectError});
@@ -147,10 +224,34 @@ test('periodic backup logs success only after the uploaded snapshot decrypts and
  }finally{backup.stop();}
 });
 
+test('scheduler creates and verifies one daily recovery point alongside five-minute backups',async()=>{
+ const now=1770000000000,backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3),now:()=>now});
+ const retentions=[],manifests=[],successes=[];
+ backup.backupDatabase=async(_db,{retention='rolling'}={})=>{
+  retentions.push(retention);
+  const id='sqliteBackup-'+String(now+retentions.length).padEnd(13,'0')+'-'+String(retentions.length).repeat(12);
+  const result={id,bytes:1024,parts:1,sha256:'a'.repeat(64),retention};
+  if(retention==='daily')manifests.unshift({format:'pongy-sqlite-backup-v1',id,createdAt:now,retention,bytes:1024,parts:1});
+  return result;
+ };
+ backup.manifests=async()=>manifests;
+ backup.downloadSnapshot=async id=>({id,bytes:Buffer.alloc(1024)});
+ let resolveSuccess,rejectError;
+ const completed=new Promise((resolve,reject)=>{resolveSuccess=resolve;rejectError=reject;});
+ backup.start({}, {intervalMs:3600000,onSuccess:result=>{successes.push(result);if(successes.length===2)resolveSuccess();},onError:rejectError});
+ try{
+  await completed;
+  assert.deepEqual(retentions,['rolling','daily']);
+  assert.equal(successes[0].verified,true);
+  assert.equal(successes[1].retention,'daily');
+  assert.equal(successes[1].verified,true);
+ }finally{backup.stop();}
+});
+
 test('periodic backup reports verification failure instead of claiming an unverified upload',async()=>{
  const backup=new FirestoreSqliteBackup({projectId:'pongy-project',serviceAccount:{client_email:'test@example.iam.gserviceaccount.com',private_key:'unused',token_uri:'https://oauth2.googleapis.com/token'},encryptionKey:'fixture-encryption-key-'.repeat(3)});
- backup.backupDatabase=async()=>({id:'sqliteBackup-1770000000000-abcdef123456',bytes:4096,parts:1});
- backup.downloadLatest=async()=>({id:'sqliteBackup-1770000000001-abcdef123456',bytes:Buffer.from('SQLite format 3\0fixture')});
+ backup.backupDatabase=async()=>({id:'sqliteBackup-1770000000000-abcdef123456',bytes:4096,parts:1,retention:'rolling'});
+ backup.downloadSnapshot=async()=>({id:'sqliteBackup-1770000000001-abcdef123456',bytes:Buffer.from('SQLite format 3\0fixture')});
  let resolveError;
  const failed=new Promise(resolve=>{resolveError=resolve;});
  backup.start({}, {intervalMs:3600000,onError:resolveError,onSuccess:()=>assert.fail('Unverified snapshot must not be reported as successful')});
