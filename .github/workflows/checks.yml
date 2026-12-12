@@ -25,11 +25,15 @@ jobs:
       - name: Verify repository release manifest
         run: npm run check:release
   security:
-    name: Dependency audit
+    name: Secret and dependency audit
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Scan worktree and reachable Git history for high-confidence secrets
+        run: node scripts/secret-scan.cjs
       - uses: actions/setup-node@v5
         with:
           node-version: '22'

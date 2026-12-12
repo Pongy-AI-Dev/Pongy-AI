@@ -11,15 +11,14 @@ const path=require('node:path');
   const bcrypt=(await import('bcryptjs')).default;
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-tools-settings-'));
   const runtime=createApp({
-    config:loadConfig({
-      DATA_DIR:dir,
+    config:loadConfig({DATA_DIR:dir,PONGY_DEVELOPER_EMAILS:'admin@example.test',
       JWT_SECRET:'settings-test-jwt-'.repeat(4),
       SESSION_SECRET:'settings-test-session-'.repeat(4)
     },dir),
     fetchImpl:async()=>Response.json({data:[{id:'gpt-fixture',owned_by:'Fixture AI Lab'}]})
   });
   runtime.db.prepare('INSERT INTO users(email,password,email_verified) VALUES(?,?,1)')
-    .run('sergiv1609@gmail.com',bcrypt.hashSync('fixture-password',4));
+    .run('admin@example.test',bcrypt.hashSync('fixture-password',4));
   const server=await new Promise(resolve=>{
     const s=runtime.app.listen(0,'127.0.0.1',()=>resolve(s));
   });
@@ -43,7 +42,7 @@ const path=require('node:path');
 
   try{
     await page.goto(base);
-    await page.locator('#authEmail').fill('sergiv1609@gmail.com');
+    await page.locator('#authEmail').fill('admin@example.test');
     await page.locator('#authPassword').fill('fixture-password');
     await page.locator('#authBtn').click();
     await page.waitForFunction(()=>!document.querySelector('#userInput').disabled);

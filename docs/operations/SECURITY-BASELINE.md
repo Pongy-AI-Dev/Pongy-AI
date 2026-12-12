@@ -1,6 +1,6 @@
 # Pongy AI security baseline
 
-Reviewed 2026-12-11. This is an operational inventory, not a certification.
+Reviewed 2026-12-12. This is an operational inventory, not a certification.
 
 ## Data protection
 
@@ -8,7 +8,13 @@ Cloud chat history is encrypted before Firestore storage using AES-256-GCM, with
 
 ## Source-level controls
 
-Helmet security headers/CSP, bounded JSON bodies, Node HTTP timeouts, route-specific Express rate limits, per-account AI concurrency limits, bounded upload processing, account-scoped access, moderation/appeals, encrypted cloud history and configured encrypted snapshots are present in the application. These controls do not replace edge filtering, monitoring, restore drills or independent review. See the [production monitor](PRODUCTION-MONITORING.md), [backup runbook](FIRESTORE-SQLITE-BACKUP.md) and [incident response](INCIDENT-RESPONSE.md).
+Helmet security headers/CSP, bounded JSON bodies, Node HTTP timeouts, route-specific Express rate limits, per-account AI concurrency limits, bounded upload processing, account-scoped access, moderation/appeals, encrypted cloud history and configured encrypted snapshots are present in the application. These controls do not replace edge filtering, monitoring, restore drills or independent review.
+
+Developer access is now based on verified account email plus the private `PONGY_DEVELOPER_EMAILS` environment variable; there is no developer allowlist embedded in application source. Production startup fails closed if this list is empty. The production Render service must receive this variable before this hardening change is deployed; this source branch does not alter Render configuration. Client role claims are ignored, and verified developer accounts are excluded from admin moderation actions.
+
+Cross-account deletes return not-found for chats, notes and reminders, while project/library/file data remains scoped to the current account. HTTP regression tests exercise these boundaries with synthetic accounts. Mocked YooKassa/Stripe tests verify that pricing and quantity are computed by the server, provider payment details must match the order, another user cannot inspect the order, and a valid payment is applied idempotently.
+
+The repository CI now runs `node scripts/secret-scan.cjs` over the worktree and reachable Git history. It recognizes selected high-confidence credential formats and suppresses secret values; this is not exhaustive detection. Prompt-injection tests establish that text and tool output do not grant roles, but cannot prove that every model will ignore every malicious instruction. Privileged actions still require server-side authorization. See the [production monitor](PRODUCTION-MONITORING.md), [backup runbook](FIRESTORE-SQLITE-BACKUP.md) and [incident response](INCIDENT-RESPONSE.md).
 
 High-signal request diagnostics cover server errors, rate-limit and oversized-request responses, authentication failures, and requests taking at least one second. They contain the method, coarse route group, status, duration and a validated CF-Ray ID when present; they exclude query strings, request bodies, client IPs and arbitrary header values. This supports correlation with Render without adding user content to routine request logs.
 

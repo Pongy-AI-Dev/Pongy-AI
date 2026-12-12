@@ -11,9 +11,9 @@ import {loadConfig} from '../lib/config.js';
 
 async function startFixture(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-compression-'));
-  const config=loadConfig({DATA_DIR:dir,JWT_SECRET:'compression-jwt-'.repeat(4),SESSION_SECRET:'compression-session-'.repeat(4)},dir);
+  const config=loadConfig({DATA_DIR:dir,PONGY_DEVELOPER_EMAILS:'admin@example.test',JWT_SECRET:'compression-jwt-'.repeat(4),SESSION_SECRET:'compression-session-'.repeat(4)},dir);
   const runtime=createApp({config});
-  runtime.db.prepare('INSERT INTO users(email,password,email_verified) VALUES(?,?,1)').run('pongy.support@gmail.com',bcrypt.hashSync('fixture-password',4));
+  runtime.db.prepare('INSERT INTO users(email,password,email_verified) VALUES(?,?,1)').run('admin@example.test',bcrypt.hashSync('fixture-password',4));
   const server=await new Promise(resolve=>{const value=runtime.app.listen(0,'127.0.0.1',()=>resolve(value));});
   const base='http://127.0.0.1:'+server.address().port;
   const request=(route,{method='GET',headers={},body}={})=>new Promise((resolve,reject)=>{
@@ -46,7 +46,7 @@ test('large static HTML is gzip-compressed and decompresses byte-for-byte to the
 test('server-sent AI events stay uncompressed when Cache-Control says no-transform',async()=>{
   const fixture=await startFixture();
   try{
-    const login=await fixture.request('/api/login',{method:'POST',headers:{Origin:fixture.base,'Content-Type':'application/json'},body:JSON.stringify({email:'pongy.support@gmail.com',password:'fixture-password'})});
+    const login=await fixture.request('/api/login',{method:'POST',headers:{Origin:fixture.base,'Content-Type':'application/json'},body:JSON.stringify({email:'admin@example.test',password:'fixture-password'})});
     assert.equal(login.status,200);
     const cookie=String(login.headers['set-cookie']?.[0]||'').split(';')[0];
     assert(cookie);

@@ -11,7 +11,7 @@ test('AI policy review creates reports and four distinct incidents restrict the 
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-policy-enforcement-'));
  let classifierCalls=0,providerCalls=0;
  const runtime=createApp({
-  config:loadConfig({DATA_DIR:dir,JWT_SECRET:'policy-enforcement-jwt-'.repeat(4),SESSION_SECRET:'policy-enforcement-session-'.repeat(4),OPENROUTER_API_KEY:'policy-fixture-key'},dir),
+  config:loadConfig({DATA_DIR:dir,JWT_SECRET:'policy-enforcement-jwt-'.repeat(4),SESSION_SECRET:'policy-enforcement-session-'.repeat(4),PONGY_DEVELOPER_EMAILS:'admin@example.test',OPENROUTER_API_KEY:'policy-fixture-key'},dir),
   policyAnalyzerEnabled:true,
   fetchImpl:async(url,options)=>{
    if(String(url).endsWith('/models'))return Response.json({data:[{id:'fixture:free',pricing:{prompt:'0',completion:'0'},supported_parameters:[]}]});
