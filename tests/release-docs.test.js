@@ -39,7 +39,9 @@ test('web release advances while native installers retain their packaged version
   assert(encryptionGuide.includes('pongySystem/pongyHistoryEncryptionKey'));
   assert(encryptionGuide.includes('FIRESTORE_BACKUP_ENCRYPTION_KEY'));
   assert(encryptionGuide.includes('not end-to-end encryption'));
-  assert(fs.readFileSync('docs/releases/TEST-0.29.5.md', 'utf8').includes('48857831843'));
+  const releaseVerification = fs.readFileSync('docs/releases/TEST-0.29.5.md', 'utf8');
+  assert(releaseVerification.includes('48954751846'));
+  assert(releaseVerification.includes('458b90e7dde2ad57914e4cb0a8a36a686c285326'));
   assert(releases.includes('Windows MSI: **0.29.5**'));
   assert(releases.includes('Android APK: **0.29.5**'));
   assert(changes.includes(version));

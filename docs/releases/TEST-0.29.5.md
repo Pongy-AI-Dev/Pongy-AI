@@ -1,6 +1,6 @@
 # Pongy AI 0.29.5 — release verification
 
-Verification record: 2026-12-11. PR #62 CI run `48857831843` completed successfully across the required jobs. This report separates repository/CI evidence from checks that still require real devices or external accounts.
+Verification record updated: 2026-12-12. PR #62 merged as `458b90e7dde2ad57914e4cb0a8a36a686c285326`; latest required CI run `48954751846` passed all 8 jobs on PR HEAD `31a4167cb6c3fb90d4347e26287d2cab38f30719`. This report separates repository/CI evidence from checks that still require real devices or external accounts.
 
 ## Version matrix
 
@@ -31,13 +31,15 @@ Verification record: 2026-12-11. PR #62 CI run `48857831843` completed successfu
 
 - Release documentation and artifact integrity tests verify version strings, package IDs, file names, byte counts and SHA-256 digests.
 - The extension test verifies every ZIP entry against the matching source file and checks the extension's minimal permissions and allowed origin.
-- PR #62 CI run `48857831843` completed with success for files/syntax, dependency audit, unit/integration, Chromium, Firefox, WebKit and deep browser account-isolation checks.
-- Production health endpoints returned HTTP 200; the 15-minute GitHub Actions monitor successfully probed both the Render origin and configured custom hostname.
+- PR #62 CI run `48954751846` completed with success for all 8 jobs: files/syntax, dependency audit, unit/integration, Chromium, Firefox, WebKit, deep browser isolation and aggregate result.
+- The post-merge Render deploy for `458b90e7dde2ad57914e4cb0a8a36a686c285326` reached `live` at `2026-12-12T09:10:54Z`. Both origin and custom-host `/healthz` returned HTTP 200; `/privacy`, `/terms`, `/security`, `/guide` and `/support` also returned HTTP 200. The main page reports 0.29.5. The GitHub Actions monitor continues checking both hostnames every 15 minutes.
 - Staging GET-only `/healthz` load test completed 84 requests with concurrency up to 5, all HTTP 200 and 0% errors; p95 during the five-client soak was about 366 ms. This does not establish AI/API capacity or multi-instance quota consistency.
-- A verified Firestore snapshot was restored on startup and a subsequent snapshot was created. Render Free local storage remains ephemeral and the five-minute snapshot interval is not zero-data-loss protection.
+- A verified Firestore snapshot was restored on the 2026-12-11 startup. After the 2026-12-12 deploy, a new encrypted `snapshot_created` event was logged: 528,384 bytes, two parts, SHA-256 `5063e41cbe7edc7dccbaa7379aa370b994a0ac3566072239e05f7e0098e9cd6c`. A post-deploy `snapshot_verified` event was not observed in the inspected log window; this is upload evidence, not a new restore/read-back confirmation. Render Free local storage remains ephemeral and the five-minute snapshot interval is not zero-data-loss protection.
 
 ## Not yet independently verified
 
+- Production Focus ZIP download returned HTTP 200 and 9,207 bytes; its SHA-256 matched the committed `MANIFEST.sha256` entry.
+- `/auth/github` starts with HTTP 302 and the registered callback URI; a full interactive consent/token exchange remains unverified.
 - Physical installation and upgrade on Windows 11 and Android devices.
 - Completed interactive GitHub OAuth login.
 - Live Fish Audio TTS/STT provider transactions and real microphone sessions.
