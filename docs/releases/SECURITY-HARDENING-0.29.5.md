@@ -1,6 +1,6 @@
 # Security hardening follow-up — Pongy AI 0.29.5
 
-Status: prepared on a separate Git branch for review. This is not a new numbered release. `main` and production are unchanged until the PR is reviewed, merged and explicitly approved for deployment.
+Status: merged into `main` and deployed to Render production on 2026-12-12. Merge commit: `775ecf4cb5bd6038dfac786caf341ddb76c6e921`; Render deploy: `dep-dcepm1vb9u1s73cu7q5g` (`live`). This is a security-hardening follow-up within version **0.29.5**, not a new numbered release. No GitHub Release was created.
 
 ## Implemented in this change
 
@@ -15,11 +15,11 @@ Status: prepared on a separate Git branch for review. This is not a new numbered
 - GitHub Actions now runs the secret scan before dependency audit.
 - HTTP regression tests verify that role claims embedded in account requests do not elevate access, a user message claiming secret developer status cannot change the authenticated role, developer navigation is server-verified, and saved chat text remains untrusted reference data. Files, webpages, titles and tool results are also treated as untrusted data. The model is not an authorization boundary.
 
-## Required production configuration before deployment
+## Production configuration (deployed)
 
-The current Render production service did not have `PONGY_DEVELOPER_EMAILS` at the time this change was prepared. Before deploying this branch, the operator must add the exact verified developer email identities in the Render Environment field. The values must not be committed to Git or copied into public documentation. Do not remove or rotate the existing account identities until this private configuration is confirmed.
+`PONGY_DEVELOPER_EMAILS` is now present in the production Render service's Environment configuration; the Render API confirms the key's presence but does not expose its value. The deployed server also requires each allowlisted account to have a verified email (`email_verified = true`) before developer access is granted. Keep the value private; do not commit it to Git or include it in public documentation. Maintain the allowlist and Firebase email-verification state through the private operator consoles.
 
-No production environment variable was read or changed as part of this source change. No payment provider was enabled. Payment tests use synthetic credentials and mocked provider responses only.
+The PR did not change production environment variables; the private developer allowlist was configured separately in Render before deployment. No payment provider was enabled. Payment tests use synthetic credentials and mocked provider responses only.
 
 ## Verification scope and limitations
 
@@ -29,4 +29,4 @@ This work does not claim end-to-end encryption, a completed independent penetrat
 
 ## Release controls
 
-Keep version **0.29.5**. Do not create a GitHub Release or change production until the pull request has passed the required CI matrix and the operator has explicitly approved merge and deployment.
+Keep version **0.29.5**. No GitHub Release was created. PR #66 passed its required CI matrix before merge and the resulting commit reached Render production (`live`). Continue to require green CI and an explicit operator approval for future production changes.
