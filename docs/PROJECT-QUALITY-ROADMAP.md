@@ -1,6 +1,16 @@
 # Pongy AI — единый план качества и выпуска
 
-## Текущая сверка главного плана — 11.12.2026
+## Текущая сверка главного плана — 12.12.2026
+
+### Security-hardening follow-up для 0.29.5 — подготовка в отдельной ветке
+
+- Ветка `security/hardening-review-20261212` подготовлена от актуального `main`; production и `main` не изменялись. До push и открытия PR изменения находятся только в рабочей копии.
+- Developer allowlist перенесён из исходников в закрытую переменную `PONGY_DEVELOPER_EMAILS`; production startup откажет при пустом списке. Read-only проверка Render показала, что такой переменной пока нет, поэтому развёртывание этого кода заблокировано до ручного добавления разрешённых адресов в Render Environment.
+- Добавлены account-boundary тесты для проектов, библиотеки, чатов, заметок, напоминаний и файлов; межаккаунтные delete/update возвращают `404` без раскрытия наличия объекта.
+- Добавлены мокированные HTTP-тесты YooKassa/Stripe: подмена цены, количества, скидки, статуса, cross-account order lookup, provider amount mismatch и повторное подтверждение.
+- Добавлен `npm run security:scan` — сканирование рабочего дерева и доступной Git-истории на набор высокодостоверных сигнатур. Это дополнительный CI-guard, не полноценная инвентаризация всех типов секретов.
+- Обновлены README, CHANGELOG, RELEASES, SECURITY, security baseline и отдельный отчёт `docs/releases/SECURITY-HARDENING-0.29.5.md`. Версия остаётся 0.29.5; GitHub Release не создаётся.
+- Оставшиеся этапы: полный локальный Node/UI/manifest/audit набор, commit/push, PR, зелёный GitHub CI. Merge и production deploy требуют отдельного решения пользователя после прохождения CI.
 
 - **Версия:** package.json, package-lock.json и актуальные release docs указывают 0.29.5. PongX остаётся отдельным продуктом версии 0.1.1. Новая версия выше 0.29.5 не создаётся; GitHub Release не публиковался.
 - **Документация:** PR #62 выравнивает README, CHANGELOG, RELEASES, SECURITY, release notes, verification report и MANIFEST.sha256. Предыдущие релизы и patch-документы сохраняются как история.

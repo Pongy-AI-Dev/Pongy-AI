@@ -1154,7 +1154,7 @@ function fitViewport(){var viewport=window.visualViewport;var height=viewport&&M
 var viewportFrame=0;function scheduleViewport(){if(viewportFrame)return;viewportFrame=requestAnimationFrame(function(){viewportFrame=0;fitViewport()})}
 window.addEventListener('resize',scheduleViewport);if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleViewport);window.addEventListener('pageshow',scheduleViewport);fitViewport();
 
-var supportEmails=['support@pongy.ai','pongy.support@gmail.com','sergiv1609@gmail.com','sergiv160912@gmail.com','sergiv160912103@gmail.com','sergiv160912103123@gmail.com','pongy.support@gmail.com'];
+var supportEmails=['support@pongy.ai','pongy.support@gmail.com'];
 function closeSupport(){if($('supportModal'))closePanel($('supportModal'))}
 function openSupport(){var dialog=$('supportModal');$('supportTitle').textContent=authText('Связаться с поддержкой','Contact support');$('supportNote').textContent=authText('Если письмо не доставлено, выберите следующий резервный адрес. Сайт не видит результат отправки из вашего почтового приложения.','If your message is not delivered, choose the next backup address. The website cannot check delivery from your email app.');$('supportAddresses').textContent='';supportEmails.forEach(function(email,index){var a=document.createElement('a');a.href='mailto:'+email;a.textContent=(index?authText('Резервный адрес','Backup address')+' '+index:authText('Основной адрес','Primary address'))+' · '+email;$('supportAddresses').appendChild(a)});openPanel(dialog);$('supportClose').setAttribute('aria-label',authText('Закрыть','Close'));$('supportClose').focus()}
 $('supportClose').onclick=closeSupport;$('supportModal').onclick=function(e){if(e.target===this)closeSupport()};

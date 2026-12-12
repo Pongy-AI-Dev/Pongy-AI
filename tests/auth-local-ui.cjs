@@ -5,7 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
  const {createApp}=await import('../server.js');
  const {loadConfig}=await import('../lib/config.js');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-auth-local-ui-'));
- const runtime=createApp({config:loadConfig({DATA_DIR:dir,JWT_SECRET:'auth-local-ui-jwt-'.repeat(4),SESSION_SECRET:'auth-local-ui-session-'.repeat(4),PONGY_LOCAL_DEV_AUTH:'true',NODE_ENV:'development'},dir)});
+ const runtime=createApp({config:loadConfig({DATA_DIR:dir,PONGY_DEVELOPER_EMAILS:'admin@example.test',JWT_SECRET:'auth-local-ui-jwt-'.repeat(4),SESSION_SECRET:'auth-local-ui-session-'.repeat(4),PONGY_LOCAL_DEV_AUTH:'true',NODE_ENV:'development'},dir)});
  const server=await new Promise(resolve=>{const instance=runtime.app.listen(0,'127.0.0.1',()=>resolve(instance));});
  const browser=await launchBrowser(),errors=[];
  try{

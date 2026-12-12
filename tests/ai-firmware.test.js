@@ -10,13 +10,13 @@ import {loadConfig} from '../lib/config.js';
 async function fixture(existingDir){
   const dir=existingDir||fs.mkdtempSync(path.join(os.tmpdir(),'pongy-ai-firmware-'));
   let completionBody=null,toolFileId=null;
-  const runtime=createApp({config:loadConfig({DATA_DIR:dir,OPENROUTER_API_KEY:'fixture-key',JWT_SECRET:'ai-firmware-jwt-'.repeat(4),SESSION_SECRET:'ai-firmware-session-'.repeat(4)},dir),fetchImpl:async(url,options={})=>{
+  const runtime=createApp({config:loadConfig({DATA_DIR:dir,PONGY_DEVELOPER_EMAILS:'admin@example.test',OPENROUTER_API_KEY:'fixture-key',JWT_SECRET:'ai-firmware-jwt-'.repeat(4),SESSION_SECRET:'ai-firmware-session-'.repeat(4)},dir),fetchImpl:async(url,options={})=>{
     if(String(url).endsWith('/models'))return Response.json({data:[{id:'fixture:free',pricing:{prompt:'0',completion:'0'},architecture:{input_modalities:['text']}}]});
     completionBody=JSON.parse(options.body);
     if(toolFileId&&completionBody.tools?.some(t=>t.function.name==='read_project_file')&&!completionBody.messages.some(m=>m.role==='tool'))return new Response('data: '+JSON.stringify({choices:[{delta:{tool_calls:[{index:0,id:'linked-file-read',type:'function',function:{name:'read_project_file',arguments:JSON.stringify({id:toolFileId,offset:0})}}]}}]})+'\n\ndata: [DONE]\n\n');
     return new Response('data: '+JSON.stringify({choices:[{delta:{content:'A factual answer.'}}]})+'\n\ndata: [DONE]\n\n');
   }});
-  for(const email of ['sergiv1609@gmail.com','regular@example.test'])runtime.db.prepare('INSERT OR IGNORE INTO users(email,password,email_verified) VALUES(?,?,1)').run(email,bcrypt.hashSync('fixture-password',4));
+  for(const email of ['admin@example.test','regular@example.test'])runtime.db.prepare('INSERT OR IGNORE INTO users(email,password,email_verified) VALUES(?,?,1)').run(email,bcrypt.hashSync('fixture-password',4));
   const server=await new Promise(resolve=>{const s=runtime.app.listen(0,'127.0.0.1',()=>resolve(s));});
   const base='http://127.0.0.1:'+server.address().port;
   const login=async email=>{const response=await fetch(base+'/api/login',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({email,password:'fixture-password'})});assert.equal(response.status,200);return response.headers.get('set-cookie').split(';')[0];};
@@ -27,7 +27,7 @@ async function fixture(existingDir){
 test('global AI firmware is developer-only, validated, persistent and affects every account prompt',async()=>{
   const f=await fixture();
   try{
-    const admin=await f.login('sergiv1609@gmail.com'),user=await f.login('regular@example.test');
+    const admin=await f.login('admin@example.test'),user=await f.login('regular@example.test');
     assert.equal((await f.request('/api/admin/ai-firmware',user)).status,403);
     assert.equal((await f.request('/api/admin/ai-firmware',user,'PUT',{style:'detailed'})).status,403);
     const initial=await (await f.request('/api/admin/ai-firmware',admin)).json();
@@ -47,7 +47,7 @@ test('global AI firmware is developer-only, validated, persistent and affects ev
 test('linked project files can be read by the model only in the owning selected project',async()=>{
   const f=await fixture();
   try{
-    const owner=await f.login('sergiv1609@gmail.com'),other=await f.login('regular@example.test');
+    const owner=await f.login('admin@example.test'),other=await f.login('regular@example.test');
     const form=new FormData();form.append('files',new Blob(['Private linked reference text'],{type:'text/plain'}),'reference.txt');
     const uploaded=await fetch(f.base+'/api/files',{method:'POST',headers:{Origin:f.base,Cookie:owner},body:form});
     assert.equal(uploaded.status,200);const [file]=await uploaded.json();
@@ -67,7 +67,7 @@ test('linked project files can be read by the model only in the owning selected 
 test('a reused chat ID cannot expose an orphaned file to a different project',async()=>{
  const f=await fixture();
  try{
-  const owner=await f.login('sergiv1609@gmail.com');
+  const owner=await f.login('admin@example.test');
   const a=await (await f.request('/api/projects',owner,'POST',{name:'Original project'})).json();
   const b=await (await f.request('/api/projects',owner,'POST',{name:'Other project'})).json();
   const form=new FormData();form.append('files',new Blob(['orphan-secret-cobalt'],{type:'text/plain'}),'private.txt');
@@ -85,7 +85,7 @@ test('a reused chat ID cannot expose an orphaned file to a different project',as
 test('a chatId-linked upload moved into project A is invisible to project B tools and ordinary chat tools',async()=>{
  const f=await fixture();
  try{
-  const owner=await f.login('sergiv1609@gmail.com');
+  const owner=await f.login('admin@example.test');
   const form=new FormData();form.append('files',new Blob(['private-upload-chatid-marker'],{type:'text/plain'}),'private.txt');
   const upload=await fetch(f.base+'/api/files',{method:'POST',headers:{Origin:f.base,Cookie:owner},body:form});assert.equal(upload.status,200);
   const [file]=await upload.json();
@@ -110,7 +110,7 @@ test('a chatId-linked upload moved into project A is invisible to project B tool
 test('a project file cannot be relinked to another project through create or update API',async()=>{
  const f=await fixture();
  try{
-  const owner=await f.login('sergiv1609@gmail.com');
+  const owner=await f.login('admin@example.test');
   const form=new FormData();form.append('files',new Blob(['project-one-only-marker'],{type:'text/plain'}),'restricted.txt');
   const upload=await fetch(f.base+'/api/files',{method:'POST',headers:{Origin:f.base,Cookie:owner},body:form});assert.equal(upload.status,200);const [file]=await upload.json();
   const a=await (await f.request('/api/projects',owner,'POST',{name:'A',fileIds:[file.id]})).json();
@@ -127,7 +127,7 @@ test('a project file cannot be relinked to another project through create or upd
 test('a linked file from project A cannot be attached to project B or an ordinary chat',async()=>{
  const f=await fixture();
  try{
-  const owner=await f.login('sergiv1609@gmail.com');
+  const owner=await f.login('admin@example.test');
   const form=new FormData();form.append('files',new Blob(['private-alpha-file-marker'],{type:'text/plain'}),'alpha.txt');
   const upload=await fetch(f.base+'/api/files',{method:'POST',headers:{Origin:f.base,Cookie:owner},body:form});assert.equal(upload.status,200);
   const [file]=await upload.json();
@@ -149,7 +149,7 @@ test('a linked file from project A cannot be attached to project B or an ordinar
 test('saving a chat cannot link a file from another project, while its owning project can retain it',async()=>{
  const f=await fixture();
  try{
-  const owner=await f.login('sergiv1609@gmail.com');
+  const owner=await f.login('admin@example.test');
   const form=new FormData();form.append('files',new Blob(['private-save-marker'],{type:'text/plain'}),'alpha.txt');
   const upload=await fetch(f.base+'/api/files',{method:'POST',headers:{Origin:f.base,Cookie:owner},body:form});assert.equal(upload.status,200);
   const [file]=await upload.json();
@@ -171,7 +171,7 @@ test('saving a chat cannot link a file from another project, while its owning pr
 test('a historical ordinary chat cannot retain an attachment after that file becomes project-linked',async()=>{
  const f=await fixture();
  try{
-  const owner=await f.login('sergiv1609@gmail.com');
+  const owner=await f.login('admin@example.test');
   const form=new FormData();form.append('files',new Blob(['historical-private-marker'],{type:'text/plain'}),'old.txt');
   const upload=await fetch(f.base+'/api/files',{method:'POST',headers:{Origin:f.base,Cookie:owner},body:form});assert.equal(upload.status,200);
   const [file]=await upload.json();
@@ -190,7 +190,7 @@ test('a historical ordinary chat cannot retain an attachment after that file bec
 test('chat uses only an owned selected project, rejects foreign IDs, and omits project memory outside it',async()=>{
   const f=await fixture();
   try{
-    const first=await f.login('sergiv1609@gmail.com'),second=await f.login('regular@example.test');
+    const first=await f.login('admin@example.test'),second=await f.login('regular@example.test');
     const created=await f.request('/api/projects',first,'POST',{name:'Private study',description:'Study geometry',memory:'Remember the blue compass illustration'});
     assert.equal(created.status,201);const project=await created.json();
     const prompt=chatId=>({chatId,messages:[{role:'user',content:'Explain a useful method for careful revision.'}],locale:'en',siteContext:{projectId:project.id}});
@@ -212,7 +212,7 @@ test('project isolation and saved history survive a server restart',async()=>{
  let first,second;
  try{
   first=await fixture(dir);
-  const owner=await first.login('sergiv1609@gmail.com');
+  const owner=await first.login('admin@example.test');
   const a=await (await first.request('/api/projects',owner,'POST',{name:'Persistent Alpha',memory:'alpha-private-compass'})).json();
   const b=await (await first.request('/api/projects',owner,'POST',{name:'Persistent Beta',memory:'beta-private-lantern'})).json();
   const form=new FormData();form.append('files',new Blob(['alpha-private-file'],{type:'text/plain'}),'alpha.txt');
@@ -224,7 +224,7 @@ test('project isolation and saved history survive a server restart',async()=>{
   }
   await first.close({preserve:true});first=null;
   second=await fixture(dir);
-  const restored=await second.login('sergiv1609@gmail.com');
+  const restored=await second.login('admin@example.test');
   assert.equal((await (await second.request('/api/chats',restored)).json()).length,3);
   assert.deepEqual((await (await second.request('/api/projects',restored)).json()).projects.find(p=>p.id===a.id).fileIds,[file.id]);
   assert.equal((await second.request('/api/preferences',restored,'PUT',{memory:true})).status,200);
@@ -241,7 +241,7 @@ test('project isolation and saved history survive a server restart',async()=>{
 test('saved project chats stay bound to their project in model memory, history and replies',async()=>{
  const f=await fixture();
  try{
-  const owner=await f.login('sergiv1609@gmail.com'),other=await f.login('regular@example.test');
+  const owner=await f.login('admin@example.test'),other=await f.login('regular@example.test');
   const a=await (await f.request('/api/projects',owner,'POST',{name:'Project Alpha'})).json();
   const b=await (await f.request('/api/projects',owner,'POST',{name:'Project Beta'})).json();
   const save=(id,projectId,marker)=>f.request('/api/chats/'+id,owner,'PUT',{title:'Careful revision '+marker,messages:[{role:'user',text:'Careful revision includes '+marker+' in this project.'}],pinned:false,projectId});

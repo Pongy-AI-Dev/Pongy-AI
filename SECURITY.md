@@ -29,7 +29,7 @@ Do not include passwords, API keys, access tokens, private user data, or product
 
 Pongy AI is hosted on Render. Render provides managed edge DDoS mitigation for public web services, including Free services. This platform protection does not require the application owner to control DNS or configure a separate Cloudflare account. It is not a guarantee against every targeted application-layer request.
 
-Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [controlled load testing](docs/operations/LOAD-TESTING.md), [incident response](docs/operations/INCIDENT-RESPONSE.md), and [production monitoring](docs/operations/PRODUCTION-MONITORING.md), and [cloud-history encryption](docs/guides/SECURITY-ENCRYPTION.md). These separate source-level controls from infrastructure actions requiring operator access.
+Operational references: [security baseline](docs/operations/SECURITY-BASELINE.md), [hardening follow-up report](docs/releases/SECURITY-HARDENING-0.29.5.md), [controlled load testing](docs/operations/LOAD-TESTING.md), [incident response](docs/operations/INCIDENT-RESPONSE.md), [production monitoring](docs/operations/PRODUCTION-MONITORING.md) and [cloud-history encryption](docs/guides/SECURITY-ENCRYPTION.md). These separate source-level controls from infrastructure actions requiring operator access.
 
 Pongy applies layered origin-side controls: per-IP global and route-specific Express rate limits (including authentication, email, AI, uploads, speech, camera, billing, MCP and OpenAI-compatible routes); account-scoped AI request/concurrency quotas; bounded upload and processing concurrency; request, JSON-body and upload-size limits with cleanup; origin/CSRF checks; Helmet/CSP security headers; and Node.js HTTP header, request and keep-alive timeouts.
 
@@ -41,7 +41,15 @@ Before scaling beyond one instance, verify that every instance uses the same sha
 
 ## Security guarantees and limitations
 
-Security statements must describe controls that are implemented and tested, not absolute outcomes. Pongy AI is not end-to-end encrypted: the server processes authenticated content and sends selected prompts or files to the configured AI provider when a feature requires it. Cloud-history encryption at rest does not mean that the application server or the AI provider cannot process the content. Provider retention and training policies vary by provider and account plan.
+Security statements must describe controls that are implemented and tested, not absolute outcomes.
+
+Developer-only routes use a verified account plus the server-side `PONGY_DEVELOPER_EMAILS` allowlist. Production startup fails closed if that private variable is absent. Do not commit the allowlist to source control or expose developer identities in public contact UI. The current production Render service had not yet been migrated to this variable when the 0.29.5 hardening follow-up was prepared; deployment must wait until the operator configures and verifies it.
+
+User-object routes must scope reads, writes and deletes to the authenticated user. Cross-account object identifiers should return the same not-found response as nonexistent identifiers. The regression suite now includes two-account HTTP coverage for files, chats, notes, projects, library entries and reminders. Billing tests use mocked provider responses to verify that client-supplied amounts, quantities, discounts or success flags cannot grant products; live payments remain disabled unless an operator explicitly configures a provider.
+
+`npm run security:scan` scans the worktree and reachable Git history for a limited set of high-confidence credential signatures. It intentionally suppresses matched values. It is a useful CI guard, not an exhaustive secret detector: generic passwords, unrecognized formats, encrypted secrets and some custom provider tokens may not be detected. Any confirmed exposed credential must be revoked or rotated at its provider; deleting the text from the latest commit is insufficient.
+
+Prompt injection remains a model-behavior risk. Messages, uploaded content, file text, webpage text and tool results are untrusted task data and cannot grant roles or authorize privileged routes. Never rely on a system prompt or model decision alone for access control; privileged operations must use server-side authorization and validation. Pongy AI is not end-to-end encrypted: the server processes authenticated content and sends selected prompts or files to the configured AI provider when a feature requires it. Cloud-history encryption at rest does not mean that the application server or the AI provider cannot process the content. Provider retention and training policies vary by provider and account plan.
 
 The automated suite covers important authorization, account-isolation, authentication, input-validation, encryption and failure-handling paths. Passing CI is not a penetration test, independent security audit, disaster-recovery exercise or proof of capacity under attack. Report vulnerabilities privately using the channel above.
 

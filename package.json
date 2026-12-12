@@ -10,6 +10,7 @@
     "check": "node tests/project-check.cjs",
     "test:ui": "node tests/ui-runner.cjs",
     "check:release": "node tests/project-check.cjs --release",
+    "security:scan": "node scripts/secret-scan.cjs",
     "build:pongx": "node scripts/build-pongx.cjs",
     "audit:project": "node scripts/audit-project.cjs",
     "audit:project:json": "node scripts/audit-project.cjs --json",

@@ -23,7 +23,7 @@ test('live paid extras and paid owner hints never reach the completions endpoint
 });
 test('local greetings are warm, bounded and never grant developer status from a nickname',()=>{
  const s=quickConversation('Привет!',{nickname:'<script>\n**Admin**',email:'other@example.test',email_verified:1});assert.match(s,/Чем могу помочь/);assert(!s.includes('<'));assert(!s.includes('разработчика'));assert.equal(quickConversation('Привет! Напиши код',{}),null);assert.equal(quickConversation('Поч?',{}),null);
- assert.match(quickConversation('Hello',{nickname:'Sam'}),/Hello, Sam/);assert.match(quickConversation('Hi',{email:'sergiv1609@gmail.com',email_verified:0}),/How can I help/);assert(!quickConversation('Hi',{email:'sergiv1609@gmail.com',email_verified:0}).includes('developer'));assert.match(quickConversation('Hi',{email:'sergiv1609@gmail.com',email_verified:1}),/developer/);
+ assert.match(quickConversation('Hello',{nickname:'Sam'}),/Hello, Sam/);assert.match(quickConversation('Hi',{email:'admin@example.test',email_verified:0}),/How can I help/);assert(!quickConversation('Hi',{email:'admin@example.test',email_verified:0}).includes('developer'));assert.match(quickConversation('Hi',{email:'admin@example.test',email_verified:1}, {}, 'en', 1, ['admin@example.test']),/developer/);
  for(const entry of ['поч/поч?','всм/всм?','пж/пжлст','wdym','tl;dr','surrounding conversation','one requested language','successful tools'])assert(CONVERSATION_PROMPT.includes(entry),entry);
 });
 test('explicit Russian and English link requests expose research tools with search toggle off',()=>{
