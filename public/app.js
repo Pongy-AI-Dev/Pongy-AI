@@ -35,8 +35,8 @@ ru:{greet:'Здравствуйте! Я Pongy AI. Чем могу помочь?'
 
 
 
-T.ru.siteDescription="Pongy AI — ИИ-сервис для общения, учёбы, работы с текстами и файлами, создания изображений, заметок, напоминаний и поиска информации.";
-T.en.siteDescription="Pongy AI is an AI service for conversation, learning, text and file work, image generation, notes, reminders and web search.";
+T.ru.siteDescription="Pongy AI — ИИ-сервис для общения, учёбы, работы с файлами и повседневных задач: тексты, изображения, заметки, напоминания и поиск информации."
+T.en.siteDescription="Pongy AI is an AI service for conversation, learning, file work and everyday tasks: text, images, notes, reminders and web search."
 T.ru.siteTitle="Pongy AI";T.en.siteTitle="Pongy AI";
 function updateSiteMetadata(){var tt=t();document.querySelector('meta[name="description"]').content=tt.siteDescription;document.querySelector('meta[property="og:description"]').content=tt.siteDescription;document.querySelector('meta[name="twitter:description"]').content=tt.siteDescription;document.querySelector('meta[property="og:title"]').content=tt.siteTitle;document.querySelector('meta[name="twitter:title"]').content=tt.siteTitle;document.querySelector('meta[property="og:locale"]').content=settings.lang==='ru'?'ru_RU':settings.lang==='en'?'en_US':settings.lang.replace('-','_');document.querySelector('meta[property="og:image:alt"]').content=settings.lang==='ru'?'Логотип Pongy AI':'Pongy AI logo'}
 
