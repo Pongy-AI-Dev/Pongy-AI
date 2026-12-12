@@ -43,7 +43,7 @@ Before scaling beyond one instance, verify that every instance uses the same sha
 
 Security statements must describe controls that are implemented and tested, not absolute outcomes.
 
-Developer-only routes use a verified account plus the server-side `PONGY_DEVELOPER_EMAILS` allowlist. Production startup fails closed if that private variable is absent. Do not commit the allowlist to source control or expose developer identities in public contact UI. The current production Render service had not yet been migrated to this variable when the 0.29.5 hardening follow-up was prepared; deployment must wait until the operator configures and verifies it.
+Developer-only routes use a verified account plus the server-side `PONGY_DEVELOPER_EMAILS` allowlist. Production startup fails closed if that private variable is absent. The key is now present in production Render Environment; the service API exposes key names only, not the configured value. The server independently requires `email_verified = true` and an allowlist match before granting developer access. Do not commit the allowlist to source control or expose developer identities in public contact UI.
 
 User-object routes must scope reads, writes and deletes to the authenticated user. Cross-account object identifiers should return the same not-found response as nonexistent identifiers. The regression suite now includes two-account HTTP coverage for files, chats, notes, projects, library entries and reminders. Billing tests use mocked provider responses to verify that client-supplied amounts, quantities, discounts or success flags cannot grant products; live payments remain disabled unless an operator explicitly configures a provider.
 
