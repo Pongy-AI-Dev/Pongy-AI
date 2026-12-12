@@ -36,6 +36,13 @@ Verification record: 2026-12-11. PR #62 CI run `48857831843` completed successfu
 - Staging GET-only `/healthz` load test completed 84 requests with concurrency up to 5, all HTTP 200 and 0% errors; p95 during the five-client soak was about 366 ms. This does not establish AI/API capacity or multi-instance quota consistency.
 - A verified Firestore snapshot was restored on startup and a subsequent snapshot was created. Render Free local storage remains ephemeral and the five-minute snapshot interval is not zero-data-loss protection.
 
+## Appearance and voice follow-up — 2026-12-12
+
+- The default appearance is light and labelled «По умолчанию». Legacy seasonal theme values are normalized to light during startup, account preference updates and AI setting actions; the seasonal theme option and stylesheet have been removed.
+- Five base accent colors are persisted in device-local display preferences. A legacy account color is imported once only when the device has no saved palette. Subsequent choices no longer compete with account preference refreshes.
+- Manual hue, saturation and lightness sliders have been removed. The standard and expanded preset palettes remain available according to the existing Early Access setting.
+- Browser tests cover legacy theme migration, available theme options, the preset palette and persistence after reload. Voice UI and offline speech regression suites remain part of the CI matrix.
+
 ## Not yet independently verified
 
 - Physical installation and upgrade on Windows 11 and Android devices.
