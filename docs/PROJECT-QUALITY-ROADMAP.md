@@ -1,6 +1,16 @@
 # Pongy AI — единый план качества и выпуска
 
-## Текущая сверка главного плана — 12.12.2026
+## Текущая сверка главного плана — 13.12.2026
+
+### Production verification follow-up — 2026-12-13
+
+- PR #52 merged into main as eb205569d10e8900bf23c32bdced4f6946fe08c3. It adds GitHub OAuth state-mismatch and one-time replay regression coverage; it does not change production authentication code or secrets.
+- The production site https://pongy-ai.devs.surf returned HTTP 200 from /healthz; the served frontend asset contains the guest Voice Mode access fix.
+- A production browser smoke test entered guest mode and opened, paused, resumed and closed Voice Mode successfully using a controlled SpeechRecognition stub. This verifies guest UI state transitions, not a physical microphone session or live Fish Audio provider transaction.
+- /auth/github returned HTTP 302 to GitHub with the registered callback https://pongy-ai.devs.surf/auth/github/callback, a state value and scopes read:user user:email. A callback with deliberately invalid state returned OAUTH_STATE_INVALID and did not create a pongy_session cookie. Full interactive consent/token exchange remains unverified.
+- PR #68 merged into main as 96f13a02f9f3dd4cd867e5a29511be49620c7680; PR CI 49106699188 and post-merge main CI 49107886392 passed. The guest Voice Mode access fix is present in the production frontend.
+- PR #52 merged into main as eb205569d10e8900bf23c32bdced4f6946fe08c3; PR CI 49109429953 and post-merge main CI 49111639405 passed. It adds OAuth state-mismatch and one-time replay regression tests only; production OAuth implementation and secrets were not changed.
+- PR #51 was merged into main as commit 2122fe590b7ffea534389013dd24a42df3a873e8. Its required PR CI run 49111768955 passed all 8 jobs on head 9952ca5384594876c3af60d055606f49bb5acf78. Post-merge main CI run 49113096428 completed successfully across all 8 required jobs.
 
 ### Security-hardening follow-up для 0.29.5 — опубликовано 12.12.2026
 
