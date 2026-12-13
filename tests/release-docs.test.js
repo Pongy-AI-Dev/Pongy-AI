@@ -45,6 +45,14 @@ test('web release advances while native installers retain their packaged version
   assert(releaseVerification.includes('Production guest voice smoke — 2026-12-13'));
   assert(releaseVerification.includes('OAUTH_STATE_INVALID'));
   assert(releaseVerification.includes('controlled SpeechRecognition stub'));
+  assert(releaseVerification.includes('2122fe590b7ffea534389013dd24a42df3a873e8'));
+  assert(releaseVerification.includes('49111768955'));
+  assert(releaseVerification.includes('eb205569d10e8900bf23c32bdced4f6946fe08c3'));
+  assert(releaseVerification.includes('49109429953'));
+  assert(releaseVerification.includes('49113096428'));
+  assert(releaseVerification.includes('passed all 8 jobs on commit 2122fe590b7ffea534389013dd24a42df3a873e8'));
+  assert(releaseVerification.includes('49111639405'));
+  assert(releaseVerification.includes('completed successfully across all 8 required jobs'));
   assert(releases.includes('Windows MSI: **0.29.5**'));
   assert(releases.includes('Android APK: **0.29.5**'));
   assert(changes.includes(version));

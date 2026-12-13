@@ -1,6 +1,6 @@
 # Pongy AI 0.29.5 — release verification
 
-Verification record updated: 2026-12-12. PR #62 merged as `458b90e7dde2ad57914e4cb0a8a36a686c285326`; latest required CI run `48954751846` passed all 8 jobs on PR HEAD `31a4167cb6c3fb90d4347e26287d2cab38f30719`. This report separates repository/CI evidence from checks that still require real devices or external accounts.
+Verification record updated: 2026-12-13. PR #62 merged as `458b90e7dde2ad57914e4cb0a8a36a686c285326`; latest required CI run `48954751846` passed all 8 jobs on PR HEAD `31a4167cb6c3fb90d4347e26287d2cab38f30719`. This report separates repository/CI evidence from checks that still require real devices or external accounts.
 
 ## Version matrix
 
@@ -49,6 +49,15 @@ Verification record updated: 2026-12-12. PR #62 merged as `458b90e7dde2ad57914e4
 - A browser smoke test completed guest entry and Voice Mode open/pause/resume/close transitions with a controlled SpeechRecognition stub. It does not verify a physical microphone or a live speech-provider transaction.
 - The GitHub OAuth start endpoint returned HTTP 302 with the registered callback URI, state parameter and read:user user:email scopes.
 - A callback with an intentionally invalid state was rejected with OAUTH_STATE_INVALID and did not issue a pongy_session cookie. A real user consent and token exchange remain unverified.
+## Main-branch updates — 2026-12-13
+
+- PR #68 merged as 96f13a02f9f3dd4cd867e5a29511be49620c7680; PR CI 49106699188 and post-merge main CI 49107886392 passed. The production frontend includes the guest Voice Mode access fix.
+- PR #52 merged as eb205569d10e8900bf23c32bdced4f6946fe08c3; PR CI 49109429953 and post-merge main CI 49111639405 passed. The change adds regression tests for GitHub OAuth state mismatch and replay rejection; it does not change production OAuth implementation or secrets.
+- PR #51 merged as 2122fe590b7ffea534389013dd24a42df3a873e8; required PR CI run 49111768955 passed all 8 jobs. Specialist handoff preserves the active user request, selected extension metadata/instructions and a hard 48,000-character serialized budget. Local full Node suite on the final PR tree: 1,178 passed, 0 failed, 1 skipped.
+- Post-merge main CI run 49113096428 checked commit 2122fe590b7ffea534389013dd24a42df3a873e8 and completed successfully across all 8 required jobs: unit/integration, Chromium, Firefox, WebKit, files/syntax, deep browser isolation, secret/dependency audit and aggregate check.
+- Production remained healthy during post-merge checks: /healthz returned HTTP 200, /api/config reported version 0.29.5 with Google and GitHub sign-in enabled, and the served frontend asset still contained the guest Voice Mode allowlist.
+- OAuth verification remains scoped: the start route returned HTTP 302 with the configured callback and state; an invalid-state callback was rejected with OAUTH_STATE_INVALID without creating a session. A complete interactive user consent/token exchange was not performed.
+
 ## Not yet independently verified
 
 - Production Focus ZIP download returned HTTP 200 and 9,207 bytes; its SHA-256 matched the committed `MANIFEST.sha256` entry.
