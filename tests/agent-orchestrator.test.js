@@ -208,3 +208,61 @@ test('repair worker can return a bounded full corrected source instead of the sh
   assert.equal(sent.max_tokens,7000);
   assert.equal(sent.tools,undefined);
 });
+
+test('agent brief preserves the latest request and selected extension instructions under long history', async () => {
+  const calls = [];
+  const selectedExtensions = Array.from({length:13},(_,index)=>({
+    id:'extension-'+index,kind:index%2?'plugins':'skills',name:'Extension '+index,
+    description:'Extension description '+index,
+    instructions:'Instruction '+index+': '+('specific-guidance-'.repeat(65))
+  }));
+  const messages = [
+    {role:'user',content:'OLDEST_PRESENTATION_REQUEST '+('old-context-'.repeat(400))},
+    {role:'assistant',content:'Old presentation response '+('assistant-context-'.repeat(250))},
+    {role:'user',content:'Previous research task '+('research-context-'.repeat(180))},
+    {role:'assistant',content:'Previous research answer '+('answer-context-'.repeat(180))},
+    {role:'user',content:'CURRENT_TASK: write a Python script and preserve this exact final requirement: LATEST_REQUEST_MUST_SURVIVE'}
+  ];
+  await orchestrateAgents({
+    models:['worker','specialist','reviewer'],
+    context:{profile:'general',mode:'chat',messages,selectedExtensions},
+    invoke:async(model,prompt)=>{calls.push({model,prompt});return 'Completed handoff.';}
+  });
+  const brief = calls[0].prompt[1].content;
+  assert.match(brief,/LATEST_REQUEST_MUST_SURVIVE/);
+  assert.match(brief,/CURRENT_TASK/);
+  assert.doesNotMatch(brief,/OLDEST_PRESENTATION_REQUEST/);
+  assert.match(brief,/extension-12/);
+  assert.match(brief,/Instruction 12/);
+  assert.ok(brief.length < 48000, 'agent brief must stay within its explicit context budget');
+});
+
+test('agent brief remains within the 48k budget when selected instructions require JSON escaping', async () => {
+  const calls = [];
+  const selectedExtensions = Array.from({length:13},(_,index)=>({
+    id:'escaped-extension-'+index,
+    kind:index%2?'plugins':'skills',
+    name:'Escaped extension '+index,
+    description:'description '.repeat(20),
+    instructions:('"\\\\'.repeat(800))
+  }));
+  const latestRequest = 'CURRENT_TASK_WITH_ESCAPED_INPUT: keep this entire request visible';
+  await orchestrateAgents({
+    models:['worker','specialist','reviewer'],
+    context:{
+      profile:'general',
+      mode:'chat',
+      messages:[
+        {role:'user',content:'OLD_CONTEXT '.repeat(1000)},
+        {role:'assistant',content:'OLD_RESPONSE '.repeat(1000)},
+        {role:'user',content:latestRequest}
+      ],
+      selectedExtensions
+    },
+    invoke:async(model,prompt)=>{calls.push({model,prompt});return 'Completed handoff.';}
+  });
+  const brief=calls[0].prompt[1].content;
+  assert.ok(brief.length <= 48000, 'serialized agent brief must stay within its context budget');
+  assert.match(brief,/CURRENT_TASK_WITH_ESCAPED_INPUT/);
+  for(let index=0;index<13;index++)assert.match(brief,new RegExp('escaped-extension-'+index));
+});
