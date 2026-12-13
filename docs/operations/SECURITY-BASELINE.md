@@ -1,10 +1,6 @@
 # Pongy AI security baseline
 
-<<<<<<< HEAD
 Reviewed 2026-12-12 for application version 0.29.5. This is an operational inventory, not a certification.
-=======
-Reviewed 2026-12-12 for application version 0.29.5. This is an operational inventory, not a certification.
->>>>>>> 7050567 (Add verified daily Firestore backup points)
 
 ## Data protection
 

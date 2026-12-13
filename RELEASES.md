@@ -1,11 +1,8 @@
 # Выпуски Pongy AI
 
 Последний выпуск — **0.29.5**. Дата сверки документации: **12.12.2026**.
-<<<<<<< HEAD
 
 Дополнительное усиление безопасности 0.29.5 опубликовано в `main` через PR #66 и развёрнуто в Render production 12.12.2026 (deploy `dep-dcepm1vb9u1s73cu7q5g`, статус `live`). Закрытая переменная `PONGY_DEVELOPER_EMAILS` присутствует в Render Environment; её значение не раскрывается через API. Это не новый номер версии и не отдельный GitHub Release. См. [отчёт усиления безопасности](docs/releases/SECURITY-HARDENING-0.29.5.md).
-=======
->>>>>>> 7050567 (Add verified daily Firestore backup points)
 
 ## 0.29.5 — полный переход проекта на единую версию
 
