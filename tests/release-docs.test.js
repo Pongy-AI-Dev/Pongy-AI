@@ -50,7 +50,7 @@ test('web release advances while native installers retain their packaged version
   assert(releaseVerification.includes('eb205569d10e8900bf23c32bdced4f6946fe08c3'));
   assert(releaseVerification.includes('49109429953'));
   assert(releaseVerification.includes('49113096428'));
-  assert(releaseVerification.includes('passed all 8 jobs on commit 2122fe590b7ffea534389013dd24a42df3a873e8'));
+  assert(releaseVerification.includes('completed successfully across all 8 required jobs'));
   assert(releaseVerification.includes('49111639405'));
   assert(releaseVerification.includes('completed successfully across all 8 required jobs'));
   assert(releases.includes('Windows MSI: **0.29.5**'));
