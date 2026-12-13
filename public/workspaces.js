@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const $=id=>document.getElementById(id),ru=()=>document.documentElement.lang==='ru',tr=(r,e)=>ru()?r:e;
-let projects=[],items=[],files=[],active='',kind='projects',busy=false,projectsRevision=0,librarySearch='',librarySort='updated',libraryFolder='all',generatingChatId='';
+let projects=[],items=[],files=[],active='',kind='projects',busy=false,projectsRevision=0,librarySearch='',librarySort='updated',libraryFolder='all',libraryTab='recommended',generatingChatId='';
 function accountKey(){try{return 'pongy_active_project:'+String(root.PongyAppSession?.user()?.email||'local').toLowerCase()}catch{return 'pongy_active_project:local'}}
 function loadActive(){try{return localStorage.getItem(accountKey())||''}catch{return ''}}
 function saveActive(id){const previous=active;active=id||'';try{if(active)localStorage.setItem(accountKey(),active);else localStorage.removeItem(accountKey())}catch{}badge();renderSidebarProjects();if(previous!==active)root.dispatchEvent(new CustomEvent('pongy-project-selected',{detail:{projectId:active||null}}))}
@@ -10,10 +10,10 @@ async function api(url,options={}){const response=await fetch((root.PONGY_CONFIG
 function node(tag,className,text){const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n}
 function btn(text,action,cls=''){const b=node('button','workspace-action '+cls,text);b.type='button';b.addEventListener('click',action);return b}
 function status(text,error=false){const n=$('workspaceStatus');if(n){n.textContent=text;n.dataset.error=String(error)}}
-function open(which){kind=which;const modal=$('workspaceModal');if(!modal)return;modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('workspaceTitle').textContent=which==='projects'?tr('Проекты','Projects'):tr('Библиотека','Library');$('workspaceProjectsTab').setAttribute('aria-pressed',String(which==='projects'));$('workspaceLibraryTab').setAttribute('aria-pressed',String(which==='library'));$('sectionProjects')?.setAttribute('aria-pressed',String(which==='projects'));$('sectionLibrary')?.setAttribute('aria-pressed',String(which==='library'));void refresh();}
+function open(which){kind=which;const modal=$('workspaceModal');if(!modal)return;const box=modal.querySelector('.workspace-box');box?.classList.toggle('library-mode',which==='library');modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('workspaceTitle').textContent=which==='projects'?tr('Проекты','Projects'):tr('Библиотека','Library');$('workspaceProjectsTab').setAttribute('aria-pressed',String(which==='projects'));$('workspaceLibraryTab').setAttribute('aria-pressed',String(which==='library'));$('sectionProjects')?.setAttribute('aria-pressed',String(which==='projects'));$('sectionLibrary')?.setAttribute('aria-pressed',String(which==='library'));void refresh();}
 function close(){const m=$('workspaceModal');m?.classList.remove('open');m?.setAttribute('aria-hidden','true')}
 async function refresh(){if(busy)return;if(root.PongyAppSession?.user()?.guest){const host=$('workspaceContent');host?.replaceChildren(node('p','workspace-empty',tr('Войдите в аккаунт, чтобы создавать проекты и управлять библиотекой.','Sign in to create projects and manage your Library.')));status(tr('Просмотр доступен после входа в аккаунт.','Sign in to manage this workspace.'));return;}busy=true;const account=accountKey(),revision=projectsRevision;status(tr('Загрузка…','Loading…'));try{const [p,l,f]=await Promise.all([api('/api/projects'),api('/api/library'),api('/api/files')]);if(account!==accountKey()||revision!==projectsRevision)return;projects=p.projects||[];items=l.items||[];files=f.files||[];if(active&&!projects.some(x=>x.id===active))saveActive('');badge();renderSidebarProjects();render();status('');}catch(e){if(account===accountKey()&&revision===projectsRevision)status(e.message,true)}finally{busy=false}}
-function render(){const host=$('workspaceContent');if(!host)return;host.replaceChildren();if(kind==='projects')renderProjects(host);else renderLibrary(host);}
+function render(){const host=$('workspaceContent');if(!host)return;host.replaceChildren();if(kind==='projects')renderProjects(host);else renderLibraryV2(host);}
 function renderProjects(host){
  const form=node('form','workspace-create');const name=node('input','inp');name.maxLength=80;name.required=true;name.placeholder=tr('Название проекта','Project name');const description=node('input','inp');description.maxLength=1200;description.placeholder=tr('Краткое описание','Short description');const memory=node('textarea','inp');memory.rows=2;memory.maxLength=12000;memory.placeholder=tr('Память проекта: цели, правила и важный контекст','Project memory: goals, rules and important context');const submit=node('button','confirm-btn primary',tr('Создать проект','Create project'));submit.type='submit';form.append(name,description,memory,submit);form.addEventListener('submit',async e=>{e.preventDefault();if(!name.value.trim())return;submit.disabled=true;try{const p=await api('/api/projects',{method:'POST',body:{name:name.value.trim(),description:description.value,memory:memory.value}});if(!p||typeof p.id!=='string'||!p.id)throw Error(tr('Сервер не вернул созданный проект','The server did not return the created project'));projectsRevision++;projects=[p,...projects.filter(x=>x.id!==p.id)];badge();renderSidebarProjects();render();status(tr('Проект создан','Project created'));}catch(err){status(err.message,true)}finally{submit.disabled=false}});host.append(form);
  if(active)host.append(btn(tr('Снять активный проект','Clear active project'),()=>{saveActive('');render();},'workspace-clear'));
@@ -28,9 +28,167 @@ function renderLibrary(host){
  const draw=()=>{librarySearch=search.value.trim().toLocaleLowerCase();libraryFolder=folderFilter.value;librarySort=sort.value;let visible=items.filter(item=>{const haystack=[item.name,item.description,item.folder,...(item.tags||[]),item.file?.name,item.file?.excerpt].join(' ').toLocaleLowerCase();return(!librarySearch||haystack.includes(librarySearch))&&(libraryFolder==='all'||(item.folder||'')===libraryFolder)});visible.sort((a,b)=>librarySort==='name'?String(a.name).localeCompare(String(b.name)):librarySort==='size'?Number(b.file?.bytes||0)-Number(a.file?.bytes||0):Number(b.updated_at||0)-Number(a.updated_at||0));count.textContent=tr('Показано: '+visible.length+' из '+items.length,'Showing '+visible.length+' of '+items.length);list.replaceChildren();visible.forEach(item=>{const card=node('article','workspace-card');const title=node('strong','',item.name);const desc=node('p','',item.description||item.file?.excerpt||'');const meta=node('small','',[(item.folder||tr('Без категории','Uncategorized')),(item.tags||[]).join(', '),item.file?.mime||'',item.file?.bytes?Math.max(1,Math.round(item.file.bytes/1024))+' KB':''].filter(Boolean).join(' · '));const actions=node('div','workspace-library-actions');const link=node('a','workspace-download',tr('Открыть / скачать','Open / download'));link.href=(root.PONGY_CONFIG?.apiUrl||'')+'/api/files/'+encodeURIComponent(item.fileId);link.target='_blank';link.rel='noopener';const edit=btn(tr('Изменить','Edit'),()=>{file.value=item.fileId;name.value=item.name;description.value=item.description||'';folder.value=item.folder||'';tags.value=(item.tags||[]).join(', ');name.focus();});const del=btn(tr('Удалить из библиотеки','Remove from Library'),async()=>{try{await api('/api/library/'+encodeURIComponent(item.id),{method:'DELETE'});items=items.filter(x=>x.id!==item.id);draw();status(tr('Запись удалена из библиотеки. Исходный файл сохранён.','Library entry removed. The original file is kept.'));}catch(err){status(err.message,true)}},'danger');actions.append(link,edit,del);card.append(title,desc,meta,actions);list.append(card)});if(!visible.length)list.append(node('p','workspace-empty',items.length?tr('Ничего не найдено. Измените запрос или категорию.','No matching items. Change the search or category.'):tr('Библиотека пуста. Загрузите файл и добавьте его сюда.','Your Library is empty. Upload a file and add it here.')))};
  search.addEventListener('input',draw);folderFilter.addEventListener('change',draw);sort.addEventListener('change',draw);draw();
 }
+
+function renderLibraryV2(host){
+ const page=node('div','library-page');
+ const favoritesKey='pongy_library_favorites:'+String(root.PongyAppSession?.user?.()?.email||'local').toLowerCase();
+ const readFavorites=()=>{try{const value=JSON.parse(localStorage.getItem(favoritesKey)||'[]');return Array.isArray(value)?value.filter(x=>typeof x==='string'):[]}catch{return []}};
+ const writeFavorites=value=>{try{localStorage.setItem(favoritesKey,JSON.stringify([...new Set(value)].slice(0,500)))}catch{}};
+ const getFile=id=>files.find(f=>f.id===id)||null;
+ const fileFor=item=>getFile(item.fileId)||item.file||null;
+ const allFiles=files.filter(f=>!f.trashedAt);
+ const savedFiles=new Set(items.map(x=>x.fileId));
+ const fileEntries=allFiles.filter(f=>!savedFiles.has(f.id)).map(f=>({id:'file:'+f.id,fileId:f.id,name:f.name,description:f.excerpt||'',folder:'',tags:[],file:f,saved:false}));
+ const savedEntries=items.map(item=>({...item,file:fileFor(item),saved:true}));
+ const allEntries=[...savedEntries,...fileEntries];
+ const categoryNames=[
+  ['recommended',tr('Рекомендуемое','Recommended')],
+  ['favorites',tr('Избранное','Favorites')],
+  ['folders',tr('Папки','Folders')],
+  ['images',tr('Изображения','Images')],
+  ['all',tr('Всё','All')]
+ ];
+ const toolbar=node('div','library-toolbar');
+ const searchWrap=node('div','library-search-wrap');
+ const searchIcon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ searchIcon.setAttribute('viewBox','0 0 24 24');searchIcon.setAttribute('fill','none');searchIcon.setAttribute('stroke','currentColor');searchIcon.setAttribute('stroke-width','2');searchIcon.innerHTML='<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>';
+ const search=node('input','');search.id='workspaceLibrarySearch';search.type='search';search.maxLength=160;search.placeholder=tr('Поиск в библиотеке','Search in Library');search.value=librarySearch;search.setAttribute('aria-label',search.placeholder);
+ searchWrap.append(searchIcon,search);
+ const sort=node('select','inp');sort.id='workspaceLibrarySort';
+ const folderMenu=node('select','inp');folderMenu.id='workspaceLibraryFolder';
+ [[ 'updated',tr('Сначала новые','Newest first') ],['name',tr('По названию','By name')],['size',tr('По размеру','By file size')]].forEach(([value,label])=>{const option=node('option','',label);option.value=value;sort.append(option)});sort.value=librarySort;
+ const create=btn(tr('Создать','Create'),()=>{form.hidden=!form.hidden;create.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)name.focus()},'primary library-create');create.classList.add('library-create');create.setAttribute('aria-expanded','false');
+ const filterButton=node('button','library-filter-button');filterButton.type='button';filterButton.title=tr('Загрузить файл','Upload a file');filterButton.setAttribute('aria-label',filterButton.title);filterButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>';filterButton.addEventListener('click',()=>{$('fileBtn')?.click()});
+ toolbar.append(searchWrap,folderMenu,sort,create,filterButton);page.append(toolbar);
+ const nav=node('nav','library-category-tabs');nav.setAttribute('aria-label',tr('Категории библиотеки','Library categories'));
+ const content=node('section','library-content');
+ let foldersSection=null;
+ function favoriteKey(entry){return entry.saved?entry.id:String(entry.fileId||'')}
+ function thumb(entry){
+  const box=node('div','library-thumb');
+  const file=entry.file,id=entry.fileId;
+  if(file?.image&&id){
+   const img=document.createElement('img');img.src=(root.PONGY_CONFIG?.apiUrl||'')+'/api/files/'+encodeURIComponent(id);img.alt=entry.name||file.name||'';img.loading='lazy';img.decoding='async';box.append(img);
+  }else{
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.5');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+   const mime=String(file?.mime||'').toLowerCase();
+   if(mime.includes('pdf'))svg.innerHTML='<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 14h8M8 17h6"/>';
+   else if(mime.startsWith('video/'))svg.innerHTML='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>';
+   else if(mime.includes('spreadsheet')||/\.(csv|xlsx?)$/i.test(entry.name||''))svg.innerHTML='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>';
+   else svg.innerHTML='<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>';
+   box.append(svg);
+  }
+  return box;
+ }
+ function favoriteButton(entry){
+  const favorites=readFavorites(),key=favoriteKey(entry),active=favorites.includes(key);
+  const b=node('button','library-favorite');b.type='button';b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',active?tr('Убрать из избранного','Remove from favorites'):tr('Добавить в избранное','Add to favorites'));b.title=b.getAttribute('aria-label');
+  b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="'+(active?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 20-1.4-1.3C5.5 14 2 10.8 2 6.9A4.9 4.9 0 0 1 6.9 2c2 0 3.9.9 5.1 2.4A6.6 6.6 0 0 1 17.1 2 4.9 4.9 0 0 1 22 6.9c0 3.9-3.5 7.1-8.6 11.8Z"/></svg>';
+  b.addEventListener('click',()=>{const next=readFavorites();writeFavorites(active?next.filter(x=>x!==key):[...next,key]);render()});return b;
+ }
+ function showCreateForm(){form.hidden=false;create.setAttribute('aria-expanded','true');name.focus()}
+ const form=node('form','workspace-create library-create-form');form.id='workspaceLibraryCreateForm';form.hidden=true;
+ const fileSelect=node('select','inp');fileSelect.required=true;const choose=node('option','',tr('Выберите загруженный файл','Choose an uploaded file'));choose.value='';fileSelect.append(choose);
+ files.forEach(f=>{const option=node('option','',f.name+' · '+Math.max(1,Math.round((f.bytes||0)/1024))+' KB');option.value=f.id;fileSelect.append(option)});
+ const name=node('input','inp');name.maxLength=160;name.required=true;name.placeholder=tr('Название в библиотеке','Library title');
+ const description=node('textarea','inp');description.rows=2;description.maxLength=1000;description.placeholder=tr('Описание и назначение','Description and purpose');
+ const folder=node('input','inp');folder.maxLength=80;folder.placeholder=tr('Категория / папка','Category / folder');
+ const tags=node('input','inp');tags.maxLength=700;tags.placeholder=tr('Теги через запятую','Comma-separated tags');
+ const formActions=node('div','library-create-actions');
+ const cancel=btn(tr('Отмена','Cancel'),()=>{form.hidden=true;form.reset();create.setAttribute('aria-expanded','false')});
+ const submit=node('button','confirm-btn primary','');submit.type='submit';submit.textContent=tr('Сохранить в библиотеку','Save to Library');
+ formActions.append(cancel,submit);form.append(fileSelect,name,description,folder,tags,formActions);
+ form.addEventListener('submit',async e=>{e.preventDefault();if(!fileSelect.value||!name.value.trim())return;submit.disabled=true;try{await api('/api/library',{method:'PUT',body:{fileId:fileSelect.value,name:name.value.trim(),description:description.value,folder:folder.value,tags:tags.value.split(',').map(x=>x.trim()).filter(Boolean)}});const data=await api('/api/library');items=data.items||[];form.hidden=true;create.setAttribute('aria-expanded','false');render();status(tr('Элемент добавлен в библиотеку','Library item saved'));}catch(err){status(err.message,true)}finally{submit.disabled=false}});
+ page.append(nav,form);
+ const refSection=node('section','library-reference-strip');
+ const refHead=node('div','library-section-head'),refTitle=node('strong','',tr('Референсы','References')),refMeta=node('small','',tr('Изображения и материалы для быстрого доступа','Images and materials for quick access'));
+ const refAdd=btn(tr('＋ Добавить','＋ Add'),showCreateForm);refHead.append(refTitle,refMeta,refAdd);
+ const refList=node('div','library-reference-list');refSection.append(refHead,refList);
+ const folderHead=node('div','library-section-head');folderHead.append(node('strong','',tr('Папки библиотеки','Library folders')),node('small','',tr('Выберите категорию','Choose a folder')));folderHead.hidden=true;
+ const count=node('small','workspace-library-count');count.id='workspaceLibraryCount';
+ const results=node('div','library-grid');content.append(folderHead,folderMenu,count,results);
+ page.append(refSection,content);host.append(page);
+
+ const maintenance=node('section','workspace-cleanup');
+ const maintenanceTitle=node('strong','',tr('Управление файлами','File maintenance'));
+ const maintenanceText=node('small','',tr('Проверка старых файлов и корзина. Файлы не удаляются без отдельного подтверждения.','Review old uploads and Trash. Files are never removed without a separate confirmation.'));
+ const maintenanceButtons=node('div','workspace-library-actions');
+ const maintenanceResults=node('div','workspace-cleanup-results');
+ const review=btn(tr('Проверить неиспользуемые файлы','Review unused files'),async()=>{review.disabled=true;try{const data=await api('/api/files/cleanup-candidates');showMaintenance(data.files||[],'candidates')}catch(err){status(err.message,true)}finally{review.disabled=false}});
+ review.id='workspaceCleanupReview';
+ const openTrash=btn(tr('Открыть корзину','Open Trash'),async()=>{openTrash.disabled=true;try{const data=await api('/api/files/trash');showMaintenance(data.files||[],'trash')}catch(err){status(err.message,true)}finally{openTrash.disabled=false}});
+ openTrash.id='workspaceCleanupTrash';maintenanceButtons.append(review,openTrash);maintenance.append(maintenanceTitle,maintenanceText,maintenanceButtons,maintenanceResults);page.append(maintenance);
+ function showMaintenance(rows,mode){
+  maintenanceResults.replaceChildren();
+  const heading=node('small','workspace-library-count',mode==='trash'?tr('Корзина — восстановление доступно 30 дней','Trash · restore available for 30 days'):tr('Кандидаты на очистку — файлы не удаляются автоматически','Cleanup candidates — nothing is deleted automatically'));
+  maintenanceResults.append(heading);
+  if(!rows.length){maintenanceResults.append(node('p','workspace-empty',mode==='trash'?tr('Корзина пуста.','Trash is empty.'):tr('Старых неиспользуемых файлов нет.','No old unreferenced files found.')));return}
+  rows.forEach(item=>{
+   const row=node('div','workspace-cleanup-item'),info=node('div','workspace-cleanup-info');
+   info.append(node('strong','',item.name),node('small','',mode==='trash'?tr('Удаление через '+item.daysUntilPermanentDelete+' дн.','Permanent deletion in '+item.daysUntilPermanentDelete+' days'):tr('Не используется '+item.ageDays+' дн.','Unused for '+item.ageDays+' days')));
+   const action=mode==='trash'?btn(tr('Восстановить','Restore'),async()=>{
+    action.disabled=true;try{await api('/api/files/'+encodeURIComponent(item.id)+'/restore',{method:'POST'});row.remove();const data=await api('/api/files');files=data.files||[];status(tr('Файл восстановлен.','File restored.'))}catch(err){status(err.message,true)}finally{action.disabled=false}
+   }):btn(tr('Переместить в корзину','Move to Trash'),async()=>{
+    if(!confirm(tr('Переместить старый файл в корзину? Его можно восстановить в течение 30 дней.','Move this old file to Trash? It can be restored for 30 days.')))return;
+    action.disabled=true;try{await api('/api/files/'+encodeURIComponent(item.id)+'/trash',{method:'POST'});row.remove();files=files.filter(f=>f.id!==item.id);status(tr('Файл перемещён в корзину.','File moved to Trash.'))}catch(err){status(err.message,true)}finally{action.disabled=false}
+   });
+   row.append(info,action);
+   if(mode==='trash'&&item.daysUntilPermanentDelete===0){
+    const remove=btn(tr('Удалить навсегда','Delete permanently'),async()=>{
+     if(!confirm(tr('Удалить файл навсегда? Это действие нельзя отменить.','Permanently delete this file? This cannot be undone.')))return;
+     remove.disabled=true;try{await api('/api/files/'+encodeURIComponent(item.id),{method:'DELETE'});row.remove();status(tr('Файл удалён навсегда.','File permanently deleted.'))}catch(err){status(err.message,true)}finally{remove.disabled=false}
+    },'danger');row.append(remove);
+   }
+   maintenanceResults.append(row);
+  });
+ }
+
+ function editItem(entry){
+  showCreateForm();fileSelect.value=entry.fileId||'';name.value=entry.name||'';description.value=entry.description||'';folder.value=entry.folder||'';tags.value=(entry.tags||[]).join(', ');
+ }
+ function draw(){
+  const view=libraryTab;
+  const query=search.value.trim().toLocaleLowerCase();librarySearch=query;librarySort=sort.value;
+  const favorites=readFavorites();
+  const folders=[...new Set(items.map(x=>String(x.folder||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  nav.replaceChildren();
+  categoryNames.forEach(([id,label])=>{const b=node('button','library-category-tab',label);b.type='button';b.setAttribute('aria-pressed',String(view===id));b.addEventListener('click',()=>{libraryTab=id;libraryFolder='all';render()});nav.append(b)});
+  folderMenu.replaceChildren();const allFolder=node('option','',tr('Все папки','All folders'));allFolder.value='all';folderMenu.append(allFolder);folders.forEach(value=>{const o=node('option','',value);o.value=value;folderMenu.append(o)});if(libraryFolder!=='all'&&!folders.includes(libraryFolder))libraryFolder='all';folderMenu.value=libraryFolder;folderHead.hidden=view!=='folders';folderHead.lastElementChild.textContent=tr(folders.length+' папок',''+folders.length+' folders');
+  const source=view==='all'?allEntries:view==='images'?allEntries.filter(x=>x.file?.image):view==='favorites'?allEntries.filter(x=>favorites.includes(favoriteKey(x))):view==='folders'?savedEntries: savedEntries;
+  let visible=source.filter(entry=>{
+   const f=entry.file||{};
+   const haystack=[entry.name,entry.description,entry.folder,...(entry.tags||[]),f.name,f.excerpt].join(' ').toLocaleLowerCase();
+   return(!query||haystack.includes(query))&&(libraryFolder==='all'||(entry.folder||'')===libraryFolder);
+  });
+  visible.sort((a,b)=>librarySort==='name'?String(a.name).localeCompare(String(b.name)):librarySort==='size'?Number(b.file?.bytes||0)-Number(a.file?.bytes||0):Number(b.updated_at||b.file?.updated_at||0)-Number(a.updated_at||a.file?.updated_at||0));
+  const recentImages=allEntries.filter(x=>x.file?.image).slice(0,4);refList.replaceChildren();
+  recentImages.forEach(entry=>{const card=node('div','library-reference-card');card.append(thumb(entry));const textWrap=node('div','');textWrap.append(node('strong','',entry.name),node('small','',entry.folder||tr('Изображение','Image')));card.append(textWrap);refList.append(card)});
+  refSection.hidden=recentImages.length===0;
+  count.textContent=view==='all'?tr('Показано '+visible.length+' материалов','Showing '+visible.length+' items'):view==='images'?tr('Изображений: '+visible.length,'Images: '+visible.length):view==='favorites'?tr('Избранное: '+visible.length,'Favorites: '+visible.length):tr('Показано: '+visible.length+' из '+items.length,'Showing '+visible.length+' of '+items.length);
+  results.replaceChildren();
+  visible.forEach(entry=>{
+   const file=entry.file||getFile(entry.fileId),isSaved=entry.saved===true,card=node('article',isSaved?'workspace-card':'workspace-file-card');
+   const top=node('div','library-card-heading'),title=node('strong','',entry.name||file?.name||tr('Без названия','Untitled'));top.append(title,favoriteButton(entry));
+   const desc=node('p','library-card-description',entry.description||file?.excerpt||tr('Загруженный файл','Uploaded file'));
+   const meta=node('div','library-card-meta');
+   const folderName=entry.folder||tr('Без папки','No folder');meta.append(node('span','',folderName));
+   if(file?.mime)meta.append(node('span','',file.mime.split('/').pop().toUpperCase()));
+   if(file?.bytes)meta.append(node('span','',Math.max(1,Math.round(file.bytes/1024))+' KB'));
+   if(entry.tags?.length)entry.tags.slice(0,3).forEach(tag=>meta.append(node('span','',tag)));
+   const actions=node('div','library-card-actions'),link=node('a','workspace-download',tr('Открыть','Open'));link.href=(root.PONGY_CONFIG?.apiUrl||'')+'/api/files/'+encodeURIComponent(entry.fileId);link.target='_blank';link.rel='noopener';
+   actions.append(link);
+   if(isSaved){const edit=btn(tr('Изменить','Edit'),()=>editItem(entry));const remove=btn(tr('Удалить из библиотеки','Remove from Library'),async()=>{try{await api('/api/library/'+encodeURIComponent(entry.id),{method:'DELETE'});items=items.filter(x=>x.id!==entry.id);render();status(tr('Материал удалён из библиотеки. Исходный файл сохранён.','Library entry removed. The original upload is kept.'));}catch(err){status(err.message,true)}},'danger');actions.append(edit,remove)}
+   card.append(thumb(entry),top,desc,meta,actions);results.append(card);
+  });
+  if(!visible.length){const empty=node('div','library-empty');empty.append(node('strong','',view==='favorites'?tr('Пока нет избранного','No favorites yet'):view==='images'?tr('Изображений пока нет','No images yet'):tr('Здесь пока пусто','Nothing here yet')),node('span','',view==='favorites'?tr('Добавляйте материалы в избранное с помощью значка сердца.','Use the heart icon to save items here.'):tr('Загрузите файл в чат или добавьте материал в библиотеку.','Upload a file in chat or add an item to your Library.')));results.append(empty)}
+ }
+ search.addEventListener('input',draw);sort.addEventListener('change',draw);folderMenu.addEventListener('change',()=>{libraryFolder=folderMenu.value;draw()});draw();
+}
+
 function init(){['sectionProjects','sectionLibrary'].forEach((id,i)=>$(id)?.addEventListener('click',()=>open(i?'library':'projects')));$('workspaceClose')?.addEventListener('click',close);$('workspaceProjectsTab')?.addEventListener('click',()=>open('projects'));$('workspaceLibraryTab')?.addEventListener('click',()=>open('library'));$('workspaceModal')?.addEventListener('click',e=>{if(e.target===$('workspaceModal'))close()});active=loadActive();badge();}
 root.addEventListener('pongy-session-ready',()=>{projectsRevision++;const next=loadActive();projects=[];items=[];files=[];librarySearch='';librarySort='updated';libraryFolder='all';if(next!==active)saveActive(next);else badge();renderSidebarProjects();close();if(!root.PongyAppSession?.user()?.guest)void refresh();});
 root.addEventListener('pongy-session-ended',()=>{projectsRevision++;projects=[];items=[];files=[];librarySearch='';librarySort='updated';libraryFolder='all';active='';badge();renderSidebarProjects();close();});
 root.addEventListener('pongy-chat-generation',event=>{generatingChatId=event.detail?.active?event.detail.chatId:'';renderSidebarProjects()});
+new MutationObserver(()=>{if($('workspaceModal')?.classList.contains('open')){$('workspaceTitle').textContent=kind==='projects'?tr('Проекты','Projects'):tr('Библиотека','Library');render()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 root.PongyWorkspace={init,open,close,activeProjectId:()=>active,refreshSidebar:renderSidebarProjects,context:()=>({projectId:active||null})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);

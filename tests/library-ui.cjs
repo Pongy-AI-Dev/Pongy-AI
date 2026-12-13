@@ -25,7 +25,17 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
    ['library-gamma','Gamma science','Experiment notes','Research',['science','lab']]
   ]){const r=await page.evaluate(async data=>{const response=await fetch('/api/library',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return response.ok},{fileId,name,description,folder,tags});check(r,'library item seed failed: '+name)}
   await page.locator('#sectionLibrary').click();await page.locator('#workspaceModal.open').waitFor();await page.locator('#workspaceLibrarySearch').waitFor();
+  await page.waitForTimeout(600);await page.screenshot({path:'tests/artifacts/library-redesign-preview.png',fullPage:true});
   check(await page.locator('.workspace-card').count()===3,'all library records should render');
+  check(await page.locator('.library-category-tab').count()===5,'Library must expose Recommended, Favorites, Folders, Images and All categories');
+  await page.locator('.workspace-card').filter({hasText:'Algebra reference'}).locator('.library-favorite').click();
+  await page.locator('.library-category-tab').nth(1).click();
+  check(await page.locator('.workspace-card').count()===1&&await page.locator('.workspace-card').innerText().then(text=>text.includes('Algebra reference')),'Favorites must contain the selected library item');
+  await page.locator('.library-category-tab').nth(4).click();
+  check(await page.locator('.workspace-card').count()===3&&await page.locator('.workspace-file-card').count()===1,'All must combine saved Library items and uploads not yet added to the catalog');
+  await page.locator('.library-category-tab').nth(3).click();
+  check((await page.locator('.library-empty').count())===1,'Images category must have a clear empty state when no image uploads exist');
+  await page.locator('.library-category-tab').nth(0).click();
   await page.locator('#workspaceLibrarySearch').fill('quadratic');
   check(await page.locator('.workspace-card').count()===1,'search should match descriptions and file context');
   check((await page.locator('.workspace-card').innerText()).includes('Algebra reference'),'search returned wrong record');
