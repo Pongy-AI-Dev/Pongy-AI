@@ -43,6 +43,12 @@ Verification record updated: 2026-12-12. PR #62 merged as `458b90e7dde2ad57914e4
 - Manual hue, saturation and lightness sliders have been removed. The standard and expanded preset palettes remain available according to the existing Early Access setting.
 - Browser tests cover legacy theme migration, available theme options, the preset palette and persistence after reload. Voice UI and offline speech regression suites remain part of the CI matrix.
 
+## Production guest voice smoke — 2026-12-13
+
+- Production /healthz returned HTTP 200 and the served frontend JavaScript included the guest Voice Mode access fix.
+- A browser smoke test completed guest entry and Voice Mode open/pause/resume/close transitions with a controlled SpeechRecognition stub. It does not verify a physical microphone or a live speech-provider transaction.
+- The GitHub OAuth start endpoint returned HTTP 302 with the registered callback URI, state parameter and read:user user:email scopes.
+- A callback with an intentionally invalid state was rejected with OAUTH_STATE_INVALID and did not issue a pongy_session cookie. A real user consent and token exchange remain unverified.
 ## Not yet independently verified
 
 - Production Focus ZIP download returned HTTP 200 and 9,207 bytes; its SHA-256 matched the committed `MANIFEST.sha256` entry.

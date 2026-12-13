@@ -42,6 +42,9 @@ test('web release advances while native installers retain their packaged version
   const releaseVerification = fs.readFileSync('docs/releases/TEST-0.29.5.md', 'utf8');
   assert(releaseVerification.includes('48954751846'));
   assert(releaseVerification.includes('458b90e7dde2ad57914e4cb0a8a36a686c285326'));
+  assert(releaseVerification.includes('Production guest voice smoke — 2026-12-13'));
+  assert(releaseVerification.includes('OAUTH_STATE_INVALID'));
+  assert(releaseVerification.includes('controlled SpeechRecognition stub'));
   assert(releases.includes('Windows MSI: **0.29.5**'));
   assert(releases.includes('Android APK: **0.29.5**'));
   assert(changes.includes(version));

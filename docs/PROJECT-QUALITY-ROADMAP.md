@@ -2,6 +2,14 @@
 
 ## Текущая сверка главного плана — 12.12.2026
 
+### Production verification follow-up — 2026-12-13
+
+- PR #52 merged into main as eb205569d10e8900bf23c32bdced4f6946fe08c3. It adds GitHub OAuth state-mismatch and one-time replay regression coverage; it does not change production authentication code or secrets.
+- The production site https://pongy-ai.devs.surf returned HTTP 200 from /healthz; the served frontend asset contains the guest Voice Mode access fix.
+- A production browser smoke test entered guest mode and opened, paused, resumed and closed Voice Mode successfully using a controlled SpeechRecognition stub. This verifies guest UI state transitions, not a physical microphone session or live Fish Audio provider transaction.
+- /auth/github returned HTTP 302 to GitHub with the registered callback https://pongy-ai.devs.surf/auth/github/callback, a state value and scopes read:user user:email. A callback with deliberately invalid state returned OAUTH_STATE_INVALID and did not create a pongy_session cookie. Full interactive consent/token exchange remains unverified.
+- PR #51 contains the bounded specialist-context fix and is being rechecked on the post-PR-52 main commit. Do not mark it merged or deployed until its latest required CI run is green.
+
 ### Security-hardening follow-up для 0.29.5 — опубликовано 12.12.2026
 
 - PR #66 объединён в `main` коммитом `775ecf4cb5bd6038dfac786caf341ddb76c6e921`; Render production deploy `dep-dcepm1vb9u1s73cu7q5g` достиг статуса `live`. `/healthz` на custom hostname отвечает HTTP 200.
