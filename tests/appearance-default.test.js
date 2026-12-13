@@ -2,25 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=(p)=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const app=read('public/app.js'),css=read('public/app.css'),refresh=read('public/chat-refresh.css'),html=read('public/index.html'),startup=read('public/startup-guard.js'),server=read('server.js'),site=read('lib/site-context.js'),ai=read('lib/ai.js');
+const app=read('public/app.js'),display=read('public/display.js'),css=read('public/app.css'),refresh=read('public/chat-refresh.css'),html=read('public/index.html'),startup=read('public/startup-guard.js'),server=read('server.js'),site=read('lib/site-context.js'),ai=read('lib/ai.js');
 import {requestProfile} from '../lib/model-policy.js';
-test('light is the default and Christmas remains an explicit optional theme',()=>{
+test('Default is the standard theme and legacy seasonal preferences migrate to it',()=>{
  assert.match(app,/theme:'light'/);
- assert.match(startup,/root\.dataset\.theme=\['dark','holiday'\]\.includes\(appearance\.theme\)\?appearance\.theme:'light'/);
- assert.match(app,/choices=\[\{k:'light',l:tt\.light\|\|'Default'\},\{k:'dark',l:tt\.dark\|\|'Dark'\},\{k:'holiday',l:settings\.lang==='ru'\?'Рождественская':'Christmas'\}\]/);
- assert.match(app,/document\.body\.classList\.toggle\('holiday',settings\.theme==='holiday'\)/);
- assert.match(app,/!\['light','dark','holiday'\]\.includes\(settings\.theme\)/);
- assert.match(app,/action==='set_theme'&&\['dark','light','holiday'\]\.indexOf\(value\)!==-1/);
+ assert.match(startup,/root\.dataset\.theme=appearance\.theme==='dark'\?'dark':'light'/);
+ assert.match(app,/choices=\[\{k:'light',l:settings\.lang==='ru'\?'По умолчанию':\(tt\.light\|\|'Default'\)\},\{k:'dark',l:tt\.dark\|\|'Dark'\}\]/);
+ assert.match(app,/document\.body\.classList\.remove\('holiday'\)/);
+ assert.match(app,/!\['light','dark'\]\.includes\(settings\.theme\)/);
+ assert.match(app,/action==='set_theme'&&\['dark','light'\]\.indexOf\(value\)!==-1/);
  assert.match(app,/T\.en\.light="Default";T\.ru\.light="По умолчанию"/);
- assert.match(css,/html\[data-theme=holiday\] body/);
+ assert.doesNotMatch(css,/html\[data-theme=holiday\]/);
  assert.doesNotMatch(html,/holiday-effects\.js/);
- assert.match(server,/theme:\['dark','holiday'\]\.includes\(merged\.theme\)\?merged\.theme:'light'/);
- assert.match(site,/set_theme:\['dark','light','holiday'\]/);
+ assert.match(server,/theme:merged\.theme==='dark'\?'dark':'light'/);
+ assert.match(site,/set_theme:\['dark','light'\]/);
 });
-test('five core accent colors and three core fonts are always available outside beta',()=>{
+test('five core preset colors persist locally and three core fonts are available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
- assert.match(app,/extended=extendedAppearanceEnabled\(\)[\s\S]{0,350}?var colors=extended\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS;colors\.forEach\(function\(color\)/);
+ assert.match(app,/var extended=extendedAppearanceEnabled\(\),colors=extended\?ACCENT_COLORS\.concat\(EXTENDED_ACCENT_COLORS\):ACCENT_COLORS,legacyAccent=settings\.accentColor/);assert.match(app,/PongyDisplay\?\.hasAccent\?\.\(\)!==true/);assert.match(display,/hasAccent:\(\)=>accentStored,setAccent/);
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
+ assert.doesNotMatch(html,/accentCustomControls|accentHue|accentSaturation|accentLightness/);
+ assert.match(display,/localStorage\.setItem\(key,JSON\.stringify\(prefs\)\)/);
+ assert.match(app,/PongyDisplay\?\.change\?\.\('accent',color\.id\)/);
  assert.match(app,/\$\('fontPreferenceSetting'\)\.hidden=false/);
  assert.match(startup,/var accents=\['default','yellow','red','green','blue'\],extendedAccents=\['gray','pink','orange','teal','cyan'\],earlyAccess=appearance\.betaFunctions===true&&appearance\.betaFeatures&&appearance\.betaFeatures\.earlyAccess===true/);assert.match(startup,/if\(earlyAccess\)accents=accents\.concat\(extendedAccents\)/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
 });
