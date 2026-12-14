@@ -45,6 +45,9 @@ test('activity timeline distinguishes final review, worker repair and unresolved
  assert.match(activity,/entry\.type==='agent_repair_start'/);
  assert.match(activity,/entry\.type==='agent_repair_done'/);
  assert.match(activity,/entry\.type==='agent_review_result'/);
+ assert.match(activity,/entry.reason==='no_alternate_route'/);
+ assert.match(activity,/entry.reason==='routes_timed_out'/);
+ assert.match(activity,/failure==='rate_limited'/);
  assert.match(activity,/Проверяю готовый ответ/);
  assert.match(activity,/Исправление по замечаниям рецензента/);
  assert.match(app,/agent_repair_start/);

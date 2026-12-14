@@ -72,7 +72,8 @@ test('a failed specialist switches to the next candidate with the same task hand
  assert.equal(result.role,'programmer');
  assert.match(result.plan,/Second route: implement feature/);
  assert.equal(result.attemptsUsed,2);
- assert(events.some(event=>event.type==='agent_fallback'&&event.agent==='programmer'));
+ assert.equal(events.filter(event=>event.type==='agent_start').length,2);
+ assert.equal(events.at(-1).type,'agent_done','a successful retry should finish without creating a fallback card');
  assert.equal(events.at(-1).agent,'programmer');
 });
 
@@ -81,7 +82,7 @@ test('a single available model skips false multi-agent claims and records a norm
   const result=await orchestrateAgents({models:['worker-only'],invoke:async()=>{throw new Error('must not call');},context:{task:'Use a single model'},emit:async event=>events.push(event)});
   assert.equal(result,null);
   assert.equal(events[0].type,'agent_fallback');
-  assert.match(events[0].reason,/primary route continues/);
+  assert.equal(events[0].reason,'no_alternate_route');
 });
 
 test('all specialist failures are non-blocking and the primary route remains available', async () => {
@@ -264,4 +265,57 @@ test('agent brief remains within the 48k budget when selected instructions requi
   assert.ok(brief.length <= 48000, 'serialized agent brief must stay within its context budget');
   assert.match(brief,/CURRENT_TASK_WITH_ESCAPED_INPUT/);
   for(let index=0;index<13;index++)assert.match(brief,new RegExp('escaped-extension-'+index));
+});
+
+
+test('specialist routes share one short timeout budget and never hold the primary response indefinitely',async()=>{
+ const events=[];let calls=0;const started=Date.now();
+ const result=await orchestrateAgents({
+  models:['worker','slow-specialist','backup-specialist'],
+  context:{profile:'coding',messages:[{role:'user',content:'Implement a bounded feature'}]},
+  timeoutMs:35,
+  invoke:async(model,prompt,signal)=>new Promise((resolve,reject)=>{
+   calls++;const timer=setTimeout(()=>resolve('late handoff'),500);
+   signal.addEventListener('abort',()=>{clearTimeout(timer);reject(signal.reason||new Error('aborted'));},{once:true});
+  }),
+  emit:async event=>events.push(event)
+ });
+ assert.equal(result,null);
+ assert.equal(calls,1,'the second route must not start after the shared budget expires');
+ assert.equal(events.at(-1).reason,'routes_timed_out');
+ assert.deepEqual(events.at(-1).failureCodes,['timeout']);
+ assert.ok(Date.now()-started<350,'specialist budget should bound the delay');
+});
+
+test('specialist fallback reports safe route failure categories without exposing provider messages',async()=>{
+ const events=[];
+ await orchestrateAgents({
+  models:['worker','first','second'],context:{profile:'coding',messages:[{role:'user',content:'Implement a secure API'}]},
+  invoke:async()=>{const error=new Error('upstream key sk-secret-value rate limit');error.status=429;error.code='AI_RATE_LIMIT';throw error;},
+  emit:async event=>events.push(event)
+ });
+ const failures=events.filter(event=>event.type==='agent_done'&&event.status==='failed');
+ assert.equal(failures.length,2);
+ assert.ok(failures.every(event=>event.failureCode==='rate_limited'));
+ const fallback=events.at(-1);
+ assert.equal(fallback.reason,'routes_unavailable');
+ assert.deepEqual(fallback.failureCodes,['rate_limited']);
+ assert.doesNotMatch(JSON.stringify(events),/sk-secret-value/);
+});
+
+test('answer review shares one timeout budget across reviewer routes and preserves the original draft',async()=>{
+ const events=[];let calls=0;const started=Date.now();
+ const result=await (await import('../lib/agent-orchestrator.js')).reviewAndRepairAnswer({
+  models:['worker','slow-reviewer','backup-reviewer'],workerModel:'worker',context:{request:'Check a release plan'},answer:'Original draft.',timeoutMs:100,
+  invoke:async(model,messages,signal)=>new Promise((resolve,reject)=>{
+   calls++;const timer=setTimeout(()=>resolve(JSON.stringify({status:'pass',criticalIssues:[],improvements:[],summary:'late'})),500);
+   signal.addEventListener('abort',()=>{clearTimeout(timer);reject(signal.reason||new Error('aborted'));},{once:true});
+  }),
+  emit:async event=>events.push(event)
+ });
+ assert.equal(calls,1,'review fallback must not exceed the shared time budget');
+ assert.equal(result.answer,'Original draft.');
+ assert.equal(result.status,'fallback');
+ assert.equal(events.at(-1).status,'fallback');
+ assert.ok(Date.now()-started<350,'review timeout must be bounded');
 });
