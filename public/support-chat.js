@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),root=$('directSupport');if(!root)return;
+const $=id=>document.getElementById(id),root=$('directSupport');if(!root)return;const launcher=$('directSupportLauncher');if(launcher&&launcher.parentElement!==root)root.append(launcher);
 let mode='user',conversationId=null,reportId=null,developer=false,poll=null,drag={active:false},panelDrag={active:false};
 function syncLauncher(){const user=window.PongyAppSession?.user?.();const visible=!!user&&!user.guest&&!document.body.classList.contains('booting')&&!$('authScreen')?.classList.contains('show');const launcher=$('directSupportLauncher');if(launcher)launcher.hidden=!visible;if(!visible){$('directSupportPanel').hidden=true;launcher?.setAttribute('aria-expanded','false');clearInterval(poll);}}
 window.addEventListener('pongy-session-ready',syncLauncher);window.addEventListener('pongy-session-ended',syncLauncher);window.addEventListener('pageshow',syncLauncher);syncLauncher();

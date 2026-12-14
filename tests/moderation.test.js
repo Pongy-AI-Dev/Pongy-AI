@@ -33,6 +33,7 @@ test('reports can be reviewed and their status changed',()=>{
  assert.equal(service.setStatus(report.id,'accepted','dev@example.com').status,'accepted');
  assert.equal(service.setStatus(report.id,'rejected','dev@example.com').status,'rejected');
 });
+test('active report queue excludes accepted and rejected reports but retains investigations and appeals',()=>{const {db,service}=setup(),user=db.prepare('SELECT * FROM users WHERE id=1').get();const first=service.createReport(user,'policy_bypass','First report'),second=service.createReport(user,'abusive_pattern','Second report');service.setStatus(first.id,'accepted','dev@example.com');const active=service.reportList(100,{activeOnly:true});assert.deepEqual(active.map(row=>row.id),[second.id]);assert.equal(service.reportList().length,2);service.setStatus(second.id,'rejected','dev@example.com');assert.equal(service.reportList(100,{activeOnly:true}).length,0);});
 test('moderation actions notify users, enforce access and can be revoked',()=>{
  const {service,db}=setup();
  const action=service.addAction({userId:1,kind:'restrict',reason:'Review required',term:2,actor:'dev@example.com'});

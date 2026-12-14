@@ -526,7 +526,7 @@
     b.hidden = true;
     b.innerHTML = icons.bell;
     b.onclick = () => (opened ? close() : open());
-    $("topbar").querySelector(".tb-actions").append(b);
+    $("sidebar").querySelector(".sb-head").append(b);
     var modal = document.createElement("div");
     modal.id = "notificationsModal";
     modal.className = "notification-popover";

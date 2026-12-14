@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {orchestrateAgents,selectAgentRole} from '../lib/agent-orchestrator.js';
 import {FreeAI} from '../lib/ai.js';
 
-test('planner and independent reviewer execute in order and hand off context', async () => {
+test('the task specialist returns a useful handoff from the first available alternate model', async () => {
   const calls = [], events = [];
   const result = await orchestrateAgents({
     models: ['model-worker','model-planner','model-reviewer'],
@@ -14,16 +14,14 @@ test('planner and independent reviewer execute in order and hand off context', a
     },
     emit: async event => events.push(event)
   });
-  assert.deepEqual(calls.map(call=>call.model),['model-planner','model-reviewer']);
-  assert.match(calls[1].messages[1].content,/Plan: implement, test, document/);
-  assert.match(result.review,/permission and rollback tests/);
+  assert.deepEqual(calls.map(call=>call.model),['model-planner']);
+  assert.match(result.plan,/Plan: implement, test, document/);
+  assert.equal(result.attemptsUsed,1);
   assert.equal(result.role,'programmer');
   assert.match(calls[0].messages[0].content,/programming specialist/);
   assert.match(calls[0].messages[1].content,/five clearly labelled versions/);
-  assert.match(calls[1].messages[1].content,/five clearly labelled versions/);
   assert.deepEqual(events.map(event=>event.type+':'+event.agent+':'+event.status),[
-    'agent_start:programmer:undefined','agent_done:programmer:completed',
-    'agent_start:reviewer:undefined','agent_done:reviewer:completed'
+    'agent_start:programmer:undefined','agent_done:programmer:completed'
   ]);
 });
 
@@ -63,39 +61,40 @@ test('agent routing follows the latest user request instead of stale earlier tas
   )),'presentation');
 });
 
-test('a failed specialist uses an explicit fallback and still allows independent review',async()=>{
+test('a failed specialist switches to the next candidate with the same task handoff',async()=>{
  const events=[];
  const result=await orchestrateAgents({
   models:['worker','specialist','reviewer'],
   context:{profile:'coding',messages:[{role:'user',content:'Implement a safe feature'}]},
-  invoke:async(model)=>{if(model==='specialist')throw new Error('specialist unavailable');return 'Review: continue with bounded tests.';},
+  invoke:async(model,messages)=>{if(model==='specialist')throw new Error('specialist unavailable');assert.match(messages[1].content,/Implement a safe feature/);return 'Second route: implement feature and verify tests.';},
   emit:async event=>events.push(event)
  });
  assert.equal(result.role,'programmer');
- assert.match(result.plan,/specialist was unavailable/);
- assert.match(result.review,/bounded tests/);
+ assert.match(result.plan,/Second route: implement feature/);
+ assert.equal(result.attemptsUsed,2);
  assert(events.some(event=>event.type==='agent_fallback'&&event.agent==='programmer'));
- assert.equal(events.at(-1).agent,'reviewer');
+ assert.equal(events.at(-1).agent,'programmer');
 });
 
 test('a single available model skips false multi-agent claims and records a normal-route fallback', async () => {
   const events=[];
   const result=await orchestrateAgents({models:['worker-only'],invoke:async()=>{throw new Error('must not call');},context:{task:'Use a single model'},emit:async event=>events.push(event)});
   assert.equal(result,null);
-  assert.deepEqual(events,[{type:'agent_fallback',reason:'An independent reviewer model is unavailable'}]);
+  assert.equal(events[0].type,'agent_fallback');
+  assert.match(events[0].reason,/primary route continues/);
 });
 
-test('reviewer failure is reported and cannot be mistaken for a successful handoff', async () => {
+test('all specialist failures are non-blocking and the primary route remains available', async () => {
   const events=[];
-  await assert.rejects(orchestrateAgents({
-    models:['worker','planner','reviewer'],
+  const result=await orchestrateAgents({
+    models:['worker','planner','reviewer','backup'],
     context:{task:'Verify an update'},
-    invoke:async model=>{if(model==='reviewer')throw new Error('review unavailable');return 'Plan';},
+    invoke:async()=>{throw new Error('specialist unavailable');},
     emit:async event=>events.push(event)
-  }),/review unavailable/);
-  assert.equal(events.at(-1).type,'agent_done');
-  assert.equal(events.at(-1).agent,'reviewer');
-  assert.equal(events.at(-1).status,'failed');
+  });
+  assert.equal(result,null);
+  assert.equal(events.filter(event=>event.type==='agent_start').length,2);
+  assert.equal(events.at(-1).type,'agent_fallback');
 });
 
 test('AI agent completion parses bounded provider SSE without enabling tools', async () => {
@@ -141,7 +140,7 @@ test('completed draft is independently reviewed, repaired by the worker, and re-
     JSON.stringify({status:'pass',criticalIssues:[],improvements:[],summary:'The repaired draft now includes rollback and verification.'})
   ];
   const result = await (await import('../lib/agent-orchestrator.js')).reviewAndRepairAnswer({
-    models:['worker','planner','reviewer'], workerModel:'worker',
+    models:['worker','reviewer','planner'], workerModel:'worker',
     context:{request:'Explain deployment and rollback'}, answer:'Draft without rollback.',
     invoke:async(model,messages)=>{calls.push({model,messages});if(model==='reviewer')return reports.shift();return 'Corrected draft with deployment, rollback and verification.';},
     emit:async event=>events.push(event)
@@ -157,7 +156,7 @@ test('completed draft is independently reviewed, repaired by the worker, and re-
 test('completed draft passes without invoking the worker repair step', async () => {
   const calls=[];
   const result=await (await import('../lib/agent-orchestrator.js')).reviewAndRepairAnswer({
-    models:['worker','planner','reviewer'],workerModel:'worker',context:{request:'Answer clearly'},answer:'Complete answer.',
+    models:['worker','reviewer','planner'],workerModel:'worker',context:{request:'Answer clearly'},answer:'Complete answer.',
     invoke:async(model)=>{calls.push(model);return JSON.stringify({status:'pass',criticalIssues:[],improvements:[],summary:'Complete.'});}
   });
   assert.deepEqual(calls,['reviewer']);
@@ -168,7 +167,7 @@ test('completed draft passes without invoking the worker repair step', async () 
 
 test('review failure preserves the original draft and never claims a successful check', async () => {
   const result=await (await import('../lib/agent-orchestrator.js')).reviewAndRepairAnswer({
-    models:['worker','planner','reviewer'],workerModel:'worker',context:{request:'Check this'},answer:'Original draft.',
+    models:['worker','reviewer','planner'],workerModel:'worker',context:{request:'Check this'},answer:'Original draft.',
     invoke:async()=>{throw new Error('review provider unavailable');}
   });
   assert.equal(result.answer,'Original draft.');

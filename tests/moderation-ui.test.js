@@ -37,3 +37,5 @@ test('moderation workspace adapts to narrow screens and the terms/privacy pages 
  assert.match(terms,/гипноз-промпты/);
  assert.match(privacy,/2\.1\. Модерация и обращения по правилам/);
 });
+
+test('developer has a separate active-report inbox with per-report review and safe closed-state filtering',()=>{assert.match(server,/reportList\(Number\(req\.query\.limit\)\|\|100,\{activeOnly:req\.query\.active==='true'\}\)/);assert.match(ui,/admin-report-inbox/);assert.match(ui,/adminReportsInboxList/);assert.match(ui,/limit=100&active=true/);assert.match(ui,/showUserActions\(\{id:Number\(report\.user_id\)/);assert.match(ui,/_loadModerationReports/);assert.match(css,/\.admin-report-inbox-card/);});

@@ -1,7 +1,7 @@
 /* Voice conversation: one composer, private interim transcript, sentence-by-sentence playback. */
 (function(root){'use strict';
 var ctx,opened=false,phase='idle',generation=0,boundAccount='',boundChat=null,home,anchor,previousFocus,oldInert={},timer;
-var recoveryCount=0,recordingSince=0;
+var recoveryCount=0,recordingSince=0,silentRetries=0;
 var replyRaw='',speechOffset=0,speechQueue=[],playing=false,replyComplete=false,resumeTimer;
 var $=id=>document.getElementById(id),tr=(a,b)=>ctx.lang()==='ru'?a:b;
 function active(){return opened;}
@@ -93,7 +93,7 @@ function answer(result){
  if(phase==='paused')return;
  replyRaw=String(result.text);replyComplete=true;collect(true);
 }
-function transcript(text){/* Transcript stays in the app turn buffer; never expose chat text on the orb screen. */}
+function transcript(text){if(String(text||'').trim())silentRetries=0;/* Transcript stays in the app turn buffer; never expose chat text on the orb screen. */}
 function level(value){if(!opened)return;var n=Math.max(0,Math.min(1,Number(value)||0));$('voiceModeStage').style.setProperty('--voice-level',n.toFixed(3));}
 function watch(){
  if(!opened)return;var s=ctx.snapshot();if(!current()){close();return;}
@@ -118,5 +118,5 @@ function init(options){
   if(e.key==='Tab'){var list=[...stage.querySelectorAll('button,textarea,input,select,a[href]')].filter(el=>!el.disabled&&el.getClientRects().length);if(!list.length)return;if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus();}}
  },true);labels();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }
-root.PongyVoiceMode={silence:function(){recoveryCount=0;},init,active,resume:listen,close,pending,chunk,answer,pause,transcript,level,phase:function(){return phase}};
+root.PongyVoiceMode={silence:function(){recoveryCount=0;if(!opened)return false;silentRetries++;if(silentRetries>=3){pause(tr('Не удалось услышать речь после трёх попыток. Нажмите на круг, чтобы продолжить.','No speech was detected after three attempts. Tap the orb to resume.'));return false;}return true;},init,active,resume:listen,close,pending,chunk,answer,pause,transcript,level,phase:function(){return phase}};
 })(window);

@@ -5,14 +5,15 @@ import {providerError} from '../lib/ai.js';
 test('OpenRouter free daily quota is distinguished from a single-model 429',()=>{
  const result=providerError(429,JSON.stringify({error:{code:429,message:'Rate limit exceeded: free-models-per-day',metadata:{provider_name:'OpenRouter'}}}));
  assert.equal(result.code,'AI_FREE_DAILY_LIMIT');
- assert.match(result.error,/общий суточный лимит/i);
- assert.match(result.error,/не обойдёт/i);
+ assert.match(result.error,/общий дневной лимит/i);
+ assert.match(result.error,/не увеличит/i);
+ assert.doesNotMatch(result.error,/OpenRouter/i);
 });
 
 test('OpenRouter shared free minute quota is distinguished from provider overload',()=>{
  const result=providerError(429,{error:{message:'Rate limit exceeded: free-models-per-min'}});
  assert.equal(result.code,'AI_SHARED_RATE_LIMIT');
- assert.match(result.error,/общий минутный лимит/i);
+ assert.match(result.error,/общий поток бесплатных запросов/i);
 });
 
 test('provider-specific 429 remains eligible for model fallback',()=>{
