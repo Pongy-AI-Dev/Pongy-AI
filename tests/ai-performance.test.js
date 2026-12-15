@@ -103,3 +103,17 @@ test('measured model speed reorders healthy chat candidates while cold starts re
  ai.config.modelPreferences=['meta/muse-ember-1.1:free'];
  assert.equal((await ai.models(new AbortController().signal,false,100,true,'general'))[0],'meta/muse-ember-1.1:free');
 });
+
+
+test('selected Pongy routing profiles reach the live candidate selector and keep the mode-specific response budget',async()=>{
+ const {EventEmitter}=await import('node:events');
+ for(const [tier,expectedProfile] of [['standard','general'],['reasoning','complex'],['coding','coding'],['vision','general']]){
+  let route=null;
+  const ai=new FreeAI({openrouterKey:'fixture-key',aiTotalMs:1500,aiProjectTotalMs:3000,aiAttemptMs:500,aiFirstTokenMs:100,maxConcurrent:1,maxOutputTokens:128,codingOutputTokens:256,maxAiAttempts:2,modelPreferences:[]},async(_url,options)=>new Response('data: '+JSON.stringify({choices:[{delta:{content:'Profile routing verified.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n'));
+  ai.models=async(_signal,_vision,_minContext,_tools,profile,selectedTier)=>{route={profile,selectedTier};return ['fixture:free'];};
+  const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>{res.headersSent=true;};res.write=value=>{res.output+=value;return true;};res.end=value=>{res.output+=value||'';res.writableEnded=true;};
+  await ai.respond({user:{id:50},body:{locale:'en',siteContext:{selectedModel:tier}}},res,[{role:'user',content:'Hello'}]);
+  assert.deepEqual(route,{profile:expectedProfile,selectedTier:tier});
+  assert.match(res.output,/Profile routing verified/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
+ }
+});
