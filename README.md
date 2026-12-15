@@ -49,6 +49,7 @@ Production использует Render Free: локальная файловая
 - [Информация о выпусках и установщиках](RELEASES.md)
 - [Политика безопасности](SECURITY.md)
 - [Шифрование облачной истории](docs/guides/SECURITY-ENCRYPTION.md)
+- [Выбор AI-модели и автоматическая маршрутизация](docs/guides/AI-MODEL-SELECTION.md)
 - [Документы проекта](docs/)
 - [Политика авторских прав и использования исходного кода](COPYRIGHT.md)
 - [Условия пользования на сайте](https://pongy-ai.devs.surf/terms)
