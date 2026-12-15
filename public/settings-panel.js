@@ -376,7 +376,7 @@
     if (id === "usage") void usage();
     if (id === "connections") void root.PongyConnections?.refreshSettings();
     if (id === "developer" && previous !== id) void admin();
-    if (id === "developer") void $("settings-panel-developer")._loadAiFirmware?.();
+    if (id === "developer") { void $("settings-panel-developer")._loadAiFirmware?.(); void $("settings-panel-developer")._loadModerationReports?.(); }
     Object.keys(tabs).forEach((key) => {
       $("settings-tab-" + key).setAttribute(
         "aria-selected",
@@ -697,13 +697,13 @@
     };
     speechLabel.append(speechSelect);
     $("voicePreferenceSetting").after(speechLabel);
-    const sound = node("details", undefined, "sound-settings"), soundTitle = node("summary", tr("\u0417\u0432\u0443\u043a", "Sound")), soundRow = node("label", undefined, "display-option"), soundText = node("span", tr("\u0417\u0432\u0443\u043a", "Sound")), soundToggle = node("input");
+    const sound = node("details", undefined, "sound-settings"), soundTitle = node("summary"), soundRow = node("label", undefined, "display-option"), soundText = node("span", tr("\u0417\u0432\u0443\u043a", "Sound")), soundToggle = node("input");
     const soundChevron = '<svg class="settings-section-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     sound.id = "soundSettings"; sound.open = false; soundToggle.id = "soundEnabled"; soundToggle.type = "checkbox"; soundToggle.className = "display-switch"; soundToggle.setAttribute("role", "switch");
     try { soundToggle.checked = localStorage.getItem("pongy_sound") !== "off"; } catch { soundToggle.checked = true; }
     soundToggle.onchange = () => { try { localStorage.setItem("pongy_sound", soundToggle.checked ? "on" : "off"); } catch { soundToggle.checked = true; } if (!soundToggle.checked) { root.speechSynthesis?.cancel(); root.PongyNeuralSpeech?.stop(); $("musicStop")?.click(); } root.dispatchEvent(new root.CustomEvent("pongy-sound-change", { detail: { enabled: soundToggle.checked } })); };
     sound.id = "soundSettings";
-    soundTitle.textContent = tr("Звук", "Sound"); translated.set(soundTitle, ["Звук", "Sound"]); soundTitle.insertAdjacentHTML("beforeend", soundChevron);
+    const soundLabel=node("span",tr("Звук","Sound")); soundTitle.replaceChildren(soundLabel); soundTitle.insertAdjacentHTML("beforeend",soundChevron);
     sound.classList.add("settings-subsection");
     soundText.textContent = tr("Звук", "Sound");
     soundRow.append(soundText, soundToggle); sound.append(soundTitle);
@@ -1458,8 +1458,8 @@
     const p = $("settings-panel-usage");
     paragraph(
       p,
-      "Шкала заполняется по мере использования общего ресурса Pongy.",
-      "This bar fills up as the shared Pongy allowance is used.",
+      "Шкала показывает только недельный лимит Pongy. Общая доступность ИИ отображается отдельно.",
+      "This bar shows only Pongy’s weekly allowance. Shared AI availability is shown separately.",
     );
     const row = node("div", undefined, "usage-row");
     const bar = node("progress");
@@ -1474,6 +1474,7 @@
     percent.id = "usagePercent";
     row.append(percent);
     p.append(row);
+    const poolStatus=node("p",undefined,"settings-hint");poolStatus.id="usagePoolStatus";poolStatus.setAttribute("role","status");p.append(poolStatus);
     for (const id of ["usageReset", "usageHint"]) {
       const n = node("p", undefined, "settings-hint");
       n.id = id;
@@ -1495,6 +1496,7 @@
       $("usagePercent").textContent = tr("Использовано ", "Used ") + used + tr(" из 10 сообщений", " of 10 messages");
       $("usageReset").textContent = "";
       $("usageHint").textContent = remaining === 0 ? tr("Лимит исчерпан. Войдите в аккаунт, чтобы продолжить работу с ИИ.", "The guest allowance is exhausted. Sign in to continue using AI.") : tr("Осталось запросов: ", "Requests remaining: ") + remaining;
+      $("usagePoolStatus").hidden=true;
       return;
     }
     const token = epoch;
@@ -1517,6 +1519,7 @@
       $("usageReset").textContent = s.weeklyReset
         ? tr("Сброс: ","Resets: ") + new Date(s.weeklyReset).toLocaleDateString(ctx.lang()==="ru"?"ru-RU":"en-US")
         : "";
+      const pool=s.aiPoolStatus||{state:'unknown'},poolText=own?tr('Запросы выполняются через личный API. Серверный общий пул Pongy на этот маршрут не влияет.','Requests use your personal API. Pongy’s shared server pool does not apply to this route.'):pool.state==='limited'?tr("Общий пул запросов временно ограничен. Это отдельный лимит, он не входит в недельную шкалу Pongy. При наличии альтернативы Pongy попробует другой доступный маршрут.","The shared request pool is temporarily limited. This is separate from the Pongy weekly allowance shown above. Pongy will try another available route when one exists."):pool.state==='available'?tr("Общее ограничение сейчас не обнаружено. Отдельная модель всё равно может быть перегружена; Pongy проверяет другие подходящие варианты при сбое.","No shared limit is currently reported. An individual model may still be overloaded; Pongy checks other suitable options when one fails."):pool.state==='cooldown'?tr("Общий пул временно охлаждается после перегрузки. Шкала выше по-прежнему показывает только недельный лимит Pongy.","The shared pool is temporarily cooling down after overload. The bar above still shows only Pongy’s weekly allowance."):pool.state==='not_configured'?tr("Подключённые маршруты обработки проверяются отдельно; общий пул не настроен.","Connected processing routes are checked separately; the shared pool is not configured."):tr("Состояние общего пула пока неизвестно. Недельная шкала не является индикатором доступности моделей.","Shared-pool status is not yet known. The weekly bar is not a model-availability indicator.");$("usagePoolStatus").textContent=poolText;$("usagePoolStatus").hidden=false;
       $("usageHint").replaceChildren();
       if (!own && used >= 100 && !paid) {
         const upgrade = button(tr("Лимит этой недели исчерпан. Перейдите на Plus, чтобы увеличить доступный ресурс.","This week's allowance is exhausted. Switch to Plus for a larger weekly budget."),() => ctx.subscribe());
@@ -1530,6 +1533,7 @@
           ? tr("Недельный лимит исчерпан. Он обновится в указанную дату.","The weekly allowance is exhausted. It resets on the date shown.")
           : tr("Расход зависит от длины и сложности запроса, контекста, выбранной модели и уровня размышления.","Usage depends on request length and complexity, context, selected model and thinking level.");
     } catch (e) {
+      $("usagePoolStatus").textContent=tr("Не удалось отдельно проверить общий пул обработки.","Could not check shared AI availability separately.");$("usagePoolStatus").hidden=false;
       $("usageHint").textContent = e.message;
     }
   }
@@ -1580,6 +1584,11 @@
       } catch(error) { firmwareStatus.textContent = error.message || tr("Не удалось загрузить прошивку.","Could not load AI firmware."); }
     }
     p._loadAiFirmware = loadFirmware;
+    const moderationInbox=node("section",undefined,"admin-report-inbox"),inboxHeader=node("div",undefined,"admin-report-inbox-header"),inboxTitle=node("h3",tr("Активные обращения","Active reports")),inboxCount=node("span","",tr("Требуют рассмотрения","Awaiting review")),inboxRefresh=button(tr("Обновить","Refresh"),()=>void loadModerationReports()),inboxStatus=node("p","","settings-hint"),inboxList=node("div",undefined,"admin-report-inbox-list");
+    inboxRefresh.id="adminReportsRefresh";inboxStatus.id="adminReportsStatus";inboxList.id="adminReportsInboxList";inboxHeader.append(inboxTitle,inboxCount,inboxRefresh);moderationInbox.append(inboxHeader,inboxStatus,inboxList);p.append(moderationInbox);
+    let reportsBusy=false,reportsLoaded=false;
+    async function loadModerationReports(){if(reportsBusy)return;reportsBusy=true;inboxRefresh.disabled=true;inboxStatus.textContent=tr("Загрузка обращений…","Loading reports…");try{const data=await ctx.api("/api/admin/moderation/reports?limit=100&active=true"),rows=Array.isArray(data.reports)?data.reports:[];inboxList.replaceChildren();inboxCount.textContent=tr(rows.length+" активных",""+rows.length+" active");if(!rows.length){inboxList.append(node("p","admin-report-inbox-empty",tr("Активных обращений нет. Новые обращения появятся здесь автоматически.","There are no active reports. New reports will appear here automatically.")));}else{for(const report of rows){const card=node("article",undefined,"admin-report-inbox-card"),head=node("div",undefined,"admin-report-inbox-card-head"),identity=node("strong",String(report.nickname||report.user_email||tr("Пользователь","User"))),statusLabel=node("span",report.status==="investigation"?tr("Разбирательства","Under review"):String(report.status||tr("Новое","New")),"admin-report-state"),meta=node("small",String(report.category||tr("Обращение","Report"))+" · "+dateLabel(report.created_at)),detail=node("p",String(report.details||"").slice(0,420)),open=button(tr("Открыть обращение","Review report"),()=>void showUserActions({id:Number(report.user_id),name:String(report.nickname||report.user_email||""),email:String(report.user_email||"")},String(report.id)));open.classList.add("admin-report-open");head.append(identity,statusLabel);card.append(head,meta,detail,open);inboxList.append(card);}}inboxStatus.textContent=tr("Очередь обновлена","Queue refreshed");reportsLoaded=true;}catch(error){inboxStatus.textContent=error.message||tr("Не удалось загрузить обращения","Could not load reports");reportsLoaded=false;}finally{reportsBusy=false;inboxRefresh.disabled=false;}}
+    p._loadModerationReports=loadModerationReports;
     const users = node("details", undefined, "admin-users"), usersSummary = node("summary", tr("Пользователи", "Users")), usersStatus = node("p", "", "settings-hint"), usersWrap = node("div", undefined, "admin-users-wrap"), usersTable = node("table", undefined, "admin-users-table"), usersHead = node("thead"), usersBody = node("tbody"), usersActions = node("div", undefined, "admin-users-actions");
     users.id = "adminUsers"; usersStatus.id = "adminUsersStatus"; usersTable.append(usersHead, usersBody); usersWrap.append(usersTable); users.append(usersSummary, usersStatus, usersWrap);
     const headRow = node("tr"); [["Имя","Name"],["Почта","Email"],["Возраст аккаунта","Account age"],["Подписка","Subscription"],["Платежи","Payments"],["Последнее посещение","Last visit"]].forEach(([ru,en])=>headRow.append(node("th",tr(ru,en)))); usersHead.append(headRow);
@@ -1593,7 +1602,7 @@
     const detailsContent=node("div",undefined,"admin-user-details-content");detailsModal.dialog.append(detailsContent,detailsModal.close);
     const actionsModal=modal(tr("Действия с пользователем","User actions"));
     const actionsIdentity=node("div",undefined,"admin-action-identity"),reportBox=node("textarea",undefined,"inp admin-report-readonly");reportBox.readOnly=true;reportBox.rows=5;
-    const reportHead=node("div",undefined,"admin-report-head"),reportStatus=node("select",undefined,"inp admin-report-status"),reportStatusMenu=node("div",undefined,"admin-report-status-menu"),reportStatusToggle=button(tr("Статус обращения","Report status"),()=>{reportStatusMenu.hidden=!reportStatusMenu.hidden;}),reportStatusSave=button(tr("Сохранить статус","Save status"),async()=>{if(!selectedReport)return;try{await ctx.api("/api/admin/moderation/reports/"+encodeURIComponent(selectedReport.id)+"/status",{method:"POST",body:{status:reportStatus.value}});selectedReport.status=reportStatus.value;reportStatusSave.textContent=tr("Сохранено","Saved");reportStatusSave.hidden=true;}catch(e){reportStatusSave.textContent=e.message;}});reportStatus.hidden=true;reportStatusMenu.hidden=true;reportStatusSave.hidden=true;
+    const reportHead=node("div",undefined,"admin-report-head"),reportStatus=node("select",undefined,"inp admin-report-status"),reportStatusMenu=node("div",undefined,"admin-report-status-menu"),reportStatusToggle=button(tr("Статус обращения","Report status"),()=>{reportStatusMenu.hidden=!reportStatusMenu.hidden;}),reportStatusSave=button(tr("Сохранить статус","Save status"),async()=>{if(!selectedReport)return;try{await ctx.api("/api/admin/moderation/reports/"+encodeURIComponent(selectedReport.id)+"/status",{method:"POST",body:{status:reportStatus.value}});selectedReport.status=reportStatus.value;reportStatusSave.textContent=tr("Сохранено","Saved");reportStatusSave.hidden=true;void $("settings-panel-developer")._loadModerationReports?.();}catch(e){reportStatusSave.textContent=e.message;}});reportStatus.hidden=true;reportStatusMenu.hidden=true;reportStatusSave.hidden=true;
     for(const [value,r,e] of [["accepted","✓ Согласие","✓ Accepted"],["investigation","◷ Разбирательства","◷ Under review"],["rejected","× Отказ","× Rejected"]]){const label=tr(r,e);reportStatus.append(new Option(label,value));reportStatusMenu.append(button(label,()=>{reportStatus.value=value;reportStatusMenu.hidden=true;reportStatusToggle.textContent=label;reportStatusSave.hidden=false;}));}reportHead.append(reportStatusToggle);
     const reportPanel=node("section",undefined,"admin-report-panel");reportPanel.append(reportHead,reportBox,reportStatus,reportStatusMenu,reportStatusSave);
     const actionReason=field(actionsModal.dialog,tr("Причина действия","Reason for action"));actionReason.placeholder=tr("Укажите причину, которая будет видна пользователю","Enter the reason visible to the user");actionReason.maxLength=2000;

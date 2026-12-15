@@ -60,7 +60,7 @@ test('web release advances while native installers retain their packaged version
   assert.equal(downloads.version, '0.29.5');
   assert(indexHtml.includes('/extensions/Pongy-Wake-Focus-0.29.5.zip'));
   assert(!/(?:[?&]v=)(?:0\.29\.[0-4]|0\.30\.4)/.test(indexHtml));
-  assert(reminderWorker.includes('pongy-public-shell-0.29.5-recovery1'));
+  assert(reminderWorker.includes('pongy-public-shell-0.29.5-offline2'));
   assert(smartPcActions.includes('PongySmartPC/0.29.5'));
   assert.deepEqual(Object.keys(downloads.files).sort(), ['android', 'pongx', 'windows']);
 

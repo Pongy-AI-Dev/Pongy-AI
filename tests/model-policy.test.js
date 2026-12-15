@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {isFreeId,zeroPriceModel,modelOrder,requestProfile,PAID_MODELS_ENABLED} from '../lib/model-policy.js';
 import {FreeAI} from '../lib/ai.js';import {quickConversation,CONVERSATION_PROMPT} from '../lib/conversation.js';
 import {createTools} from '../lib/tools.js';
-const main='nvidia/nemotron-3.5-super-vl:free';
+const main='meta/muse-ember-1.1:free';
 function ready(preferences=[],count=6){const ai=new FreeAI({openrouterKey:'fixture-key',modelPreferences:preferences,maxAiAttempts:count},async()=>{throw Error('No metadata fetch expected')});ai.expires=Date.now()+10000;ai.catalog=[...new Set([...modelOrder(),...modelOrder('coding')])].map(id=>({id,vision:!id.includes('laguna'),tools:true,reasoning:true,context:1000000}));return ai}
 test('free identity and every live pricing dimension must be explicitly zero',()=>{
  assert(isFreeId(main));assert(isFreeId('openrouter/free'));assert(!isFreeId('openrouter/auto'));assert(!PAID_MODELS_ENABLED);
@@ -10,8 +10,8 @@ test('free identity and every live pricing dimension must be explicitly zero',()
  for(const row2 of [{...row,id:'paid/model'},{...row,pricing:{prompt:'0'}},{...row,pricing:{prompt:null,completion:'0'}},{...row,pricing:{prompt:'',completion:'0'}},{...row,pricing:{prompt:'0',completion:'0',image:'0.01'}},{...row,pricing:{prompt:'0',completion:'0',internal_reasoning:'1'}},{...row,pricing:{prompt:'0',completion:'0',web_search:null}},{...row,pricing:{prompt:'0',completion:'0',request:'unknown'}},{...row,id:'vendor/content-safety:free'}])assert(!zeroPriceModel(row2),JSON.stringify(row2));
 });
 test('balanced, programming and mathematics route only to eligible free catalogue entries',async()=>{
- const ai=ready();assert.equal((await ai.models(null))[0],main);assert.equal((await ai.models(null,false,100,true,'coding'))[0],'poolside/laguna-s-2.1:free');assert.equal((await ai.models(null,true,100,true,'coding'))[0],main);
- assert.equal(modelOrder('complex')[1],'nvidia/nemotron-3-ultra-550b-a55b:free');assert.equal(requestProfile([{role:'user',content:'Реши задачу по геометрии'}]),'complex');assert.equal(requestProfile([{role:'user',content:'Поч?'}],'coding'),'coding');assert.equal(requestProfile([{role:'user',content:'Напиши Python код'}]),'coding');
+ const ai=ready();assert.equal((await ai.models(null))[0],main);assert.equal((await ai.models(null,false,100,true,'coding'))[0],'z-ai/glm-5.3:free');assert.equal((await ai.models(null,true,100,true,'coding'))[0],'nvidia/nemotron-3.5-super-vl:free');
+ assert.equal(modelOrder('complex')[1],'z-ai/glm-5.3:free');assert.equal(requestProfile([{role:'user',content:'Реши задачу по геометрии'}]),'complex');assert.equal(requestProfile([{role:'user',content:'Поч?'}],'coding'),'coding');assert.equal(requestProfile([{role:'user',content:'Напиши Python код'}]),'coding');
 });
 test('expanded free pool caps at sixteen unique candidates; free router stays reachable; cooldowns are respected',async()=>{
  const ai=ready([],16);ai.catalog.push(...Array.from({length:12},(_,i)=>({id:'extra-'+i+':free',context:100000})));const first=await ai.models(null);assert.equal(first.length,16);assert.equal(new Set(first).size,16);assert.equal(first.at(-1),'openrouter/free');assert(first.every(isFreeId));
@@ -41,4 +41,32 @@ test('five failed free candidates reach the sixth free fallback without paid dis
  const {EventEmitter}=await import('node:events');const attempted=[];const ai=ready([],6);Object.assign(ai.config,{openrouterKey:'fixture',aiTotalMs:1500,aiAttemptMs:100,maxConcurrent:1,maxOutputTokens:128});
  ai.fetch=async(_url,opts)=>{const body=JSON.parse(opts.body);attempted.push(body.model);assert.equal(body.provider.max_price.prompt,0);assert.equal(body.provider.max_price.completion,0);return body.model==='openrouter/free'?new Response('data: {"choices":[{"delta":{"content":"Free fallback answer"},"finish_reason":"stop"}]}\n\n'):new Response('',{status:502})};
  const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>res.headersSent=true;res.write=t=>{res.output+=t;return true};res.end=t=>{res.output+=t||'';res.writableEnded=true};await ai.respond({user:{id:1},body:{}},res,[{role:'user',content:'Explain a useful concept'}]);assert.equal(attempted.length,6);assert(attempted.every(isFreeId));assert.equal(attempted.at(-1),'openrouter/free');assert.match(res.output,/Free fallback answer/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
+});
+
+test('an empty provider response falls back to the next model before any tool side effect',async()=>{
+ const {EventEmitter}=await import('node:events');let requests=0;const ai=ready([],2);
+ Object.assign(ai.config,{aiTotalMs:2500,aiAttemptMs:300,maxConcurrent:1,maxOutputTokens:128});
+ ai.fetch=async()=>{requests++;if(requests===1)return new Response('',{status:502});return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Complete answer from backup'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');};
+ const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>res.headersSent=true;res.write=t=>{res.output+=t;return true};res.end=t=>{res.output+=t||'';res.writableEnded=true};
+ await ai.respond({user:{id:1},body:{}},res,[{role:'user',content:'Explain a useful concept'}]);
+ assert.equal(requests,2);assert.doesNotMatch(res.output,/event: reset/);assert.match(res.output,/Complete answer from backup/);assert.match(res.output,/data: \[DONE\]/);assert.equal(ai.busy.size,0);
+});
+test('daily shared quota is exposed separately from per-model availability and blocks repeated helper calls',async()=>{
+ const ai=new FreeAI({openrouterKey:'fixture-key'},async()=>new Response(JSON.stringify({error:{message:'Free models per day limit exceeded'}}),{status:429,headers:{'retry-after':'3600'}}));
+ await assert.rejects(ai.agentCompletion('fixture:free',[{role:'user',content:'Make a plan'}],AbortSignal.timeout(1000),'general'),error=>error.code==='AI_FREE_DAILY_LIMIT');
+ const state=ai.sharedPoolStatus();assert.equal(state.state,'limited');assert.equal(state.reason,'AI_FREE_DAILY_LIMIT');assert(state.retryAfterSeconds>=3500);
+ assert.equal(ai.providerReady('openrouter'),false);
+});
+test('a provider model 429 cools down that model without globally blocking sibling models',async()=>{
+ const model='gemini-direct/gemini-3.8-flash';
+ const ai=new FreeAI({geminiEnabled:true,geminiKey:'fixture-key',geminiAllowPaid:false},async()=>new Response(JSON.stringify({error:{message:'model overloaded'}}),{status:429}));
+ await assert.rejects(ai.agentCompletion(model,[{role:'user',content:'Make a plan'}],AbortSignal.timeout(1000),'general'),error=>error.code==='AI_RATE_LIMIT');
+ assert((ai.stats.get(model)?.until||0)>ai.now());assert.equal(ai.providerReady('gemini'),true);
+});
+
+test('explicit planning, presentation and coding requests receive their specialist tools without hidden prerequisites',()=>{
+ const make=(content,mode)=>createTools({req:{user:{id:1},body:{locale:'ru',mode,messages:[{role:'user',content}]}},config:{},saveFile:()=>{}});
+ const plan=make('Составь план подготовки к экзамену');assert(plan.tools.some(t=>t.function.name==='project_plan'));
+ const slides=make('Сделай презентацию о космосе');assert(slides.tools.some(t=>t.function.name==='create_document'));assert(slides.tools.some(t=>t.function.name==='create_files'));
+ const code=make('Продолжай разработку', 'coding');assert(code.tools.some(t=>t.function.name==='create_files'));assert(code.tools.some(t=>t.function.name==='check_code'));
 });

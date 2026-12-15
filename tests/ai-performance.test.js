@@ -67,3 +67,53 @@ test('explicit shared minute quota stops futile model retries while generic mode
 test('a short provider Retry-After permits exactly one bounded recovery attempt within the attempt budget',async()=>{const {EventEmitter}=await import('node:events');let calls=0;const ai=new FreeAI({openrouterKey:'fixture',maxConcurrent:1,aiTotalMs:2000,aiAttemptMs:500,aiFirstTokenMs:200,maxAiAttempts:3,maxOutputTokens:128},async()=>++calls===1?new Response('Temporarily throttled',{status:429,headers:{'Retry-After':'0.02'}}):new Response('data: {"choices":[{"delta":{"content":"Recovered after backoff"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'));ai.models=async()=>['fixture:free'];const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>res.headersSent=true;res.write=x=>{res.output+=x;return true};res.end=x=>{res.output+=x||'';res.writableEnded=true};const start=Date.now();await ai.respond({user:{id:1},body:{}},res,[{role:'user',content:'Explain this'}]);assert.equal(calls,2);assert.ok(Date.now()-start>=18);assert.match(res.output,/Recovered after backoff/);assert.equal(ai.busy.size,0)});
 test('known shared quota cooldown avoids charging the provider again for every user retry',async()=>{const {EventEmitter}=await import('node:events');let calls=0,now=1000;const ai=new FreeAI({openrouterKey:'fixture',maxConcurrent:1,aiTotalMs:1000,aiAttemptMs:200,aiFirstTokenMs:100,maxAiAttempts:3,maxOutputTokens:128},async()=>{calls++;return new Response('Rate limit exceeded: free-models-per-min',{status:429,headers:{'Retry-After':'30'}})},()=>now);ai.models=async()=>['fixture:free'];function response(){const r=new EventEmitter();r.output='';r.set=()=>r;r.status=code=>{r.statusCode=code;return r};r.json=data=>{r.data=data;return r};r.flushHeaders=()=>r.headersSent=true;r.write=x=>{r.output+=x;return true};r.end=x=>{r.output+=x||'';r.writableEnded=true};return r}await ai.respond({user:{id:1},body:{}},response(),[{role:'user',content:'Question'}]);const second=response();await ai.respond({user:{id:2},body:{}},second,[{role:'user',content:'Another question'}]);assert.equal(calls,1);assert.equal(second.statusCode,429);assert.equal(second.data.retryAfterSeconds,30);now+=31000;await ai.respond({user:{id:2},body:{}},response(),[{role:'user',content:'Retry after the provider deadline'}]);assert.equal(calls,2)});
 test('complex tasks use their longer first-output budget instead of prematurely changing models',async()=>{const {EventEmitter}=await import('node:events');let calls=0;const ai=new FreeAI({openrouterKey:'fixture',aiTotalMs:1000,aiAttemptMs:300,aiFirstTokenMs:20,aiComplexFirstTokenMs:160,maxConcurrent:1,maxOutputTokens:128,maxAiAttempts:2,modelPreferences:[]},async()=>{calls++;await new Promise(r=>setTimeout(r,65));return new Response('data: {"choices":[{"delta":{"content":"A complete checked explanation"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')});ai.expires=Date.now()+10000;ai.catalog=[{id:'first:free',context:32000},{id:'backup:free',context:32000}];const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>res.headersSent=true;res.write=text=>{res.output+=text;return true};res.end=text=>{res.output+=text||'';res.writableEnded=true};ai.agentCompletion=async()=> 'Fixture agent plan and review';await ai.respond({user:{id:1},body:{}},res,[{role:'user',content:'Explain a geometry proof'}]);assert.equal(calls,1);assert.match(res.output,/complete checked explanation/);assert(!res.output.includes('event: switching'));assert.equal(ai.busy.size,0)});
+
+test('tool results survive model failover and side-effect tools are not re-run',async()=>{
+ const {EventEmitter}=await import('node:events');
+ const requests=[];
+ const ai=new FreeAI({openrouterKey:'fixture-key',aiTotalMs:3500,aiAttemptMs:400,aiFirstTokenMs:1000,aiComplexFirstTokenMs:1200,maxConcurrent:1,maxOutputTokens:128,maxAiAttempts:2,modelPreferences:[]},async(_url,options)=>{
+  const body=JSON.parse(options.body);requests.push(body);
+  if(requests.length===1)return new Response('data: '+JSON.stringify({choices:[{delta:{tool_calls:[{index:0,id:'call-1',type:'function',function:{name:'create_files',arguments:'{"name":"demo"}'}}]},finish_reason:'tool_calls'}]})+'\n\ndata: [DONE]\n\n');
+  if(requests.length===2)return new Response('temporary upstream failure',{status:503});
+  assert(requests.length===3);
+  assert(requests[2].messages.some(message=>message.role==='tool'&&message.tool_call_id==='call-1'&&message.content.includes('"created":true')));
+  return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Finished using the completed action.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');
+ });
+ ai.models=async()=>['first:free','backup:free'];
+ ai.expires=Date.now()+10000;ai.catalog=[{id:'first:free',tools:true,context:32000},{id:'backup:free',tools:true,context:32000}];
+ const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>{res.headersSent=true};res.write=value=>{res.output+=value;return true};res.end=value=>{res.output+=value||'';res.writableEnded=true};
+ let toolRuns=0,attemptPreparations=0;
+ await ai.respond({user:{id:41},body:{locale:'en'}},res,[{role:'user',content:'Create the requested file'}],{
+  tools:[{type:'function',function:{name:'create_files',parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}}],
+  runTool:async(name,args)=>{toolRuns++;assert.equal(name,'create_files');assert.deepEqual(args,{name:'demo'});return {created:true,file:'demo.zip'};},
+  onAttempt:()=>{attemptPreparations++;}
+ });
+ assert.equal(toolRuns,1);assert.equal(attemptPreparations,1);assert.equal(requests.length,3);
+ assert.match(res.output,/Finished using the completed action/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
+});
+
+test('measured model speed reorders healthy chat candidates while cold starts retain curated quality order',async()=>{
+ const ai=new FreeAI({openrouterKey:'fixture-key',modelPreferences:[],maxAiAttempts:3},async()=>{throw Error('Unexpected catalogue fetch')});
+ ai.expires=Date.now()+10000;
+ ai.catalog=[{id:'meta/muse-ember-1.1:free',context:32000,tools:true},{id:'nvidia/nemotron-3.5-super-vl:free',context:32000,tools:true}];
+ assert.equal((await ai.models(new AbortController().signal,false,100,true,'general'))[0],'meta/muse-ember-1.1:free');
+ ai.mark('meta/muse-ember-1.1:free',true,1500,200,850);
+ ai.mark('nvidia/nemotron-3.5-super-vl:free',true,900,200,100);
+ assert.equal((await ai.models(new AbortController().signal,false,100,true,'general'))[0],'nvidia/nemotron-3.5-super-vl:free');
+ ai.config.modelPreferences=['meta/muse-ember-1.1:free'];
+ assert.equal((await ai.models(new AbortController().signal,false,100,true,'general'))[0],'meta/muse-ember-1.1:free');
+});
+
+
+test('selected Pongy routing profiles reach the live candidate selector and keep the mode-specific response budget',async()=>{
+ const {EventEmitter}=await import('node:events');
+ for(const [tier,expectedProfile] of [['standard','general'],['reasoning','complex'],['coding','coding'],['vision','general']]){
+  let route=null;
+  const ai=new FreeAI({openrouterKey:'fixture-key',aiTotalMs:1500,aiProjectTotalMs:3000,aiAttemptMs:500,aiFirstTokenMs:100,maxConcurrent:1,maxOutputTokens:128,codingOutputTokens:256,maxAiAttempts:2,modelPreferences:[]},async(_url,options)=>new Response('data: '+JSON.stringify({choices:[{delta:{content:'Profile routing verified.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n'));
+  ai.models=async(_signal,_vision,_minContext,_tools,profile,selectedTier)=>{route={profile,selectedTier};return ['fixture:free'];};
+  const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>{res.headersSent=true;};res.write=value=>{res.output+=value;return true;};res.end=value=>{res.output+=value||'';res.writableEnded=true;};
+  await ai.respond({user:{id:50},body:{locale:'en',siteContext:{selectedModel:tier}}},res,[{role:'user',content:'Hello'}]);
+  assert.deepEqual(route,{profile:expectedProfile,selectedTier:tier});
+  assert.match(res.output,/Profile routing verified/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
+ }
+});

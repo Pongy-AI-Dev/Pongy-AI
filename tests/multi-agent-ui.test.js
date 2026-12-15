@@ -26,11 +26,11 @@ test('manual multi-agent control is removed and complex or coding tasks are rout
  assert.match(policy,/'complex':'general'/);
 });
 test('automatic planner and reviewer handoff is bounded and has a normal-route fallback',()=>{
- assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,12000\)\)/);
+ assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,6000\)\)/);
  assert.match(ai,/agent_fallback/);
- assert.match(ai,/Independent multi-agent handoff \(specialist:/);assert.match(orchestrator,/export function selectAgentRole/);
- assert.match(orchestrator,/const planner = candidates\[1\]/);
- assert.match(orchestrator,/const reviewer = candidates\[2\] \|\| candidates\[0\]/);
+ assert.match(ai,/Pongy specialist handoff/);assert.match(orchestrator,/export function selectAgentRole/);
+ assert.match(orchestrator,/slice\(1,3\)/);
+ assert.doesNotMatch(orchestrator,/const planner = candidates\[1\]/);
 });
 test('completed drafts are independently reviewed before artifact packaging',()=>{
  const reviewer=ai.indexOf('reviewAndRepairAnswer({models,workerModel:model');
@@ -45,9 +45,20 @@ test('activity timeline distinguishes final review, worker repair and unresolved
  assert.match(activity,/entry\.type==='agent_repair_start'/);
  assert.match(activity,/entry\.type==='agent_repair_done'/);
  assert.match(activity,/entry\.type==='agent_review_result'/);
- assert.match(activity,/Проверка готового ответа/);
+ assert.match(activity,/entry.reason==='no_alternate_route'/);
+ assert.match(activity,/entry.reason==='routes_timed_out'/);
+ assert.match(activity,/failure==='rate_limited'/);
+ assert.match(activity,/Проверяю готовый ответ/);
  assert.match(activity,/Исправление по замечаниям рецензента/);
  assert.match(app,/agent_repair_start/);
  assert.match(history,/agent_review_result/);
  assert.match(history,/result_reviewer','worker/);assert.match(history,/scout','programmer','files','presentation','editor','viewer/);
+});
+
+test('thinking timeline uses Pongy work labels and never renders raw helper/model IDs',()=>{
+ assert.match(activity,/Планирую ход работы/);
+ assert.match(activity,/Подбираю техническое решение/);
+ assert.match(activity,/Проверяю готовый ответ/);
+ assert.doesNotMatch(activity,/Агент-планировщик|Агент-программист|Независимый агент-рецензент|Запрос модели/);
+ assert.match(activity,/configSummary\(entry.agent,ru\)/);
 });

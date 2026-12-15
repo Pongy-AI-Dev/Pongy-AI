@@ -4,18 +4,18 @@ import fs from 'node:fs';
 const read=(p)=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const app=read('public/app.js'),display=read('public/display.js'),css=read('public/app.css'),refresh=read('public/chat-refresh.css'),html=read('public/index.html'),startup=read('public/startup-guard.js'),server=read('server.js'),site=read('lib/site-context.js'),ai=read('lib/ai.js');
 import {requestProfile} from '../lib/model-policy.js';
-test('Default is the standard theme and legacy seasonal preferences migrate to it',()=>{
- assert.match(app,/theme:'light'/);
- assert.match(startup,/root\.dataset\.theme=appearance\.theme==='dark'\?'dark':'light'/);
- assert.match(app,/choices=\[\{k:'light',l:settings\.lang==='ru'\?'По умолчанию':\(tt\.light\|\|'Default'\)\},\{k:'dark',l:tt\.dark\|\|'Dark'\}\]/);
+test('Default, Light and Dark themes are distinct saved options and seasonal themes stay removed',()=>{
+ assert.match(app,/theme:'default'/);
+ assert.match(startup,/root\.dataset\.theme=\['default','light','dark'\]\.includes\(appearance\.theme\)\?appearance\.theme:'default'/);
+ assert.match(app,/choices=\[\{k:'default',l:ru\?'[^']*':'Default'\},\{k:'light',l:ru\?'[^']*':'Light'\},\{k:'dark',l:ru\?'[^']*':'Dark'\}\]/);
  assert.match(app,/document\.body\.classList\.remove\('holiday'\)/);
- assert.match(app,/!\['light','dark'\]\.includes\(settings\.theme\)/);
- assert.match(app,/action==='set_theme'&&\['dark','light'\]\.indexOf\(value\)!==-1/);
- assert.match(app,/T\.en\.light="Default";T\.ru\.light="По умолчанию"/);
+ assert.match(app,/!\['default','light','dark'\]\.includes\(settings\.theme\)/);
+ assert.match(app,/action==='set_theme'&&\['default','dark','light'\]\.indexOf\(value\)!==-1/);
+ assert.match(app,/T\.en\.default="Default";T\.ru\.default="[^"]*";T\.en\.light="Light";T\.ru\.light="[^"]*"/);
  assert.doesNotMatch(css,/html\[data-theme=holiday\]/);
  assert.doesNotMatch(html,/holiday-effects\.js/);
- assert.match(server,/theme:merged\.theme==='dark'\?'dark':'light'/);
- assert.match(site,/set_theme:\['dark','light'\]/);
+ assert.match(server,/theme:\['default','light','dark'\]\.includes\(merged\.theme\)\?merged\.theme:'default'/);
+ assert.match(site,/set_theme:\['default','dark','light'\]/);
 });
 test('five core preset colors persist locally and three core fonts are available outside beta',()=>{
  assert.match(app,/\$\('accentPreferenceSetting'\)\.hidden=false/);
@@ -23,7 +23,7 @@ test('five core preset colors persist locally and three core fonts are available
  assert.match(app,/function extendedAppearanceEnabled\(\)\{return settings\.betaFunctions===true&&settings\.betaFeatures&&settings\.betaFeatures\.earlyAccess===true\}/);
  assert.doesNotMatch(html,/accentCustomControls|accentHue|accentSaturation|accentLightness/);
  assert.match(display,/localStorage\.setItem\(key,JSON\.stringify\(prefs\)\)/);
- assert.match(app,/PongyDisplay\?\.change\?\.\('accent',color\.id\)/);
+ assert.match(app,/PongyDisplay\?\.change\?\.\('accent',color\.id\)/);assert.match(app,/button\.style\.background=color\.id==='default'\?'linear-gradient\(135deg,#5962d8 0%,#8c65eb 48%,#3485d0 100%\)'/);
  assert.match(app,/\$\('fontPreferenceSetting'\)\.hidden=false/);
  assert.match(startup,/var accents=\['default','yellow','red','green','blue'\],extendedAccents=\['gray','pink','orange','teal','cyan'\],earlyAccess=appearance\.betaFunctions===true&&appearance\.betaFeatures&&appearance\.betaFeatures\.earlyAccess===true/);assert.match(startup,/if\(earlyAccess\)accents=accents\.concat\(extendedAccents\)/);assert.match(startup,/root\.dataset\.accent=accents\.includes\(display\.accent\)\?display\.accent:'default'/);
 });
