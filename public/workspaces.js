@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const $=id=>document.getElementById(id),ru=()=>document.documentElement.lang==='ru',tr=(r,e)=>ru()?r:e;
-let projects=[],items=[],files=[],active='',kind='projects',busy=false,refreshQueued=false,projectsRevision=0,librarySearch='',librarySort='updated',libraryFolder='all',libraryTab='all',libraryType='all',libraryTrash=false,libraryLayout='grid',generatingChatId='',libraryPreviousTitle='';
+let projects=[],items=[],files=[],active='',kind='projects',busy=false,refreshQueued=false,projectsRevision=0,projectFormDirty=false,librarySearch='',librarySort='updated',libraryFolder='all',libraryTab='all',libraryType='all',libraryTrash=false,libraryLayout='grid',generatingChatId='',libraryPreviousTitle='';
 function accountKey(){try{return 'pongy_active_project:'+String(root.PongyAppSession?.user()?.email||'local').toLowerCase()}catch{return 'pongy_active_project:local'}}
 function loadActive(){try{return localStorage.getItem(accountKey())||''}catch{return ''}}
 function saveActive(id){const previous=active;active=id||'';try{if(active)localStorage.setItem(accountKey(),active);else localStorage.removeItem(accountKey())}catch{}badge();renderSidebarProjects();if(previous!==active)root.dispatchEvent(new CustomEvent('pongy-project-selected',{detail:{projectId:active||null}}))}
@@ -16,9 +16,10 @@ function open(which){if(which==='library'){openLibrary();return;}closeLibrary();
 function closeLibrary(){const page=$('libraryPage');if(!page||page.hidden)return;page.hidden=true;document.body.classList.remove('library-screen-open');$('sectionLibrary')?.setAttribute('aria-pressed','false');if($('topbarTitle'))$('topbarTitle').textContent=libraryPreviousTitle||'Pongy AI';libraryPreviousTitle='';}
 function close(){closeLibrary();$('workspaceModal')?.classList.remove('open');$('workspaceModal')?.setAttribute('aria-hidden','true')}
 async function refresh(){if(busy){refreshQueued=true;return;}if(root.PongyAppSession?.user()?.guest){const host=kind==='library'?$('libraryPageContent'):$('workspaceContent');host?.replaceChildren(node('p','workspace-empty',tr('\u0412\u043e\u0439\u0434\u0438\u0442\u0435 \u0432 \u0430\u043a\u043a\u0430\u0443\u043d\u0442, \u0447\u0442\u043e\u0431\u044b \u043f\u0440\u043e\u0441\u043c\u0430\u0442\u0440\u0438\u0432\u0430\u0442\u044c \u0444\u0430\u0439\u043b\u044b \u0438 \u0441\u043e\u0437\u0434\u0430\u0432\u0430\u0442\u044c \u043f\u0440\u043e\u0435\u043a\u0442\u044b.','Sign in to browse files and create projects.')));status(tr('\u0412\u043e\u0439\u0434\u0438\u0442\u0435 \u0432 \u0430\u043a\u043a\u0430\u0443\u043d\u0442, \u0447\u0442\u043e\u0431\u044b \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c\u0441\u044f \u044d\u0442\u0438\u043c \u0440\u0430\u0437\u0434\u0435\u043b\u043e\u043c.','Sign in to manage this workspace.'));return;}busy=true;const account=accountKey(),revision=projectsRevision;status(tr('\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430\u2026','Loading?'));try{const [p,l,f]=await Promise.all([api('/api/projects'),api('/api/library'),api('/api/files')]);if(account!==accountKey()||revision!==projectsRevision)return;projects=p.projects||[];items=l.items||[];files=f.files||[];if(active&&!projects.some(x=>x.id===active))saveActive('');badge();renderSidebarProjects();if(kind==='library'&&libraryTrash)await loadLibraryTrash();else render();status('');}catch(e){if(account===accountKey()&&revision===projectsRevision)status(e.message,true)}finally{busy=false;if(refreshQueued){refreshQueued=false;void refresh();}}}
-function render(){const host=kind==='library'?$('libraryPageContent'):$('workspaceContent');if(!host)return;host.replaceChildren();if(kind==='projects')renderProjects(host);else renderLibraryV2(host);}
+function render(){const host=kind==='library'?$('libraryPageContent'):$('workspaceContent');if(!host)return;if(kind==='projects'&&projectFormDirty&&host.querySelector('.workspace-create'))return;host.replaceChildren();if(kind==='projects')renderProjects(host);else renderLibraryV2(host);}
 function renderProjects(host){
  const form=node('form','workspace-create');
+ form.addEventListener('input',()=>{projectFormDirty=true});form.addEventListener('change',()=>{projectFormDirty=true});
  const name=node('input','inp');name.maxLength=80;name.required=true;name.placeholder=tr('Название проекта','Project name');
  const description=node('input','inp');description.maxLength=1200;description.placeholder=tr('Краткое описание','Short description');
  const filePicker=node('input','');filePicker.type='file';filePicker.multiple=true;filePicker.hidden=true;filePicker.id='projectFilePicker';
@@ -57,7 +58,7 @@ function renderProjects(host){
     const value=await api('/api/projects/'+encodeURIComponent(created.id),{method:'PUT',body:{...created,fileIds:uploaded.map(file=>file.id),filePaths:paths,version:created.updated_at}});
     created=value;
    }
-   projectsRevision++;projects=[created,...projects.filter(item=>item.id!==created.id)];files.push(...uploaded);badge();renderSidebarProjects();render();
+   projectsRevision++;projects=[created,...projects.filter(item=>item.id!==created.id)];files.push(...uploaded);projectFormDirty=false;badge();renderSidebarProjects();render();
    status(selected.length?tr('Проект создан. Импортировано файлов: '+uploaded.length,'Project created. Imported files: '+uploaded.length):tr('Проект создан','Project created'));
   }catch(err){
    if(created){projectsRevision++;projects=[created,...projects.filter(item=>item.id!==created.id)];badge();renderSidebarProjects();render();}

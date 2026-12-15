@@ -63,3 +63,10 @@ test('a provider model 429 cools down that model without globally blocking sibli
  await assert.rejects(ai.agentCompletion(model,[{role:'user',content:'Make a plan'}],AbortSignal.timeout(1000),'general'),error=>error.code==='AI_RATE_LIMIT');
  assert((ai.stats.get(model)?.until||0)>ai.now());assert.equal(ai.providerReady('gemini'),true);
 });
+
+test('explicit planning, presentation and coding requests receive their specialist tools without hidden prerequisites',()=>{
+ const make=(content,mode)=>createTools({req:{user:{id:1},body:{locale:'ru',mode,messages:[{role:'user',content}]}},config:{},saveFile:()=>{}});
+ const plan=make('Составь план подготовки к экзамену');assert(plan.tools.some(t=>t.function.name==='project_plan'));
+ const slides=make('Сделай презентацию о космосе');assert(slides.tools.some(t=>t.function.name==='create_document'));assert(slides.tools.some(t=>t.function.name==='create_files'));
+ const code=make('Продолжай разработку', 'coding');assert(code.tools.some(t=>t.function.name==='create_files'));assert(code.tools.some(t=>t.function.name==='check_code'));
+});
