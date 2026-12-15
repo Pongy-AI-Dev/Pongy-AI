@@ -25,6 +25,12 @@ The maintainers aim to acknowledge a report within three business days and provi
 
 Do not include passwords, API keys, access tokens, private user data, or production database contents in a report.
 
+## AI model catalogue and provider routing
+
+The signed-in `GET /api/ai/models` endpoint exposes only a bounded set of public model metadata currently marked free by the provider: model IDs, display names, short descriptions, context size, advertised capabilities and a coarse service-side availability state. It does not return provider API keys, Firebase tokens, account credentials or private provider configuration. The authenticated response is marked `Cache-Control: no-store`.
+
+A model ID saved by the browser is a preference, not trusted provider configuration. The server validates it against the current free-compatible catalogue and request requirements before dispatch. Image input, function-tool support, context limits and model cooldowns are enforced server-side. If a preference becomes paid, disappears, or is incompatible/unavailable, the request returns to the automatic eligible route. A free listing is provider metadata, not a guarantee of uptime, quota, latency or future pricing. Unit tests and the model-catalogue route do not prove that the configured provider account currently has balance or can complete a live request.
+
 ## Availability and DDoS protection
 
 Pongy AI is hosted on Render. Render provides managed edge DDoS mitigation for public web services, including Free services. This platform protection does not require the application owner to control DNS or configure a separate Cloudflare account. It is not a guarantee against every targeted application-layer request.
