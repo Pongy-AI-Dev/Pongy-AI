@@ -1,6 +1,15 @@
 # Pongy AI — единый план качества и выпуска
 
-## Текущая сверка главного плана — 13.12.2026
+## Текущая сверка главного плана — 15.12.2026
+
+### Post-merge verification — PR #70, 2026-12-15
+
+- PR #70 объединён в `main` коммитом `bd9dd52126562adc930514e533ee0933128d4819`. Полный PR CI run `49579680982` для HEAD `cfdc93f` завершился success: 1 230/1 230 unit/integration tests; Chromium, Firefox и WebKit; release manifest/files/syntax; secret/dependency audit; deep browser isolation; aggregate `All checks`.
+- Render production deploy `dep-dcgm703tqb8s73b3hi30` достиг `live`. Build succeeded, `npm ci` завершился без выявленных npm vulnerabilities, сервер восстановил проверенный encrypted Firestore SQLite snapshot (561,152 bytes), запустился на порту 3000 и создал новый `snapshot_verified` после старта. Это подтверждает recovery на рабочем старте; отдельное восстановление в изолированную scratch-БД по-прежнему не выполнено.
+- После deploy custom hostname и Render origin `/healthz` вернули HTTP 200 (`{"status":"ok"}`); главная страница — HTTP 200, версия 0.29.5. Новые frontend cache-buster `app.js` и `app.css` вернули HTTP 200; JS содержит динамический каталог моделей и профиль Pongy Reasoning. Неавторизованный `GET /api/ai/models` вернул HTTP 401 — каталог моделей требует входа.
+- UI/AI-routing изменения PR #70: Pongy Reasoning/Code/Vision; защищённый каталог OpenRouter free-моделей; серверная проверка model ID и совместимости Vision/Tools/context/cooldown; безопасный fallback; per-profile reasoning; сохранение выбора в аккаунте и локальной резервной копии; точная проверка continuation ID/text и очистка неудачной истории.
+- Осталось проверить с реальными учетными данными/устройствами: полный интерактивный GitHub OAuth consent/token exchange; живые ответы AI-провайдеров и квоты; SMTP-доставку; фактическое распознавание/озвучку на микрофонах; Smart PC E2E на Windows; установки/обновления Android APK и unsigned Windows MSI на физических устройствах; multi-instance Redis consistency; isolated disaster-recovery drill; независимый аудит безопасности. Эти пункты нельзя считать выполненными только по автоматическим мокам и CI.
+- Windows MSI остаётся unsigned до настройки доверенного Authenticode-сертификата. Android APK сохраняет ранее установленную идентичность подписи, однако физическая установка не проверена. Render Free использует эфемерную локальную файловую систему и может приостанавливать сервис; snapshot verification снижает риск, но не гарантирует нулевую потерю данных. Платёжный провайдер не настроен.
 
 ### Production verification follow-up — 2026-12-13
 

@@ -1,6 +1,6 @@
 # Pongy AI 0.29.5 — release verification
 
-Verification record updated: 2026-12-13. PR #62 merged as `458b90e7dde2ad57914e4cb0a8a36a686c285326`; latest required CI run `48954751846` passed all 8 jobs on PR HEAD `31a4167cb6c3fb90d4347e26287d2cab38f30719`. This report separates repository/CI evidence from checks that still require real devices or external accounts.
+Verification record updated: 2026-12-15. Historical release-integrity baseline: PR #62 merged as `458b90e7dde2ad57914e4cb0a8a36a686c285326`; CI run `48954751846` passed all 8 jobs on PR HEAD `31a4167cb6c3fb90d4347e26287d2cab38f30719`. The later production rollout and validation evidence for PR #70 is recorded below. This report separates repository/CI evidence from checks that still require real devices or external accounts.
 
 ## Version matrix
 
@@ -57,6 +57,13 @@ Verification record updated: 2026-12-13. PR #62 merged as `458b90e7dde2ad57914e4
 - Post-merge main CI run 49113096428 checked commit 2122fe590b7ffea534389013dd24a42df3a873e8 and completed successfully across all 8 required jobs: unit/integration, Chromium, Firefox, WebKit, files/syntax, deep browser isolation, secret/dependency audit and aggregate check.
 - Production remained healthy during post-merge checks: /healthz returned HTTP 200, /api/config reported version 0.29.5 with Google and GitHub sign-in enabled, and the served frontend asset still contained the guest Voice Mode allowlist.
 - OAuth verification remains scoped: the start route returned HTTP 302 with the configured callback and state; an invalid-state callback was rejected with OAUTH_STATE_INVALID without creating a session. A complete interactive user consent/token exchange was not performed.
+
+## Production rollout after PR #70 — 2026-12-15
+
+- PR #70 merged into `main` as `bd9dd52126562adc930514e533ee0933128d4819`; the required PR workflow run `49579680982` succeeded on HEAD `cfdc93f`: server unit/integration (1,230/1,230), Chromium, Firefox, WebKit, files/syntax and release manifest, secret/dependency audit, deep browser isolation and aggregate result.
+- Render deploy `dep-dcgm703tqb8s73b3hi30` built successfully and reached `live` for the merge commit. Build logs show `npm ci` added 260 packages and reported zero vulnerabilities. The server restored a previously verified encrypted SQLite snapshot (561,152 bytes), started successfully, and created a new verified snapshot after startup.
+- Production smoke after rollout: custom hostname and Render origin `/healthz` each returned HTTP 200 with `status: ok`; homepage returned HTTP 200 and declared app version 0.29.5. The versioned frontend JS and CSS assets returned HTTP 200 and contain the newly deployed model-catalogue styles/logic. Unauthenticated `GET /api/ai/models` returns HTTP 401, confirming the model catalogue is protected by authentication.
+- This smoke does not validate an authenticated user's live OpenRouter catalogue contents or a successful model completion. Real provider balance/quota, interactive GitHub OAuth, SMTP delivery and device-level voice/install checks remain separate. Snapshot startup restore is not the same as a disaster-recovery exercise into a separate scratch database.
 
 ## Not yet independently verified
 
