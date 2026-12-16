@@ -23,4 +23,34 @@ $('directSupportInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.sh
 
 $('directSupportBack').onclick=async()=>{conversationId=null;$('directSupportBack').hidden=true;$('directSupportSubhead').textContent='Все обращения';await loadList()};
 
+
+
+function bindSupportPanelDrag(){
+ const panel=$('directSupportPanel'),handle=panel?.querySelector('.direct-support-head');
+ if(!panel||!handle)return;
+ let drag=null;
+ const mobile=()=>window.matchMedia?window.matchMedia('(max-width:700px)').matches:window.innerWidth<=700;
+ function resetDock(){if(!mobile())return;['left','top','right','bottom','transform'].forEach(name=>panel.style.removeProperty(name));}
+ handle.style.cursor='grab';
+ handle.addEventListener('pointerdown',event=>{
+  if(mobile()||event.button!==0||event.target.closest('button,a,input,textarea,select'))return;
+  const rect=panel.getBoundingClientRect();
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top,width:rect.width,height:rect.height};
+  panel.style.position='fixed';panel.style.left=rect.left+'px';panel.style.top=rect.top+'px';panel.style.right='auto';panel.style.bottom='auto';panel.style.transform='none';
+  try{handle.setPointerCapture(event.pointerId)}catch{}
+  event.preventDefault();
+ });
+ handle.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const left=Math.max(8,Math.min(window.innerWidth-drag.width-8,drag.left+event.clientX-drag.x));
+  const top=Math.max(8,Math.min(window.innerHeight-drag.height-8,drag.top+event.clientY-drag.y));
+  panel.style.left=left+'px';panel.style.top=top+'px';
+ });
+ function endDrag(event){if(drag&&(!event||event.pointerId===drag.id)){try{if(handle.hasPointerCapture(drag.id))handle.releasePointerCapture(drag.id)}catch{}drag=null;}}
+ handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
+ window.addEventListener('resize',resetDock,{passive:true});window.addEventListener('orientationchange',resetDock,{passive:true});
+}
+bindSupportPanelDrag();
+window.PongySupport=Object.freeze({close:close});
+
 })();
