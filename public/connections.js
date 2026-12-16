@@ -443,7 +443,7 @@
       const data = await request("");
       if (token !== settingsEpoch || $("authScreen").classList.contains("show"))
         return;
-      rows(catalog, data.services, (s) => open(s.id));
+      rows(catalog, visibleServices(data.services), (s) => open(s.id));
       hint.textContent = "";
     } catch (e) {
       if (token === settingsEpoch) hint.textContent = message(e.message);

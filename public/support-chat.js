@@ -1,8 +1,8 @@
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),root=$('directSupport');if(!root)return;const launcher=$('directSupportLauncher'),topbarActions=document.querySelector('#topbar .tb-actions'),hideEye=$('hideSidebarBtn');function placeLauncher(){const mobile=window.matchMedia?window.matchMedia('(max-width:700px)').matches:window.innerWidth<=700;if(!launcher)return;if(mobile&&topbarActions){if(hideEye&&hideEye.parentElement===topbarActions)topbarActions.insertBefore(launcher,hideEye);else topbarActions.append(launcher)}else if(launcher.parentElement!==root)root.append(launcher)}placeLauncher();window.addEventListener('resize',placeLauncher,{passive:true});window.addEventListener('orientationchange',placeLauncher,{passive:true});
+const $=id=>document.getElementById(id),root=$('directSupport');if(!root)return;const launcher=$('directSupportLauncher'),topbarActions=document.querySelector('#topbar .tb-actions'),hideEye=$('hideSidebarBtn');function placeLauncher(){const mobile=window.matchMedia?window.matchMedia('(max-width:700px)').matches:window.innerWidth<=700;if(!launcher)return;if(hideEye){hideEye.hidden=mobile;hideEye.setAttribute('aria-hidden',String(mobile));hideEye.tabIndex=mobile?-1:0;}if(mobile&&topbarActions){if(launcher.parentElement!==topbarActions)topbarActions.insertBefore(launcher,hideEye&&hideEye.parentElement===topbarActions?hideEye:null);else if(hideEye&&hideEye.parentElement===topbarActions&&launcher.nextElementSibling!==hideEye)topbarActions.insertBefore(launcher,hideEye);}else if(launcher.parentElement!==root)root.append(launcher)}placeLauncher();window.addEventListener('resize',placeLauncher,{passive:true});window.addEventListener('orientationchange',placeLauncher,{passive:true});
 let mode='user',conversationId=null,reportId=null,developer=false,poll=null;
-function syncLauncher(){const user=window.PongyAppSession?.user?.();const hiddenScreen=!!(document.body.classList.contains('booting')||document.body.classList.contains('library-screen-open')||document.body.classList.contains('archive-mode')||$('authScreen')?.classList.contains('show')||$('workspaceModal')?.classList.contains('open')||document.querySelector('.overlay.open')||document.querySelector('dialog[open]')||window.PongyNotes?.active?.());const visible=!!user&&!user.guest&&!hiddenScreen;const button=$('directSupportLauncher');if(button)button.hidden=!visible;if(!visible)close()}
+function syncLauncher(){const user=window.PongyAppSession?.user?.();const nonChat=!!(document.body.classList.contains('booting')||document.body.classList.contains('library-screen-open')||document.body.classList.contains('archive-mode')||document.body.classList.contains('notes-active')||$('authScreen')?.classList.contains('show')||$('workspaceModal')?.classList.contains('open')||$('settingsModal')?.classList.contains('open')||$('subModal')?.classList.contains('open')||$('guideModal')?.classList.contains('open')||$('downloadAppModal')?.classList.contains('open')||$('supportModal')?.classList.contains('open')||$('ratingModal')?.classList.contains('open')||document.querySelector('.overlay.open')||document.querySelector('dialog[open]')||window.PongyNotes?.active?.());const visible=!!user&&!user.guest&&!nonChat;const button=$('directSupportLauncher');if(button)button.hidden=!visible;if(!visible)close()}
 window.addEventListener('pongy-session-ready',syncLauncher);window.addEventListener('pongy-session-ended',syncLauncher);window.addEventListener('pageshow',syncLauncher);syncLauncher();new MutationObserver(syncLauncher).observe(document.body,{attributes:true,attributeFilter:['class']});document.querySelectorAll('.overlay,#workspaceModal,dialog').forEach(panel=>new MutationObserver(syncLauncher).observe(panel,{attributes:true,attributeFilter:['class','aria-hidden','open']}));document.addEventListener('click',()=>Promise.resolve().then(syncLauncher),true);
 const api=async(path,options={})=>{const r=await fetch(path,{credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json',...(options.headers||{})},...options});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||('HTTP '+r.status));return data};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,34 +23,11 @@ $('directSupportInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.sh
 
 $('directSupportBack').onclick=async()=>{conversationId=null;$('directSupportBack').hidden=true;$('directSupportSubhead').textContent='Все обращения';await loadList()};
 
-
-
-function bindSupportPanelDrag(){
- const panel=$('directSupportPanel'),handle=panel?.querySelector('.direct-support-head');
- if(!panel||!handle)return;
- let drag=null;
- const mobile=()=>window.matchMedia?window.matchMedia('(max-width:700px)').matches:window.innerWidth<=700;
- function resetDock(){if(!mobile())return;['left','top','right','bottom','transform'].forEach(name=>panel.style.removeProperty(name));}
- handle.style.cursor='grab';
- handle.addEventListener('pointerdown',event=>{
-  if(mobile()||event.button!==0||event.target.closest('button,a,input,textarea,select'))return;
-  const rect=panel.getBoundingClientRect();
-  drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top,width:rect.width,height:rect.height};
-  panel.style.position='fixed';panel.style.left=rect.left+'px';panel.style.top=rect.top+'px';panel.style.right='auto';panel.style.bottom='auto';panel.style.transform='none';
-  try{handle.setPointerCapture(event.pointerId)}catch{}
-  event.preventDefault();
- });
- handle.addEventListener('pointermove',event=>{
-  if(!drag||event.pointerId!==drag.id)return;
-  const left=Math.max(8,Math.min(window.innerWidth-drag.width-8,drag.left+event.clientX-drag.x));
-  const top=Math.max(8,Math.min(window.innerHeight-drag.height-8,drag.top+event.clientY-drag.y));
-  panel.style.left=left+'px';panel.style.top=top+'px';
- });
- function endDrag(event){if(drag&&(!event||event.pointerId===drag.id)){try{if(handle.hasPointerCapture(drag.id))handle.releasePointerCapture(drag.id)}catch{}drag=null;}}
- handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
- window.addEventListener('resize',resetDock,{passive:true});window.addEventListener('orientationchange',resetDock,{passive:true});
+/* The panel is draggable from its header without stealing close/navigation clicks. */
+const supportPanel=$('directSupportPanel'),supportHead=supportPanel?.querySelector('.direct-support-head');let supportDrag=null;
+if(supportPanel&&supportHead){supportHead.style.cursor='grab';supportHead.style.touchAction='none';supportHead.addEventListener('pointerdown',event=>{if(event.button!==0||event.target.closest('button,a,input,textarea,select,[role=button]'))return;const rect=supportPanel.getBoundingClientRect();supportDrag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top,width:rect.width,height:rect.height};supportPanel.style.left=rect.left+'px';supportPanel.style.top=rect.top+'px';supportPanel.style.right='auto';supportPanel.style.bottom='auto';supportHead.setPointerCapture?.(event.pointerId);supportHead.style.cursor='grabbing';event.preventDefault();});
+ supportHead.addEventListener('pointermove',event=>{if(!supportDrag||event.pointerId!==supportDrag.pointerId)return;const maxLeft=Math.max(8,window.innerWidth-supportDrag.width-8),maxTop=Math.max(8,window.innerHeight-supportDrag.height-8),left=Math.max(8,Math.min(maxLeft,supportDrag.left+event.clientX-supportDrag.startX)),top=Math.max(8,Math.min(maxTop,supportDrag.top+event.clientY-supportDrag.startY));supportPanel.style.left=left+'px';supportPanel.style.top=top+'px';});
+ const endSupportDrag=event=>{if(!supportDrag||(event&&event.pointerId!==supportDrag.pointerId))return;try{supportHead.releasePointerCapture?.(supportDrag.pointerId)}catch{}supportDrag=null;supportHead.style.cursor='grab';};supportHead.addEventListener('pointerup',endSupportDrag);supportHead.addEventListener('pointercancel',endSupportDrag);window.addEventListener('blur',()=>endSupportDrag());window.addEventListener('resize',()=>{if(!supportPanel.hidden&&!supportDrag){const rect=supportPanel.getBoundingClientRect(),left=Math.max(8,Math.min(window.innerWidth-rect.width-8,rect.left)),top=Math.max(8,Math.min(window.innerHeight-rect.height-8,rect.top));supportPanel.style.left=left+'px';supportPanel.style.top=top+'px';}});
 }
-bindSupportPanelDrag();
-window.PongySupport=Object.freeze({close:close});
 
 })();

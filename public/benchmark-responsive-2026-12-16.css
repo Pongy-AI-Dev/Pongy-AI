@@ -25,3 +25,14 @@ main,.section,.leaderboard-layout,.leaderboard-main,.model-picker,.category-layo
 .model-reasoning-controls{display:flex;flex-wrap:wrap;gap:8px}.model-reasoning-controls label{max-width:100%}.model-reasoning-controls select{flex:1 1 130px}
 }
 @media(prefers-reduced-motion:reduce){.site-shell,.hero-visual,.score-chart{scroll-behavior:auto!important}}
+/* Keep the long metric table scrollable inside the leaderboard and clip decorative artwork. */
+html:has(.leaderboard-layout),body:has(.leaderboard-layout){width:100%;max-width:100%;overflow-x:clip}
+.site-shell:has(.leaderboard-layout){width:100%;max-width:1600px;min-width:0;overflow-x:clip;overflow-y:visible}
+@media(max-width:680px){
+ .site-shell:has(.leaderboard-layout) .hero{width:100%;max-width:100%;overflow:hidden}
+ .site-shell:has(.leaderboard-layout) .hero-visual{width:100%;max-width:100%;min-width:0;overflow:hidden;contain:paint;}
+ .site-shell:has(.leaderboard-layout) .leaderboard-layout{display:grid;grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0;max-width:100%;overflow:hidden}
+ .site-shell:has(.leaderboard-layout) .leaderboard-main{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow:hidden}
+ .site-shell:has(.leaderboard-layout) .comparison-table-wrap{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow-x:auto!important;overflow-y:hidden;overscroll-behavior-x:contain;}
+ .site-shell:has(.leaderboard-layout) .comparison-table{width:max-content;min-width:940px;max-width:none}
+}

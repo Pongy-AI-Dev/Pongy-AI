@@ -525,7 +525,7 @@
     var b = document.createElement("button");
     b.id = "notificationsBtn";
     b.type = "button";
-    b.className = "sidebar-head-action";
+    b.className = "sidebar-head-action tb-btn";
     b.setAttribute("aria-label", "Notifications");
     b.hidden = true;
     b.innerHTML = icons.bell;

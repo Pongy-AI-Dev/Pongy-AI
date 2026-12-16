@@ -66,7 +66,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
   await page.waitForFunction(()=>!localStorage.getItem('pongy_preferences_pending:persist@example.test'));
   const acknowledged=JSON.parse(runtime.db.prepare('SELECT json FROM preferences WHERE user_id=?').get(uid).json);
   check(acknowledged.memory===false,'pending preferences were not retried and saved by the server');
-  await page.locator('#logoutBtnSettings').click();await page.locator('#confirmYes').click();await page.locator('#authBtn').waitFor();
+  await settings(page,'account');await page.locator('#logoutBtnSettings').click();await page.locator('#confirmYes').click();await page.locator('#authBtn').waitFor();
   await page.locator('#authEmail').fill('other@example.test');await page.locator('#authPassword').fill('fixture-password');await page.locator('#authBtn').click();await page.waitForFunction(()=>!document.getElementById('userInput').disabled);
   await page.locator('#notificationsBtn').click();check(await page.locator('.notification-row').count()===0,'cached notifications leaked after switching accounts in the same browser');await settings(page,'interface');check(!(await page.locator('#betaFunctions').isChecked()),'cached beta checkbox leaked after switching accounts');
   check(errors.length===0,'browser errors: '+errors.join('; '));console.log('Preference and notification persistence UI assertions passed:',checks);

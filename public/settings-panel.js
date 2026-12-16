@@ -1648,6 +1648,19 @@
       choices,
       close,
     );
+    const restoreCheckFocus = () => {
+      const settings = $("settingsModal"),
+        mobile = window.matchMedia && window.matchMedia("(max-width:1024px)").matches,
+        target = settings?.classList.contains("open") ? open : mobile ? $("menuBtn") : $("settingsBtn");
+      if (target?.isConnected && !target.disabled && !target.hidden)
+        target.focus({ preventScroll: true });
+    };
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      dialog.close();
+      restoreCheckFocus();
+    });
+    dialog.addEventListener("close", restoreCheckFocus);
     document.body.append(dialog);
     for (const [id, r, e] of [
       ["disabled", "Остановить работу сайта", "Disable site"],
@@ -1917,6 +1930,7 @@
     const modal = $("settingsModal"),
       close = $("closeSettings"),
       previous = close.disabled;
+    if (!modal.classList.contains("open")) window.PongyModalManager?.open(modal);
     close.disabled = true;
     modal.dataset.scanning = "true";
     const guard = (e) => {
