@@ -27,11 +27,9 @@ test('message viewport and long answers fade at their clipped edges', () => {
   assert.match(css, /\.answer-body\.answer-collapsed::after/);
 });
 
-test('settings and subscription windows can stack as one related group', () => {
-  assert.match(index, /id="settingsModal" data-stack-group="settings"/);
-  assert.match(index, /id="subModal" data-stack-group="settings"/);
-  assert.match(app, /other\.dataset\.stackGroup===group/);
-  assert.match(app, /restorePanelLayer/);
+test('settings and subscription windows are mutually exclusive and the same panel toggles closed', () => {
+  assert.match(index, /id="settingsModal"/);assert.match(index, /id="subModal"/);assert.doesNotMatch(index,/data-stack-group/);
+  assert.match(app,/function closeOtherPanels\(except\)/);assert.match(app,/function openPanel\(el\)/);assert.match(app,/restorePanelLayer/);assert.match(app,/PongyModalManager/);
 });
 
 test('English and Russian are core languages and untranslated labels fall back to English', () => {

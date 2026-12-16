@@ -1,17 +1,32 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {isFreeId,zeroPriceModel,modelOrder,requestProfile,PAID_MODELS_ENABLED} from '../lib/model-policy.js';
+import {isFreeId,zeroPriceModel,modelOrder,requestProfile,PAID_MODELS_ENABLED,DEEPSEEK_1214_FREE_MODEL,MAX_PUBLIC_MODEL_CATALOG} from '../lib/model-policy.js';
 import {FreeAI} from '../lib/ai.js';import {quickConversation,CONVERSATION_PROMPT} from '../lib/conversation.js';
 import {createTools} from '../lib/tools.js';
 const main='meta/muse-ember-1.1:free';
-function ready(preferences=[],count=6){const ai=new FreeAI({openrouterKey:'fixture-key',modelPreferences:preferences,maxAiAttempts:count},async()=>{throw Error('No metadata fetch expected')});ai.expires=Date.now()+10000;ai.catalog=[...new Set([...modelOrder(),...modelOrder('coding')])].map(id=>({id,vision:!id.includes('laguna'),tools:true,reasoning:true,context:1000000}));return ai}
+function ready(preferences=[],count=6){const ai=new FreeAI({openrouterKey:'fixture-key',modelPreferences:preferences,maxAiAttempts:count},async()=>{throw Error('No metadata fetch expected')});ai.expires=Date.now()+10000;ai.catalog=[...new Set([...modelOrder(),...modelOrder('coding'),...modelOrder('complex'),...modelOrder('general',true)])].map(id=>({id,vision:true,tools:true,reasoning:true,context:1000000}));return ai}
 test('free identity and every live pricing dimension must be explicitly zero',()=>{
  assert(isFreeId(main));assert(isFreeId('openrouter/free'));assert(!isFreeId('openrouter/auto'));assert(!PAID_MODELS_ENABLED);
- const row={id:main,pricing:{prompt:'0',completion:'0'}};assert(zeroPriceModel(row));
+ const row={id:main,pricing:{prompt:'0',completion:'0'}};assert(zeroPriceModel(row));assert(isFreeId(DEEPSEEK_1214_FREE_MODEL));assert(zeroPriceModel({...row,id:DEEPSEEK_1214_FREE_MODEL}));
  for(const row2 of [{...row,id:'paid/model'},{...row,pricing:{prompt:'0'}},{...row,pricing:{prompt:null,completion:'0'}},{...row,pricing:{prompt:'',completion:'0'}},{...row,pricing:{prompt:'0',completion:'0',image:'0.01'}},{...row,pricing:{prompt:'0',completion:'0',internal_reasoning:'1'}},{...row,pricing:{prompt:'0',completion:'0',web_search:null}},{...row,pricing:{prompt:'0',completion:'0',request:'unknown'}},{...row,id:'vendor/content-safety:free'}])assert(!zeroPriceModel(row2),JSON.stringify(row2));
 });
 test('balanced, programming and mathematics route only to eligible free catalogue entries',async()=>{
- const ai=ready();assert.equal((await ai.models(null))[0],main);assert.equal((await ai.models(null,false,100,true,'coding'))[0],'z-ai/glm-5.3:free');assert.equal((await ai.models(null,true,100,true,'coding'))[0],'nvidia/nemotron-3.5-super-vl:free');
- assert.equal(modelOrder('complex')[1],'z-ai/glm-5.3:free');assert.equal(requestProfile([{role:'user',content:'Реши задачу по геометрии'}]),'complex');assert.equal(requestProfile([{role:'user',content:'Поч?'}],'coding'),'coding');assert.equal(requestProfile([{role:'user',content:'Напиши Python код'}]),'coding');
+ const ai=ready();assert.equal((await ai.models(null))[0],DEEPSEEK_1214_FREE_MODEL);assert.equal((await ai.models(null,false,100,true,'coding'))[0],DEEPSEEK_1214_FREE_MODEL);assert.equal((await ai.models(null,true,100,true,'coding'))[0],DEEPSEEK_1214_FREE_MODEL);
+ assert.equal(modelOrder('complex')[2],'z-ai/glm-5.3:free');assert.equal(requestProfile([{role:'user',content:'Реши задачу по геометрии'}]),'complex');assert.equal(requestProfile([{role:'user',content:'Поч?'}],'coding'),'coding');assert.equal(requestProfile([{role:'user',content:'Напиши Python код'}]),'coding');
+});
+test('DeepSeek 1214 is ranked for all profiles and the expanded catalogue stays bounded',async()=>{
+ assert.equal(MAX_PUBLIC_MODEL_CATALOG,512);
+ assert.equal(modelOrder()[0],DEEPSEEK_1214_FREE_MODEL);
+ assert.equal(modelOrder('coding')[0],DEEPSEEK_1214_FREE_MODEL);
+ assert.equal(modelOrder('complex')[0],DEEPSEEK_1214_FREE_MODEL);
+ assert.equal(modelOrder('general',true)[0],DEEPSEEK_1214_FREE_MODEL);
+ const ai=ready([],64);
+ assert.equal((await ai.models(null,false,100,false,'general','reasoning'))[0],DEEPSEEK_1214_FREE_MODEL);
+ assert.equal((await ai.models(null,true,100,false,'general','vision'))[0],DEEPSEEK_1214_FREE_MODEL);
+ ai.catalog=[{id:DEEPSEEK_1214_FREE_MODEL,name:'DeepSeek V4.1 Flash 1214',context:1048576,vision:true,tools:true,reasoning:true},...Array.from({length:520},(_,i)=>({id:'fixture/model-'+i+':free',name:'Fixture '+i,context:32000,vision:false,tools:true,reasoning:false}))];
+ const catalog=await ai.publicModelCatalog(null);
+ assert.equal(catalog.models.length,MAX_PUBLIC_MODEL_CATALOG);
+ assert.equal(catalog.models[0].id,DEEPSEEK_1214_FREE_MODEL);
+ assert(catalog.models.some(model=>model.id===DEEPSEEK_1214_FREE_MODEL&&model.free===true));
 });
 test('expanded free pool caps at sixteen unique candidates; free router stays reachable; cooldowns are respected',async()=>{
  const ai=ready([],16);ai.catalog.push(...Array.from({length:12},(_,i)=>({id:'extra-'+i+':free',context:100000})));const first=await ai.models(null);assert.equal(first.length,16);assert.equal(new Set(first).size,16);assert.equal(first.at(-1),'openrouter/free');assert(first.every(isFreeId));

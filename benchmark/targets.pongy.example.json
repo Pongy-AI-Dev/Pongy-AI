@@ -1,7 +1,7 @@
 [
   {
-    "id": "pongy-2-1-5-pro",
-    "label": "Pongy 2.1.5 Pro",
+    "id": "pongy-2-1-5-photon",
+    "label": "Pongy 2.1.5 Photon",
     "model": "extra",
     "baseUrl": "https://pongy-ai.devs.surf/v1",
     "apiKeyEnv": "PONGY_BENCH_API_KEY",
@@ -14,8 +14,8 @@
     "supportsImages": false
   },
   {
-    "id": "pongy-2-1-flash",
-    "label": "Pongy 2.1 Flash",
+    "id": "pongy-2-1-flux",
+    "label": "Pongy 2.1 Flux",
     "model": "flash",
     "baseUrl": "https://pongy-ai.devs.surf/v1",
     "apiKeyEnv": "PONGY_BENCH_API_KEY",
@@ -28,8 +28,8 @@
     "supportsImages": false
   },
   {
-    "id": "pongy-2-free",
-    "label": "Pongy 2 Free",
+    "id": "pongy-2-lattice",
+    "label": "Pongy 2 Lattice",
     "model": "standard",
     "baseUrl": "https://pongy-ai.devs.surf/v1",
     "apiKeyEnv": "PONGY_BENCH_API_KEY",
@@ -42,8 +42,8 @@
     "supportsImages": false
   },
   {
-    "id": "pongy-1-9-free-legacy",
-    "label": "Pongy 1.9 Free (legacy)",
+    "id": "pongy-1-9-boson-legacy",
+    "label": "Pongy 1.9 Boson (legacy)",
     "model": "low",
     "baseUrl": "https://pongy-ai.devs.surf/v1",
     "apiKeyEnv": "PONGY_BENCH_API_KEY",

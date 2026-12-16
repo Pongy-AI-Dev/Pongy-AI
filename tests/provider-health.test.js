@@ -92,7 +92,7 @@ test('health CLI validates safe bounded options',()=>{
 const pongyTargets=JSON.parse(fs.readFileSync(new URL('../benchmark/targets.pongy.example.json',import.meta.url),'utf8'));
 test('Pongy provider health covers all four selectable model tiers through direct API calls',async()=>{
  assert.deepEqual(pongyTargets.map(target=>target.model),['extra','flash','standard','low']);
- assert.deepEqual(pongyTargets.map(target=>target.id),['pongy-2-1-5-pro','pongy-2-1-flash','pongy-2-free','pongy-1-9-free-legacy']);
+ assert.deepEqual(pongyTargets.map(target=>target.id),['pongy-2-1-5-photon','pongy-2-1-flux','pongy-2-lattice','pongy-1-9-boson-legacy']);
  const calls=[];
  const report=await runHealthChecks(pongyTargets,{env:{PONGY_BENCH_API_KEY:'fixture-pongy-key'},delayMs:0,fetchImpl:async(url,options)=>{
   const body=JSON.parse(options.body);calls.push({url,model:body.model});
@@ -104,6 +104,6 @@ test('Pongy provider health covers all four selectable model tiers through direc
  assert(calls.every(row=>row.url==='https://pongy-ai.devs.surf/v1/chat/completions'));
  assert.equal(report.counts.ok,3);
  assert.equal(report.counts.plan_restricted,1);
- assert.equal(report.results.find(row=>row.id==='pongy-2-1-5-pro').status,'plan_restricted');
+ assert.equal(report.results.find(row=>row.id==='pongy-2-1-5-photon').status,'plan_restricted');
  assert.equal(JSON.stringify(report).includes('fixture-pongy-key'),false);
 });

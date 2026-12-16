@@ -1,51 +1,48 @@
 # AI model selection and routing
 
-This note describes the model picker and routing profiles added to Pongy AI 0.29.5 in PR #70.
+The model picker uses branded Pongy profile names. These are selection tiers, not claims that a single fixed upstream model or vendor is used for every request.
 
-## Built-in profiles
+## User-facing models
 
-The chat model picker exposes several profiles:
+- **Pongy 1.9 Boson** — legacy compatibility profile.
+- **Pongy 2 Lattice** — default general-purpose free profile.
+- **Pongy 2.1 Flux** — faster-response profile that favors compatible lightweight candidates.
+- **Pongy 2.1.5 Photon** — Plus-gated profile.
+- **Pongy 2.2 Plasmon** — developer-only profile. It is visible to every signed-in user, but is unavailable and cannot be selected by non-developers.
+- **Pongy 2.3** — announced as coming soon; it is a disabled placeholder and cannot route requests.
 
-- **Pongy 2 Free** — general automatic routing.
-- **Pongy 2.1 Flash** — favors smaller or faster free candidates.
-- **Pongy Reasoning** — favors candidates whose provider metadata advertises reasoning support and that fit complex tasks.
-- **Pongy Code** — prioritizes programming-capable candidates and applies the larger bounded coding response budget.
-- **Pongy Vision** — requires advertised image input support when the request contains images.
-- **Pongy 2.1.5 Pro** — Plus-gated profile; it does not bypass the free-provider policy.
-- **Pongy 1.9 Free** — legacy compatibility profile.
+Access to Plasmon is enforced by the authenticated server-side developer allowlist, not by the browser's disabled state. The API key is never returned by /api/config, /api/ai/models, or any client response.
 
-These are routing profiles, not promises that every profile maps to one fixed model or vendor. The selected profile ranks compatible candidates. The independent reasoning-level control is stored per profile.
+## Pongy 2.2 Plasmon API setup
 
-## Live free-model catalogue
+Plasmon is connected to Tooken Club through its HTTPS OpenAI-compatible API. The defaults are already set in Pongy:
 
-Signed-in users can expand **More free models** in the picker. The server retrieves OpenRouter model metadata and returns at most 64 entries that the provider currently marks as free and text-compatible.
+| Setting | Value |
+| --- | --- |
+| API root | `https://tooken.club/v1` |
+| Public model ID | `gpt-6.3-astra` |
+| Chat endpoint | `POST /chat/completions` |
+| API key | Render variable `PONGY_22_PLASMON_API_KEY` |
+| Optional timeout override | `PONGY_22_PLASMON_TIMEOUT_MS` (10 seconds by default; clamped to 3–30 seconds) |
 
-Displayed metadata is limited to public model information: provider model ID, display name, short description, context size, advertised reasoning/vision/tool support, and a coarse local availability state. API keys and provider credentials are never sent to the browser.
+Only the API key must be added to Render to activate this integration. The base URL and model ID can still be overridden with `PONGY_22_PLASMON_BASE_URL` and `PONGY_22_PLASMON_MODEL` if Tooken changes its public API contract. Never place the API key in browser code, repository files, logs, or chat messages.
 
-The catalogue is dynamic. Provider metadata and pricing can change without notice; a zero-price listing is not a guarantee of uptime, quota, latency, or future free access. A model marked “not tested” has not necessarily completed a successful request from this service.
+Tooken Club bills requests according to actual model usage. Plasmon is therefore not counted as a free model. When its bounded first attempt fails, Pongy can move to eligible free fallback models; it does not silently retry through another paid provider.
+
+## Plasmon-first failover
+
+When a verified developer selects Plasmon, the server attempts the configured Plasmon API first. Its initial-response budget is short. Network failures, timeouts, upstream errors, an empty/incomplete response, or a provider refusal without any emitted answer mark that route as unsuccessful and move to the next eligible candidate.
+
+The fallback pool is selected for the actual task (general, coding, reasoning, or vision constraints) from compatible free routes. It does not silently fall back to the separately billable direct DeepSeek API. Fallback candidates are tried in ranked order, with up to eight total attempts for a Plasmon request and a shorter first-token budget for fallback models. Once a response has begun, Pongy preserves the partial answer rather than replaying the prompt and risking duplicated side effects.
+
+A provider-wide credential or shared-quota failure cools down that provider so Pongy does not waste time retrying every model behind the same failed key/pool. A refusal by one model alone does not terminate the request while another eligible route remains.
+
+## Free model catalogue
+
+Signed-in users can expand the live free-model catalogue. The server returns public provider metadata only: model ID, display name, short description, context size, advertised reasoning/vision/tool support, and coarse local availability. API keys and private provider settings are never sent to the browser.
+
+The catalogue is dynamic. Provider metadata and pricing can change; a zero-price listing is not a guarantee of uptime, quota, latency, or future free access. A model marked “not tested” has not necessarily completed a successful request from this service.
 
 ## Selecting a concrete model
 
-A concrete model choice is saved as an account preference and mirrored into the local history settings/backup. The browser sends the model ID as a preference, not as executable configuration.
-
-Before using it, the server checks the current eligible free catalogue and request requirements:
-- image requests need image-input support;
-- tool calls exclude models explicitly marked as not supporting function tools;
-- minimum context and per-model cooldowns are respected;
-- only IDs present in the current free catalogue may be preferred.
-
-If the choice is missing, paid, in cooldown, incompatible, or unavailable, the request returns to the automatic free routing path. The app should show that the pinned choice is unavailable rather than imply that the pinned model handled the request. Switching to another model cannot bypass a shared provider quota.
-
-## Troubleshooting
-
-If the catalogue does not load, use a built-in automatic profile. The catalogue requires an authenticated session and a configured, currently available OpenRouter provider. Guest sessions do not expose the per-model catalogue.
-
-If a selected model stops being free or is removed by the provider, its ID remains a saved preference until changed, but the server will not dispatch it outside the eligible free catalogue. Select another model or clear the preference by choosing one of the built-in Pongy profiles.
-
-A provider throttle or shared quota may still prevent completion even when a model appears in the catalogue. The status field is informational and is not a real-time guarantee.
-
-## API and security boundary
-
-The signed-in read-only route `GET /api/ai/models` returns the public catalogue with `Cache-Control: no-store`. `PUT /api/preferences` stores only allowlisted model IDs and reasoning-level settings. Every chat request is independently validated on the server; browser state is not trusted as authorization or provider configuration.
-
-The route does not expose a user key, service key, Firebase token, raw provider error, or arbitrary endpoint. The catalogue is advisory; the model selection, compatibility filters, quotas and provider fallback are enforced by the server.
+A concrete catalogue choice is saved as an account preference and revalidated by the server before dispatch. Image requests require advertised image-input support; tool requests exclude models explicitly marked as not supporting function tools. If a preference becomes unavailable or incompatible, Pongy returns to the eligible automatic route.

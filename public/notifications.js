@@ -391,6 +391,7 @@
     f.style.top = Math.max(8, Math.min(innerHeight - 300, r.bottom + 6)) + "px";
   }
   function close() {
+    if (!opened) return;
     ++viewEpoch;
     clearTimeout(readTimer);
     opened = false;
@@ -403,7 +404,9 @@
     if (lastFocus?.isConnected) lastFocus.focus();
   }
   async function open() {
-    if (!ctx.ready() || opened) return;
+    if (!ctx.ready()) return;
+    if (opened) { close(); return; }
+    root.PongyModalManager?.closeAll($("notificationsModal"));
     ++viewEpoch;
     lastFocus = document.activeElement;
     opened = true;
@@ -522,7 +525,8 @@
     var b = document.createElement("button");
     b.id = "notificationsBtn";
     b.type = "button";
-    b.className = "tb-btn";
+    b.className = "sidebar-head-action";
+    b.setAttribute("aria-label", "Notifications");
     b.hidden = true;
     b.innerHTML = icons.bell;
     b.onclick = () => (opened ? close() : open());
@@ -670,6 +674,7 @@
     labels,
     poll,
     reset,
+    close,
     sync() {
       if (ctx) {
         $("notificationsBtn").hidden = !ctx.ready();

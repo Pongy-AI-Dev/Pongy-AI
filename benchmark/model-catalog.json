@@ -1,6 +1,7 @@
 {
   "version": "1.1.0",
   "verifiedAt": "2026-11-29",
+  "lastUpdatedAt": "2026-12-15",
   "note": "Исторические и актуальные семейства отделены по официальному жизненному циклу провайдера. Официальная документация поставщика — первичный источник для model ID, API-доступности и статуса. Внешние benchmark-наблюдения не определяют API-доступность и не копируются в результаты Pongy. Записи catalogue_only не участвуют в live-запусках; неизвестные reasoning/API-параметры не додумываются.",
   "sources": [
     {
@@ -62,6 +63,16 @@
       "name": "Google IFEval dataset card",
       "url": "https://huggingface.co/datasets/google/IFEval",
       "scope": "registered instruction-following suite; official evaluator adapter pending"
+    },
+    {
+      "name": "OpenRouter — DeepSeek V4.1 Flash 1214 Free",
+      "url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214:free",
+      "scope": "Exact OpenRouter free-route ID, zero prompt/completion pricing and provider rate-limit information"
+    },
+    {
+      "name": "DeepSeek — V4.1 Flash 1214 update",
+      "url": "https://api-docs.deepseek.com/updates/",
+      "scope": "Direct API alias deepseek-flash updated to 1214 on 2026-12-14"
     }
   ],
   "models": [
@@ -1019,7 +1030,58 @@
       "supportsImages": false,
       "executionStatus": "catalogue_only",
       "source": "https://api-docs.deepseek.com/quick_start/pricing/",
-      "note": "API alias deepseek-flash; версия 1017. Thinking mode и effort должны быть закреплены отдельно."
+      "note": "Historical 1017 profile retained for reference only. Since 2026-12-14, DeepSeek routes deepseek-flash to V4.1 Flash 1214."
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "org": "DeepSeek",
+      "family": "DeepSeek",
+      "variant": "V4.1 Flash 1214",
+      "modelVersion": "deepseek-flash",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "native thinking",
+        "summary": "Thinking off/on; no separate effort scale confirmed",
+        "levels": [],
+        "default": null,
+        "apiParameter": "thinking.type",
+        "apiLevels": [
+          "disabled",
+          "enabled"
+        ],
+        "apiStatus": "Official API documents thinking modes; runtime adapter verification remains separate."
+      },
+      "apiAvailability": "active; direct API alias deepseek-flash updated 2026-12-14; billable",
+      "protocol": null,
+      "supportsImages": true,
+      "executionStatus": "catalogue_only",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "note": "Direct DeepSeek API route. Do not label it free. No successful live completion or Pongy Benchmark score is claimed."
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214-openrouter-free",
+      "name": "DeepSeek V4.1 Flash 1214 (OpenRouter Free)",
+      "org": "DeepSeek via OpenRouter",
+      "family": "DeepSeek",
+      "variant": "V4.1 Flash 1214 · OpenRouter Free route",
+      "modelVersion": "deepseek/deepseek-v4.1-flash-1214:free",
+      "lifecycle": "active",
+      "reasoning": {
+        "mode": "provider metadata",
+        "summary": "No model-specific effort mapping independently verified",
+        "levels": [],
+        "default": null,
+        "apiParameter": null,
+        "apiLevels": [],
+        "apiStatus": "Catalogue-only; no effort selector is asserted."
+      },
+      "apiAvailability": "OpenRouter lists the :free route at zero prompt/completion price; provider rate limits apply",
+      "protocol": null,
+      "supportsImages": true,
+      "executionStatus": "catalogue_only",
+      "source": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214:free",
+      "note": "Exact OpenRouter free-route ID includes :free. This route is distinct from the billable direct DeepSeek API alias deepseek-flash. No Pongy Benchmark score is claimed."
     },
     {
       "id": "google-gemini-1.0",
@@ -2373,10 +2435,10 @@
     },
     {
       "id": "pongy-1.9-free",
-      "name": "Pongy 1.9 Free",
+      "name": "Pongy 1.9 Boson",
       "org": "Pongy AI",
       "family": "Pongy",
-      "variant": "1.9 Free",
+      "variant": "1.9 Boson",
       "modelVersion": null,
       "lifecycle": "retired",
       "reasoning": {
@@ -2397,10 +2459,10 @@
     },
     {
       "id": "pongy-2-free",
-      "name": "Pongy 2 Free",
+      "name": "Pongy 2 Lattice",
       "org": "Pongy AI",
       "family": "Pongy",
-      "variant": "2 Free",
+      "variant": "2 Lattice",
       "modelVersion": null,
       "lifecycle": "legacy",
       "reasoning": {
@@ -2421,10 +2483,10 @@
     },
     {
       "id": "pongy-2.1-flash",
-      "name": "Pongy 2.1 Flash",
+      "name": "Pongy 2.1 Flux",
       "org": "Pongy AI",
       "family": "Pongy",
-      "variant": "2.1 Flash",
+      "variant": "2.1 Flux",
       "modelVersion": null,
       "lifecycle": "legacy",
       "reasoning": {
@@ -2445,10 +2507,10 @@
     },
     {
       "id": "pongy-2.1.5-pro",
-      "name": "Pongy 2.1.5 Pro",
+      "name": "Pongy 2.1.5 Photon",
       "org": "Pongy AI",
       "family": "Pongy",
-      "variant": "2.1.5 Pro",
+      "variant": "2.1.5 Photon",
       "modelVersion": null,
       "lifecycle": "legacy",
       "reasoning": {
