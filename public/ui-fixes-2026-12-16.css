@@ -201,3 +201,25 @@ body.library-screen-open.preview-open #libraryPage{pointer-events:none}
 body.library-screen-open.preview-open #libraryPage .library-screen-header{pointer-events:none}
 body.library-screen-open.preview-open #main{pointer-events:none}
 body.library-screen-open.preview-open #workspacePreview{pointer-events:auto!important}
+
+
+/* Final compact-toolbar geometry, stronger accent treatment and consistent icon motion. */
+@media(max-width:700px){
+ #topbar .tb-actions>#downloadAppTop{flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border))!important;border-radius:12px!important;background:color-mix(in srgb,var(--accent) 14%,var(--bg2))!important;color:var(--accent)!important;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 13%,transparent)!important}
+ #topbar .tb-actions>#downloadAppTop svg{width:21px!important;height:21px!important}
+ #topbar .tb-actions>#directSupportLauncher{flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border))!important;border-radius:12px!important;background:color-mix(in srgb,var(--accent) 12%,var(--bg2))!important;color:var(--accent)!important;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 12%,transparent)!important}
+ #topbar .tb-actions>#directSupportLauncher svg{width:21px!important;height:21px!important}
+}
+#directSupportPanel .direct-support-head{cursor:grab;user-select:none;-webkit-user-select:none}
+#directSupportPanel .direct-support-head:active{cursor:grabbing}
+#settingsModal .local-history-card>summary{position:relative;list-style:none;cursor:pointer;padding-right:28px}
+#settingsModal .local-history-card>summary::-webkit-details-marker{display:none}
+#settingsModal .local-history-card>summary::after{content:"";position:absolute;right:2px;top:50%;width:16px;height:16px;transform:translateY(-50%);background:var(--fg2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .22s ease}
+#settingsModal .local-history-card[open]>summary::after{transform:translateY(-50%) rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){
+ :where(button,a,[role=button],.library-file-card,.library-category-tab,.direct-support-panel,.modal-box,.chat-item,.settings-nav-item){transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .24s ease,transform .24s cubic-bezier(.2,.8,.2,1)}
+ :where(button,a,[role=button]):not(:disabled):active{transform:scale(.975)}
+ :where(.sb-btn,.sb-section-title,.settings-nav-item,.icon-btn,.tb-btn,.chat-act,.msg-act,.mode-btn,.connection-add,.download-primary) svg{transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+ :where(.sb-btn,.sb-section-title,.settings-nav-item,.icon-btn,.tb-btn,.chat-act,.msg-act,.mode-btn,.connection-add,.download-primary):hover svg{transform:translateY(-1px) scale(1.035)}
+}
+@media(prefers-reduced-motion:reduce){#settingsModal .local-history-card>summary::after{transition:none!important}}
