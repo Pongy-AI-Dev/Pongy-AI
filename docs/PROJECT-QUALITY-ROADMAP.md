@@ -267,3 +267,23 @@
 - Windows MSI and PongX builds completed. The Windows MSI is unsigned because no trusted signing certificate is configured; PR #61 is explicitly on HOLD and must not be merged or published until an Authenticode signature is added and verified. Android's existing signed APK passed certificate, package ID, version and checksum validation; new APK signing secrets are not configured. No GitHub Release was created and Pongy app version remains 0.29.5.
 - Remaining user/device validation: complete an actual GitHub OAuth sign-in in the user's browser; make a deliberate low-cost Fish Audio TTS/STT provider request with a real signed-in account; exercise Smart PC native actions in its separate Windows app with the consent prompt; test installs/updates on the user's actual Windows and Android devices. Automated unit/UI coverage is not a substitute for these physical-device checks.
 - Remaining external/security work: obtain a trusted Windows code-signing certificate and original Android signing secrets if future APK signing is required; run a separate two-instance Redis counter consistency/failure drill before scaling; establish a production latency/request baseline when Render exposes those metric series or use an external monitor; commission an independent security audit; customer-managed WAF/custom DNS controls require access from the DNS/CDN account owner.
+
+## Verified implementation addendum — 2026-12-17
+
+The following work is implemented in the current PR working tree and has targeted automated coverage. It is not a production deployment.
+
+- [x] Guest session hardening: 24-hour session lifetime; per-IP daily start and message limits; the existing ten-message per-session cap remains. Cross-instance quota consistency still depends on the configured shared Redis backend and requires a separate multi-instance drill.
+- [x] Personal API key storage: removed the reversible browser-side XOR/Base64 copy; old pongy_api_key localStorage entries are purged; validated credentials remain in the server AES-GCM vault and are not returned to browser state. A saved key can be reused for model discovery only with its original provider.
+- [x] Chat sharing: owner-scoped links with 32-byte random bearer tokens (only SHA-256 hashes persisted), selectable text messages, explicit expiry, revocation, noindex/no-store headers and a restrictive public-page CSP. Attachments, message metadata and unselected messages are excluded.
+- [x] Chat export: real DOCX/PPTX generation plus Markdown, TXT, print-to-PDF and PNG. The Share flow also supports copy, system sharing, email/messengers and saving the selected transcript to Notes.
+- [x] Trustindex integration scaffold: optional TRUSTINDEX_WIDGET_ID, validated public ID, opt-in loader on /reviews, CSP allowlist limited to Trustindex, and privacy disclosure. The real widget remains inactive until the site owner supplies a widget ID from their Trustindex account.
+- [x] Pongy Focus regression coverage: unit, Chromium background-worker/tab-activation and ZIP download/localization/mobile-layout suites passed. The extension stays disabled by default and has no microphone or all-sites/all-tabs permissions.
+
+Targeted verification completed on 2026-12-17:
+- Server tests: 10 passed across guest limits, API vault, share links and Trustindex configuration/routes.
+- Browser tests: Share 26; Trustindex 12; API settings 55; API persistence 21; motion 29; auth/palette 22; branding/CSP 15; application/workspace 14.
+- Focus: 5 unit tests, 9 real Chromium extension assertions, 16 ZIP/download/localization/layout assertions.
+- Legal page suite: 1 passed.
+- git diff --check: clean before this addendum.
+
+Still outstanding and deliberately not marked complete: physical Windows/Android install and microphone sessions, interactive GitHub OAuth sign-in, Smart PC native end-to-end actions, independent security audit, production Trustindex widget ID, multi-instance Redis consistency/load drill, and signed Windows installer release gate.

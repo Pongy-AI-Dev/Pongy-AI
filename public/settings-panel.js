@@ -8,8 +8,6 @@
     account = "",
     statusTimer,
     lastRefresh = 0,
-    restoreBusy = false,
-    autoRestored = 0,
     refreshApiKeyStatus = () => {},
     refreshMcpStatus = () => {};
   const translated = new Map();
@@ -46,7 +44,7 @@
     if (cls) n.className = cls;
     return n;
   }
-  // Browser autofill is account-scoped obfuscation, not encryption. Requests use HTTPS; server storage uses AES-GCM.
+  // API credentials are stored only in the server-side AES-GCM vault.
   function apiAccount() {
     try {
       return String(ctx?.user()?.email || "").toLowerCase();
@@ -54,48 +52,17 @@
       return "";
     }
   }
-  function apiSalt() {
+  function purgeLegacyApiKeys() {
     try {
-      return localStorage.getItem("pongy_device_id") || "pongy";
-    } catch (e) {
-      return "pongy";
-    }
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("pongy_api_key:")) localStorage.removeItem(key);
+      }
+    } catch (e) {}
   }
-  function apiEncode(value) {
-    const source = String(value || ""),
-      salt = apiSalt() + "|" + apiAccount();
-    let mixed = "";
-    for (let i = 0; i < source.length; i++)
-      mixed += String.fromCharCode(
-        source.charCodeAt(i) ^ salt.charCodeAt(i % salt.length),
-      );
-    try {
-      const bytes = new TextEncoder().encode(mixed);
-      let binary = "";
-      bytes.forEach((b) => {
-        binary += String.fromCharCode(b);
-      });
-      return btoa(binary);
-    } catch (e) {
-      return "";
-    }
-  }
-  function apiDecode(value) {
-    try {
-      const binary = atob(String(value || "")),
-        bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0)),
-        mixed = new TextDecoder().decode(bytes),
-        salt = apiSalt() + "|" + apiAccount();
-      let out = "";
-      for (let i = 0; i < mixed.length; i++)
-        out += String.fromCharCode(
-          mixed.charCodeAt(i) ^ salt.charCodeAt(i % salt.length),
-        );
-      return out;
-    } catch (e) {
-      return "";
-    }
-  }
+  // Existing browser copies used reversible XOR/Base64 obfuscation, not encryption.
+  // Remove them on startup; API credentials now live only in the server's AES-GCM store.
+  purgeLegacyApiKeys();
   function apiLocal(suffix, value) {
     const account = apiAccount();
     if (!account) return null;
@@ -110,15 +77,6 @@
         );
     } catch (e) {}
     return null;
-  }
-  function readStoredKey() {
-    const raw = apiLocal("key");
-    return raw ? apiDecode(raw) : "";
-  }
-  function writeStoredKey(value) {
-    if (!apiAccount()) return;
-    if (value) apiLocal("key", apiEncode(value));
-    else apiLocal("key", null);
   }
   function readApiMeta() {
     try {
@@ -153,8 +111,8 @@
     const status = $("personalApiStatus");
     if (status)
       status.textContent = tr(
-        "Черновик сохранён на устройстве. Для применения нажмите «Проверить и подключить».",
-        "Draft saved on this device. Select Validate & connect to apply it.",
+        "Параметры черновика сохранены на этом устройстве. Сам API-ключ не сохраняется: после перезагрузки его нужно будет ввести повторно.",
+        "Draft settings are saved on this device. The API key is not stored here and must be re-entered after a reload.",
       );
   }
   function clearApiModels() {
@@ -170,71 +128,6 @@
     if (load) load.disabled = false;
   }
 
-  // After a re-login the activation restores itself: the browser still holds the key, provider
-  // and model, so the same validated connect request is repeated once without the user noticing.
-  async function autoRestoreConnection(accountId) {
-    // Retries are throttled: a redeploy that loses server data must not permanently drop the personal API.
-    if (apiDirty || restoreBusy || Date.now() - autoRestored < 300000) return;
-    autoRestored = Date.now();
-    const key = readStoredKey(),
-      meta = readApiMeta();
-    if (
-      !key ||
-      !meta ||
-      meta.draft === true ||
-      typeof meta.provider !== "string" ||
-      typeof meta.model !== "string" ||
-      !meta.model ||
-      !readConsent()
-    )
-      return;
-    restoreBusy = true;
-    const token = epoch,
-      revision = apiRevision,
-      output = $("personalApiStatus");
-    try {
-      output.textContent = tr(
-        "Восстанавливаю подключение личного API…",
-        "Restoring the personal API connection…",
-      );
-      const provider = $("personalApiProvider");
-      if (
-        provider &&
-        [...provider.options].some((o) => o.value === meta.provider)
-      )
-        provider.value = meta.provider;
-      if (Array.isArray(meta.models) && meta.models.length)
-        fillModels(meta.models, meta.model);
-      const v = await ctx.api("/api/user-api", {
-        method: "PUT",
-        body: {
-          provider: meta.provider,
-          model: meta.model,
-          key,
-          consent: true,
-        },
-      });
-      if (token !== epoch || revision !== apiRevision) return;
-      showApi(v);
-      await usage();
-      if (v.connected)
-        ctx.notify(
-          tr(
-            "Подключение личного API восстановлено",
-            "Personal API connection restored",
-          ),
-        );
-    } catch (e) {
-      if (token === epoch && revision === apiRevision)
-        output.textContent =
-          tr(
-            "Не удалось восстановить подключение личного API: ",
-            "Could not restore the personal API connection: ",
-          ) + e.message;
-    } finally {
-      restoreBusy = false;
-    }
-  }
   function hideApiKey() {
     clearTimeout(apiRevealTimer);
     apiRevealTimer = 0;
@@ -268,9 +161,6 @@
       eye.title = label;
     }
     apiRevealTimer = setTimeout(hideApiKey, 3000);
-  }
-  function storedKeyForField() {
-    return readStoredKey();
   }
   function fillModels(items, selected) {
     const model = $("personalApiModel"),
@@ -963,7 +853,7 @@
         fillModels(saved.models, saved.model);
       else {
         key.value = "";
-        writeStoredKey("");
+        lastKeyValue = "";
         writeConsent(false);
         $("personalApiConsent").checked = false;
         writeApiMeta({ provider: provider.value, model: "", models: [] });
@@ -971,9 +861,11 @@
       dirtyApi();
       hideApiKey();
     };
+    let lastKeyValue = "";
     key.addEventListener("input", () => {
-      if (readStoredKey() === key.value.trim()) return;
-      writeStoredKey(key.value.trim());
+      const normalized = key.value.trim();
+      if (normalized === lastKeyValue) return;
+      lastKeyValue = normalized;
       clearApiModels();
       writeApiMeta({
         ...readApiMeta(),
@@ -983,11 +875,10 @@
       });
       dirtyApi();
     });
-    key.addEventListener("change", () => writeStoredKey(key.value.trim()));
     const keyHint = paragraph(
       p,
-      "Используйте API-ключ из кабинета выбранного сервиса. Ключ не включается в URL; на сервере он хранится зашифрованным, а копия для автозаполнения остаётся только в этом браузере.",
-      "Use an API key from the selected provider dashboard. The key is never put in a URL; the server stores it encrypted and an autofill copy stays only in this browser.",
+      "Используйте API-ключ из кабинета выбранного сервиса. Ключ передаётся по HTTPS и хранится только на сервере в зашифрованном виде AES-GCM. В браузере он не сохраняется; после перезагрузки незавершённого черновика ключ потребуется ввести повторно.",
+      "Use an API key from the selected provider dashboard. The key is sent over HTTPS and stored only on the server using AES-GCM encryption. It is never saved in the browser; after a reload, an unsubmitted draft requires the key to be entered again.",
     );
     keyHint.id = "personalApiKeyHint";
     const consent = node("label", undefined, "memory-setting"),
@@ -1026,7 +917,9 @@
             const v = await ctx.api("/api/user-api", { method: "PUT", body });
             if (token !== epoch || revision !== apiRevision) return;
             writeConsent(body.consent);
-            writeStoredKey(body.key);
+            key.value = "";
+            lastKeyValue = "";
+            hideApiKey();
             apiDirty = false;
             showApi(v);
             await usage();
@@ -1045,11 +938,11 @@
           const v = await ctx.api("/api/user-api", { method: "DELETE" });
           if (token !== epoch || revision !== apiRevision) return;
           clearApiModels();
-          writeStoredKey("");
           writeApiMeta(null);
           writeConsent(false);
           c.checked = false;
           key.value = "";
+          lastKeyValue = "";
           apiDirty = false;
           hideApiKey();
           showApi(v);
@@ -1407,14 +1300,13 @@
     $("personalApiSave").hidden = connected;
     $("personalApiRemove").hidden = !connected;
     const keyInput = $("personalApiKey");
-    if (keyInput && !keyInput.value) {
-      const stored = storedKeyForField();
-      if (stored) keyInput.value = stored;
-    }
     if (keyInput) {
+      // Do not hydrate credentials from browser storage. A blank field preserves
+      // the currently connected server-side key when the provider is unchanged.
+      keyInput.value = "";
       keyInput.placeholder = connected
-        ? tr("Ключ сохранён на сервере", "Key saved on server")
-        : tr("API-ключ", "API key");
+        ? tr("Ключ сохранён и защищён на сервере — оставьте поле пустым, чтобы сохранить его", "Key is saved securely on the server — leave blank to keep it")
+        : tr("Введите API-ключ", "Enter API key");
       keyInput.dataset.saved = String(connected);
     }
     if (connected && v.provider) {
@@ -2018,9 +1910,8 @@
       adminLock(false);
       adminMessage("");
       lastRefresh = 0;
-      autoRestored = 0;
       siteState();
-      $("personalApiKey").value = readStoredKey();
+      $("personalApiKey").value = "";
       $("personalApiConsent").checked = readConsent();
       hideApiKey();
       $("betaFunctions").checked = ctx.beta();
@@ -2031,11 +1922,6 @@
     }
     const betaToggle = $("betaFunctions"); if (betaToggle) betaToggle.checked = !!ctx.beta();
     syncBetaTab();
-    const keyField = $("personalApiKey");
-    if (keyField && !keyField.value) {
-      const stored = readStoredKey();
-      if (stored) keyField.value = stored;
-    }
     const dev = !!user?.developer;
     $("settings-tab-developer").hidden = !dev;
     if (!dev && active === "developer") selectTab("main");
@@ -2050,8 +1936,6 @@
         .then((v) => {
           if (token !== epoch) return;
           showApi(v);
-          if (!v.connected && !v.unavailable && id)
-            void autoRestoreConnection(id);
         })
         .catch((e) => {
           if (token === epoch) $("personalApiStatus").textContent = e.message;
@@ -2123,20 +2007,6 @@
     }, 15000);
     refresh();
   }
-  // Watchdog: re-check the personal API while the session is live. A silent server-side loss
-  // (redeploy with a stable encryption secret) can be repaired from a validated browser copy.
-  setInterval(function () {
-    if (!ctx || !ctx.ready() || restoreBusy) return;
-    var id = ctx.account();
-    if (!id) return;
-    ctx
-      .api("/api/user-api")
-      .then(function (v) {
-        if (v && v.connected !== true && !v.unavailable && ctx.account() === id)
-          autoRestoreConnection(id);
-      })
-      .catch(function () {});
-  }, 120000);
   root.addEventListener("pongy-answer-settled",()=>{if($("settingsModal").classList.contains("open"))void usage();});
   root.addEventListener("pongy-products-updated",()=>{if($("settingsModal").classList.contains("open"))void usage();});
   root.PongySettings = {
@@ -2168,7 +2038,6 @@
       apiRevision++;
       apiDirty = false;
       modelsRequest++;
-      autoRestored = 0;
       clearApiModels();
       $("personalApiProvider").replaceChildren();
       delete $("personalApiProvider").dataset.loaded;

@@ -9,6 +9,7 @@ test('guest sessions are isolated and enforce exactly ten atomic message reserva
   try{
     const a=guests.create(),b=guests.create();
     assert.equal(a.remaining,10);
+    assert.equal(a.expiresAt-time,24*60*60*1000);
     for(let remaining=9;remaining>=0;remaining--)assert.equal(guests.consume(a.id).remaining,remaining);
     assert.equal(guests.consume(a.id).allowed,false);
     assert.equal(guests.read(b.id).remaining,GUEST_MESSAGE_LIMIT);

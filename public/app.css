@@ -338,7 +338,7 @@ html[data-theme=dark] body{color-scheme:dark;--bg:#171b25;--bg2:#1e2431;--bg3:#2
 .inp,textarea{caret-color:var(--accent);transition:background-color .24s ease,color .24s ease,border-color .2s ease,box-shadow .2s ease}
 .inp:-webkit-autofill,.inp:-webkit-autofill:hover,.inp:-webkit-autofill:focus{background-color:var(--bg3)!important;-webkit-text-fill-color:var(--fg)!important;caret-color:var(--fg);-webkit-box-shadow:0 0 0 calc(1000px * var(--ui-scale,1)) var(--bg3) inset!important;box-shadow:0 0 0 calc(1000px * var(--ui-scale,1)) var(--bg3) inset!important}
 .inp:autofill{background-color:var(--bg3)!important;color:var(--fg)!important;box-shadow:0 0 0 calc(1000px * var(--ui-scale,1)) var(--bg3) inset!important}
-.eye,.eye:hover,.eye:active:not(:disabled){transform:translateY(-50%);touch-action:manipulation}
+.eye,.eye:hover,.eye:active:not(:disabled){transform:translateY(-50%)!important;transition:background-color .2s ease,color .2s ease!important;touch-action:manipulation}
 .eye svg{display:block;flex-shrink:0;overflow:visible;pointer-events:none}.eye path,.eye circle{vector-effect:non-scaling-stroke}
 .eye-slash{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .25s ease,opacity .2s ease}.password-visible .eye-slash{stroke-dashoffset:0;opacity:1}.eye-pupil{opacity:1;transition:opacity .22s ease}.password-visible .eye-pupil{opacity:.2}
 .inp:focus-visible,textarea:focus-visible{box-shadow:0 0 0 calc(3px * var(--ui-scale,1)) color-mix(in srgb,var(--accent) 18%,transparent)}
