@@ -94,6 +94,14 @@ test('expires nonterminal tasks and rejects late claims/completions',()=>{
 });
 
 
+
+test('expired worker lease fails terminally when the retry budget is exhausted',()=>{
+ let task=claim(create({maxAttempts:1}));
+ task=transition(task,'recover_lease',{},task.leaseUntil);
+ assert.equal(task.status,'failed');assert.equal(task.failureCode,'attempts_exhausted');assert.equal(task.wakeAt,0);assert.equal(task.leaseUntil,0);
+ assert.equal(isPersistentTaskTerminal(task.status),true);
+});
+
 test('renews a live lease but cannot revive an expired lease',()=>{
  let task=claim(create());const lease=task.leaseVersion;
  task=transition(task,'renew',{leaseVersion:lease,leaseMs:60_000});

@@ -78,6 +78,7 @@ import {googleFailureCode,publicErrorCode} from './lib/auth-errors.js';
 import multer from 'multer';
 import { CloudStore } from './lib/store.js';
 import { FirestoreSqliteBackup } from './lib/firestore-sqlite-backup.js';
+import { FirestorePersistentTaskStore } from './lib/persistent-task-store.js';
 import { extractFile, fileInfo, fileMediaReference, fileTextReference } from './lib/files.js';
 import {createTools} from './lib/tools.js';
 import {sourceUrl,imageUrl} from './lib/research.js';
@@ -107,6 +108,7 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
  fs.mkdirSync(path.dirname(config.databasePath),{recursive:true,mode:0o700});
  const db=new Database(config.databasePath);db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
  const firestoreBackup=config.firestoreSqliteBackupEnabled?new FirestoreSqliteBackup({projectId:config.firebaseProject,serviceAccount:config.firestoreBackupServiceAccountJson,encryptionKey:config.firestoreBackupEncryptionKey,fetchImpl}):null;
+ const persistentTaskStore=config.persistentTaskStoreEnabled?new FirestorePersistentTaskStore({projectId:config.firebaseProject,serviceAccount:config.persistentTaskFirestoreServiceAccountJson,encryptionKey:config.persistentTaskEncryptionKey,ownerHashKey:config.persistentTaskOwnerHashKey,fetchImpl,now}):null;
  const guestSessions=createGuestSessions(db,now);
  db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT UNIQUE NOT NULL,password TEXT,nickname TEXT DEFAULT '',avatar TEXT DEFAULT '',subscription_until INTEGER DEFAULT 0,google_id TEXT DEFAULT '',email_verified INTEGER DEFAULT 0,token_version INTEGER DEFAULT 0,created_at INTEGER DEFAULT (strftime('%s','now')*1000));
  CREATE TABLE IF NOT EXISTS chats(id TEXT NOT NULL,user_id INTEGER NOT NULL,title TEXT DEFAULT '',messages TEXT DEFAULT '[]',updated_at INTEGER,pinned INTEGER DEFAULT 0,PRIMARY KEY(id,user_id),FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
@@ -617,7 +619,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
    fallbackCount:sharedRateLimitFallbacks,
    lastFallbackAt:sharedRateLimitLastFallbackAt?new Date(sharedRateLimitLastFallbackAt).toISOString():null
   }:null;
-  const diagnostics=developer?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit,firestoreBackupEnabled:config.firestoreSqliteBackupEnabled,rateLimit:rateLimitDiagnostics}:null;
+  const diagnostics=developer?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit,firestoreBackupEnabled:config.firestoreSqliteBackupEnabled,persistentTaskStoreEnabled:!!persistentTaskStore,rateLimit:rateLimitDiagnostics}:null;
   res.json({...control.state(),maintenance:config.maintenanceMode===true||control.state().maintenance,aiUnavailable:own.connected?false:ai.temporarilyUnavailable(),weeklyUsed:used,weeklyLimit:limit,weeklyUnlimited:own.connected,paid,weeklyReset:nextWeekStart(nowValue),weeklyRemainingPercent:own.connected?100:Math.max(0,100*(limit-used)/limit),aiPoolStatus:ai.sharedPoolStatus(),userApi:own,...(diagnostics?{storageDiagnostics:diagnostics}:{})});
  }));
  app.get('/api/user-api',auth,asyncRoute(async(req,res)=>res.json(await personalApiStatus(req))));
@@ -980,7 +982,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.use((_req,res)=>res.status(404).json({error:'Не найдено'}));
  app.use((err,_req,res,_next)=>{if(res.headersSent){res.end();return;}const status=err instanceof multer.MulterError?413:err.type==='entity.too.large'?413:err instanceof SyntaxError?400:err.status||500;if(status>=500&&publicErrorCode(err.code))console.warn('[service]',err.code);const friendly=/^(FIREBASE_|FIRESTORE_)/.test(err.code||'');res.status(status).json({error:friendly?'Что-то пошло не так. Попробуйте позже.':err.publicMessage?err.message:status>=500?'Сервис временно недоступен. Проверьте настройки сервера.':status===413?'Слишком большой запрос':status===400?'Некорректный запрос':err.message,...(publicErrorCode(err.code)?{code:err.code}:{})});});
  if(firestoreBackup)firestoreBackup.start(db,{intervalMs:config.firestoreBackupIntervalMs});
- return {app,db,ai,codes,reminders,backup:firestoreBackup,close(){firestoreBackup?.stop();accountUpdates.close();liveFrames.close();localSpeech.close();clearTimeout(feedbackStartup);clearInterval(feedbackInterval);authMailer.close();reminders.close();if(renderRedisConnection)void renderRedisConnection.close().catch(()=>{});db.close();}};
+ return {app,db,ai,codes,reminders,backup:firestoreBackup,persistentTasks:persistentTaskStore,close(){firestoreBackup?.stop();accountUpdates.close();liveFrames.close();localSpeech.close();clearTimeout(feedbackStartup);clearInterval(feedbackInterval);authMailer.close();reminders.close();if(renderRedisConnection)void renderRedisConnection.close().catch(()=>{});db.close();}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const config=loadConfig(process.env,moduleRoot);

@@ -290,8 +290,10 @@ Still outstanding and deliberately not marked complete: physical Windows/Android
 
 ## Persistent runtime implementation status - 2026-12-18
 
-- [x] Add a pure task-state machine with 48-hour deadline enforcement, revision checks, lease fencing/recovery, monotonic checkpoints, bounded retries and cancellation. Thirteen focused unit tests pass.
-- [ ] Implement encrypted Firestore task/payload storage with compare-and-set writes and recovery/reconciliation.
+- [x] Add a pure task-state machine with 48-hour deadline enforcement, revision checks, lease fencing/heartbeat/recovery, monotonic checkpoints, bounded retries and cancellation. Fourteen focused unit tests pass.
+- [x] Add a server-only Firestore REST repository adapter with AES-GCM task/payload envelopes, HMAC owner isolation, updateTime CAS, idempotent creation and terminal-only deletion. Fifteen mocked-REST tests pass; `createApp` constructs the adapter only behind an explicit opt-in flag; live Firestore is not yet configured or exercised.
+- [x] Add an explicit server-side configuration gate and construct the Firestore repository only when enabled; the default remains off.
+- [ ] Add owner-scoped task create/status/cancel APIs, quota reservation, retention cleanup and recovery/reconciliation.
 - [ ] Register a Render Workflow with bounded idempotent tasks, replay-safe side effects, sleep/resume and cancellation.
 - [ ] Configure a least-privilege Render API key and a separate internal workflow token; these are not currently present in pongy-server environment variable names.
 - [ ] Complete staging fault-injection/quota/cancellation/ownership tests before considering production activation.
