@@ -1,6 +1,6 @@
 # Pongy AI security baseline
 
-Reviewed 2026-12-12 for application version 0.29.5. This is an operational inventory, not a certification.
+Reviewed 2026-12-17 for source version 0.29.6. Native binaries remain subject to rebuild and signature verification. This is an operational inventory, not a certification.
 
 ## Data protection
 

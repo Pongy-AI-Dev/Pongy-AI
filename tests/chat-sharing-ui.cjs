@@ -26,8 +26,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
  const server=await new Promise(resolve=>{const s=runtime.app.listen(0,'127.0.0.1',()=>resolve(s));});
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await launchBrowser();
- const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});
+ const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
  const page=await context.newPage(),errors=[];let count=0;
+ await page.addInitScript(()=>{let value='';try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{value=String(text)},readText:async()=>value}})}catch(_){}});
  page.on('pageerror',error=>errors.push(error.message));
 const check=(condition,message)=>{if(!condition)throw Error(message);count++;};
  async function downloadBy(selector,expected){

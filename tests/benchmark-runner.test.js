@@ -258,6 +258,10 @@ test("Overview places Benchmark under Tests instead of the sidebar",()=>{
  const app=fs.readFileSync(path.join(root,"public/app.js"),"utf8");
  assert.doesNotMatch(html,/benchmarkNavLink/);
  assert.match(app,/overviewTestsTitle/);
+  assert.match(app,/overviewReviewsTitle/);
+ assert.match(app,/https:\/\/pongy-ai\.devs\.surf\/reviews/);
+  assert.match(app,/overviewVibeTitle/);
+ assert.match(app,/https:\/\/vibewm\.dev\/p\/pongy-ai-1fd2nu/);
  assert.match(app,/href="\/benchmark"/);
  assert.match(app,/overviewErrorsTitle/);
  assert.match(app,/href="\/healthz"/);

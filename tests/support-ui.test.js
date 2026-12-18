@@ -12,7 +12,7 @@ test('model picker uses the branded names and gates Plasmon to verified develope
  assert.match(app,/subscriptionExpiryTimer=setTimeout/);assert.match(app,/function renderChatModelSelector/);
 });
 test('thinking picker controls reasoning levels independently from model choice',()=>{
- assert.match(app,/THINKING=\[\{id:'extra'/);assert.match(app,/function renderAgents\(\)/);
+ assert.match(app,/REASONING_STOPS=\['low','medium','high','extra_high','ultra','max'\]/);assert.match(app,/function reasoningSliderMarkup\(agentId,mode,disabled\)/);
  assert.ok(app.includes("authText('Модель: ','Model: ')+modelLabel"));
  assert.match(app,/preferredModel/);assert.match(app,/state\.thinkingByAgent\[agentId\]=id/);
 });
@@ -33,8 +33,8 @@ test('direct support and download controls use the responsive icon-only toolbar 
  assert.match(support,/addEventListener\('resize',placeLauncher/);assert.match(downloads,/function syncToolbarDownload\(\)/);
  assert.match(downloads,/addEventListener\('resize',syncToolbarDownload/);
  assert.match(downloads,/style\.setProperty\(entry\[0\],entry\[1\],'important'\)/);
- assert.match(downloads,/syncToolbarDownload\(\)};/);
- assert.match(html,/downloads\.js\?v=downloads-ui-fix-2026-12-16/);
+ assert.match(downloads,/if\(!client\)\{[^}]*syncToolbarDownload\(\);return;\}/s);
+ assert.match(html,/downloads\.js\?v=0\.29\.6-native-update1/);
  assert.match(chatRefresh,/@media\(max-width:700px\)/);assert.match(uiFixes,/#topbar \.tb-actions>#directSupportLauncher/);
  assert.match(uiFixes,/#topbar \.tb-actions>#downloadAppTop/);assert.match(uiFixes,/font-size:0!important/);
  assert.match(chatRefresh,/body:has\(#voiceMeter/);assert.match(chatRefresh,/body:has\(#workspacePreview:not\(\[hidden\]\)\)/);

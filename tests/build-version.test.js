@@ -57,12 +57,15 @@ const androidActivitySource=fs.readFileSync('native/android/dev/pongy/app/MainAc
 const windowsResourceSource=fs.readFileSync('native/windows/launcher.rc','utf8');
 const windowsLauncherSource=fs.readFileSync('native/windows/launcher.cpp','utf8');
 test('native Android and Windows source templates are aligned to the current release',()=>{
- assert.match(androidManifestSource,/android:versionCode="2905" android:versionName="0\.29\.5"/);
- assert.match(androidActivitySource,/PongyNative=Object\.freeze\(\{platform:'android',version:'0\.29\.5'/);
- assert.match(androidActivitySource,/pongy_app=android&client_version=0\.29\.5/);
- assert.match(windowsResourceSource,/FILEVERSION 0,29,5,0/);
- assert.match(windowsResourceSource,/PRODUCTVERSION 0,29,5,0/);
- assert.match(windowsResourceSource,/VALUE "FileVersion", "0\.29\.5\\0"/);
- assert.match(windowsResourceSource,/VALUE "ProductVersion", "0\.29\.5\\0"/);
- assert.match(windowsLauncherSource,/client_version=0\.29\.5/);
+ const version=JSON.parse(fs.readFileSync('package.json','utf8')).version;
+ const [major,minor,patch]=version.split('.').map(Number);
+ const versionCode=major*1000000+minor*100+patch;
+ assert.ok(androidManifestSource.includes('android:versionCode="'+versionCode+'" android:versionName="'+version+'"'));
+ assert.ok(androidActivitySource.includes("PongyNative=Object.freeze({platform:'android',version:'"+version+"'"));
+ assert.ok(androidActivitySource.includes('pongy_app=android&client_version='+version));
+ assert.ok(windowsResourceSource.includes('FILEVERSION '+major+','+minor+','+patch+',0'));
+ assert.ok(windowsResourceSource.includes('PRODUCTVERSION '+major+','+minor+','+patch+',0'));
+ assert.ok(windowsResourceSource.includes('VALUE "FileVersion", "'+version+'\\0"'));
+ assert.ok(windowsResourceSource.includes('VALUE "ProductVersion", "'+version+'\\0"'));
+ assert.ok(windowsLauncherSource.includes('client_version='+version));
 });
