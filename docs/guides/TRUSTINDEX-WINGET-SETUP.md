@@ -2,38 +2,44 @@
 
 ## Trustindex: подключение отзывов
 
-1. Войдите в [Trustindex](https://admin.trustindex.io/). В мастере настройки или меню **Widget Configurator** подключите источник отзывов, которым вы действительно управляете (например, Google Business Profile), и завершите выдачу необходимых разрешений.
-2. Откройте **Widget Configurator → Review Widgets → Add**. Выберите макет (для Pongy AI подойдёт компактный slider или grid), стиль и язык. Проверьте фильтр оценок/тегов, число и порядок отзывов, сохраните виджет.
-3. После сохранения Trustindex покажет сгенерированный JavaScript-код. В нём найдите адрес вида `https://cdn.trustindex.io/loader.js?WIDGET_ID`. Нужна только строка ID после знака `?` — без `<script>`, кавычек, HTML и самого адреса. Допустимый формат для Pongy AI: 16–64 символа из `A-Z a-z 0-9 _ -`.
-4. В Render откройте сервис **pongy-server → Environment** и добавьте переменную `TRUSTINDEX_WIDGET_ID`. Вставьте только сам ID. Это публичный идентификатор виджета, не API-ключ и не пароль. Не отправляйте в чат токены Trustindex или учётные данные.
-5. После публикации версии Pongy AI с Trustindex откройте `https://pongy-ai.devs.surf/reviews`. Виджет загружается только после нажатия кнопки просмотра отзывов; проверьте, что загружаются именно ожидаемые отзывы и что страница корректно работает на телефоне и ПК.
+Подключение выполняется в аккаунте владельца Trustindex. Публичный Widget ID не является паролем или API-ключом; остальные ключи и данные доступа не нужно отправлять в чат.
 
-В Pongy AI уже предусмотрены проверка формата ID, безопасный CSP allowlist для CDN Trustindex, отложенная загрузка по клику и ссылка на политику конфиденциальности. До настройки ID страница показывает пустое состояние, а не выдуманные отзывы. Код и настройки интеграции не требуют публикации API-секретов. Не добавляйте отзывы вручную, если они не принадлежат реальным клиентам.
+1. Откройте [Trustindex](https://admin.trustindex.io/) и войдите в аккаунт. В разделе **Connect platforms** проверьте, что источник, из которого должны отображаться отзывы (например, Google, Facebook или Tripadvisor), уже подключён и доступен.
+2. Перейдите в **Widget Configurator → Review Widgets → Add**. Выберите макет. Для Pongy AI подойдёт компактный **Slider** или **Grid**. Затем выберите стиль и откройте настройки виджета.
+3. Настройте **Main Settings**: при необходимости фильтр по звёздам и тегам, язык, формат даты и отображаемое имя. В дополнительных настройках проверьте количество, порядок и длину отзывов, навигацию и частоту обновления. Смотрите на предпросмотр, в том числе в узком мобильном варианте. Показывайте только реальные отзывы из подключённого источника.
+4. Нажмите **Save and get code** (в окне кода выберите HTML/JavaScript embed code, а не WordPress shortcode). Найдите строку вида `https://cdn.trustindex.io/loader.js?111fa111950c622dern267v531`. Скопируйте только значение после `?` — без адреса, кавычек, HTML и тега `<script>`. Это и есть Widget ID. В Pongy AI допустим ID длиной 16–64 символа из латинских букв, цифр, `_` или `-`.
+5. В Render откройте **pongy-server → Environment** и добавьте переменную `TRUSTINDEX_WIDGET_ID`. Вставьте только Widget ID. Сохраните изменения; сама интеграция заработает после развёртывания коммита с поддержкой Trustindex. Не включайте сторонний loader вручную в HTML: Pongy AI сам загружает его после нажатия посетителя.
+6. После публикации откройте `https://pongy-ai.devs.surf/reviews`, нажмите кнопку загрузки отзывов и проверьте, что отобразились ожидаемый источник, язык и фильтры. Проверьте настольный и мобильный вид, а также работу при повторном открытии страницы.
 
-Официальная инструкция Trustindex: [How to create review widgets](https://www.trustindex.io/how-to-create-review-widgets-for-your-website/).
+Уже реализовано в Pongy AI: валидация ID, публичный конфиг без секретов, CSP allowlist только для CDN Trustindex, отложенная загрузка по клику и ссылка на политику конфиденциальности. Пока Widget ID не задан, сторонний код не загружается и фиктивные отзывы не показываются.
+
+Официальные инструкции Trustindex:
+- [A Complete Guide to Review Widgets](https://www.trustindex.io/a-complete-guide-to-review-widgets/) — создание, макеты, стиль, фильтры и Save and get code.
+- [How to insert your widget’s code into your site](https://www.trustindex.io/how-to-insert-your-widgets-code-into-your-site/) — получение embed code и место ID в loader URL.
+- [Widget for Any Website Platform](https://www.trustindex.io/platforms/) — подключение источника отзывов и общий процесс.
 
 ## WinGet: пакет Windows
 
 ### Предлагаемый идентификатор
 
-`PongyAI.PongyAI` — выбранный PackageIdentifier для пакета **Pongy AI**. Локальная команда `winget search --id PongyAI.PongyAI --exact` не нашла совпадения; соответствующая папка в `microsoft/winget-pkgs` также пока отсутствует. Это предварительная проверка, не бронирование ID: окончательная проверка выполняется при отправке PR.
+Предлагаемый PackageIdentifier: `PongyAI.PongyAI`. Проверка установленным WinGet `winget search --id PongyAI.PongyAI --exact` не нашла пакет, а проверка пути `manifests/p/PongyAI/` в публичном `microsoft/winget-pkgs` не нашла существующую запись. Это предварительная проверка, а не резервирование: ID становится официальной записью после принятия pull request сопровождающими репозитория.
 
-### Что подготовлено
+### Что уже подготовлено
 
-Черновой multi-file manifest версии 0.29.6 находится в `packaging/winget/manifests/p/PongyAI/PongyAI/0.29.6/`. В нём зафиксированы Publisher/PackageName из MSI, ProductCode `{E5968D17-4B28-46DA-A6B8-86762511C19E}`, SHA-256 текущего MSI и предполагаемый URL загрузки. Манифест привязан к фактическому файлу `Pongy-AI-0.29.6-windows-x64.msi`.
+Черновой multi-file manifest версии 0.29.6 находится в `packaging/winget/manifests/p/PongyAI/PongyAI/0.29.6/` и состоит из трёх файлов: version, defaultLocale и installer. Поля Publisher, PackageName, ProductCode, размер и SHA-256 взяты из фактического MSI 0.29.6. Локальная команда `winget validate .\packaging\winget\manifests\p\PongyAI\PongyAI\0.29.6` уже прошла.
 
-### Что сделать после публикации MSI
+### Что требуется перед отправкой
 
-1. Убедитесь, что опубликованная ссылка `https://pongy-ai.devs.surf/downloads/Pongy-AI-0.29.6-windows-x64.msi` действительно отдаёт файл 0.29.6 и его SHA-256 совпадает со значением в installer YAML. До публикации PR #72 эта ссылка не обязана существовать в production.
-2. Установите [WinGetCreate](https://github.com/microsoft/winget-create) либо используйте подготовленные YAML. Для локальной проверки выполните `winget validate .\packaging\winget\manifests\p\PongyAI\PongyAI\0.29.6`.
-3. Создайте fork `microsoft/winget-pkgs`, перенесите туда только три YAML-файла в путь `manifests/p/PongyAI/PongyAI/0.29.6/` и откройте Pull Request. Не добавляйте в этот PR код приложения или README.
-4. Дождитесь автоматической проверки манифеста и решения сопровождающих. После принятия проверьте `winget search --id PongyAI.PongyAI --exact`, затем `winget show PongyAI.PongyAI` и установку на чистой Windows Sandbox.
+1. Сначала опубликовать Pongy AI 0.29.6 и проверить, что версионная HTTPS-ссылка на MSI открывается без авторизации, возвращает именно файл 0.29.6 и его SHA-256 совпадает с installer YAML. Сейчас production ещё раздаёт 0.29.5; URL MSI 0.29.6 пока возвращает 404, поэтому отправлять текущий манифест рано.
+2. Решить вопрос постоянного домена для установщика. Текущий `devs.surf` не принадлежит владельцу Pongy AI и не управляется его DNS. Политика WinGet требует URL из официального источника издателя, который можно обнаружить с официального сайта; сторонний или неподконтрольный домен может провалить проверку домена. Перед постоянной публикацией нужен стабильный адрес под доменом/хостом, который издатель вправе контролировать и поддерживать.
+3. После появления окончательного URL обновить `InstallerUrl`, заново вычислить SHA-256 командой `winget hash <путь-к-msi>` и выполнить `winget validate .\packaging\winget\manifests\p\PongyAI\PongyAI\0.29.6`.
+4. Проверить поведение MSI на чистой Windows Sandbox: установка без интерактивных вопросов, запуск, обновление поверх предыдущей версии и штатное удаление. Подпись Authenticode сейчас не является блокером по решению издателя, но это не отменяет проверок Microsoft и антивирусных сканирований.
+5. Создать fork `microsoft/winget-pkgs`, перенести туда только три YAML-файла в `manifests/p/PongyAI/PongyAI/0.29.6/` и отправить отдельный Pull Request. В community repository запрещены singleton manifests; одна заявка должна описывать одну версию пакета. Не добавляйте код приложения, бинарники или README в manifest PR.
+6. Дождаться CI и модерации. После принятия проверить `winget search --id PongyAI.PongyAI --exact`, `winget show PongyAI.PongyAI`, а затем установить пакет через WinGet и проверить обновление/удаление.
 
-WinGet требует точный публичный URL установщика, SHA-256 и multi-file manifest (version, defaultLocale, installer). Microsoft автоматически проверяет PR и может проводить ручную проверку; наличие корректного YAML не гарантирует принятие пакета.
+Официальные правила Microsoft:
+- [Create your package manifest](https://learn.microsoft.com/en-us/windows/package-manager/package/manifest) — поля и способы создания manifest, включая WinGetCreate.
+- [WinGet community repository policies](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) — multi-file manifests, silent install и официальные URL издателя.
+- [WinGet validation](https://github.com/microsoft/winget-pkgs/blob/master/doc/Validation.md) — проверка домена InstallerUrl и доступности установщика.
 
-Важно для постоянной публикации: нынешний хост `devs.surf` не принадлежит владельцу Pongy AI. Microsoft ожидает, что установщик размещён непосредственно на сайте издателя. Перед отправкой package PR стоит закрепить стабильный адрес загрузки под контролируемым проектом доменом. Подпись MSI сейчас не ставится по решению издателя, но это не отменяет проверок установщика.
-
-Официальные инструкции:
-- [Create your package manifest](https://learn.microsoft.com/en-us/windows/package-manager/package/manifest)
-- [Submit your manifest to the repository](https://learn.microsoft.com/en-us/windows/package-manager/package/repository)
-- [WinGet community authoring guide](https://github.com/microsoft/winget-pkgs/blob/master/doc/Authoring.md)
+Важно: локальная проверка YAML не резервирует PackageIdentifier и не гарантирует принятие Microsoft. До публикации 0.29.6 и решения вопроса с контролируемым доменом пакет остаётся подготовленным черновиком.

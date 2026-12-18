@@ -243,3 +243,14 @@ test('developer Redis health probe sanitizes connection failures',async()=>{
  assert.equal(result.ready,false);
  assert.equal(JSON.stringify(result).includes('secret'),false);
 });
+
+
+test('developer Redis health probe bounds a stalled connection PING',async()=>{
+ const started=Date.now();
+ const result=await inspectSharedRateLimitBackend({connection:{ensureConnected:async()=>{},client:{ping:()=>new Promise(()=>{})}},timeoutMs:25});
+ assert.equal(result.backend,'render-key-value');
+ assert.equal(result.configured,true);
+ assert.equal(result.ready,false);
+ assert.ok(result.latencyMs>=20&&result.latencyMs<500);
+ assert.ok(Date.now()-started<500);
+});
