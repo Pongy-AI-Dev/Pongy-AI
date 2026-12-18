@@ -1,65 +1,77 @@
-# Durable Persistent Runtime — implementation and activation gates
+# Persistent Runtime — current implementation and activation checklist
 
-Status: task state machine and a server-only Firestore REST repository adapter are implemented and covered by local fixture tests. The adapter is constructed by `createApp` only when `PERSISTENT_TASK_STORE_ENABLED=true`; no owner-facing task API, queue worker, live Firestore test or Render Workflow registration exists yet, and UI activation remains disabled. This document deliberately separates code readiness from production readiness.
+Status: backend implementation and local fixture coverage are in place, but the feature is **not enabled** in Pongy production. No live Firestore task was written, no Render workflow resource was created, and no model API call was made by the new runner.
 
-## What the runtime must guarantee
+## Current architecture
 
-- A task is bound to the authenticated Firebase UID, not an email address supplied by the browser.
-- The user request, conversation snapshot and attachment references are stored separately from task metadata. Sensitive payloads must be encrypted at rest; Render Workflow arguments contain only an opaque task ID.
-- Every update uses an optimistic revision precondition. Every worker claim gets a monotonically increasing lease version; an expired worker cannot write after a replacement worker has claimed the task.
-- Progress checkpoints are append-only by sequence number, and progress cannot move backwards.
-- Retries are bounded by attempt count, task deadline and the user's reserved quota. Retryable failures return to a scheduled waiting state; permanent errors fail the task.
-- Cancellation is durable and terminal. A completed or cancelled task cannot be silently restarted.
-- A task has a hard maximum wall-clock deadline of 48 hours. The workflow runner may sleep or wait, but no compute may continue beyond that deadline.
-- Final output is saved to an owner-scoped Pongy chat or Library artifact before completion is reported. The client can close without ending the task.
+1. The authenticated API accepts a text-only task from a server-verified developer account with a verified Firebase session. It derives the owner UID from that session; the browser cannot choose an owner UID or email.
+2. A dedicated Firestore repository stores the task state and private task payload in separate AES-256-GCM envelopes. Only an HMAC owner pseudonym and bounded index fields remain in plaintext. Reads verify authenticated state against those indexes. Writes use Firestore `currentDocument.updateTime` compare-and-set preconditions.
+3. The web service reserves Pongy's normal internal quota for each bounded step and settles or refunds that reservation after the step. An exhausted quota terminates the task; a retryable provider failure schedules a bounded retry.
+4. The web service starts a Render Workflow with only the task UUID and a deterministic idempotency key. The workflow service calls back to Pongy over HTTPS with a separate high-entropy internal token. Neither prompt, transcript, UID, model key nor file bytes are passed in Render workflow arguments.
+5. The runner uses a revision-checked task state machine, a 120-second default worker lease, monotonic fencing tokens, checkpoint sequence numbers, a hard 48-hour deadline and up to six attempts per step. Successful checkpoints reset that step's retry budget. A step is capped at 60 seconds; subsequent steps are separated by a minimum 60-second pause. A flow is bounded to 4,500 advances, within Render's 10,000-step limit.
+6. The current executor is deliberately **text-only Plasmon**. It has no web, shell, filesystem, GitHub, device, browser or arbitrary tool access. It can reason, draft and continue long text tasks; it must not claim that external actions happened. This is a safe foundation, not yet the full autonomous multi-agent/tool runtime originally planned.
 
-## Implemented foundation
+## Implemented code
 
-`lib/persistent-task-state.js` provides pure state transitions for `queued`, `running`, `waiting`, `completed`, `failed` and `cancelled` tasks. It enforces revision conflicts, worker lease fencing, lease recovery, monotonic checkpoint sequence/progress, bounded retries, a 48-hour upper deadline and content-free public status projections.
+- `lib/persistent-task-state.js`: state transitions, 48-hour deadline, lease heartbeat/fencing/recovery, monotonic checkpoints, cancellation and per-step retry limits.
+- `lib/persistent-task-store.js`: encrypted Firestore REST repository, owner isolation, update-time CAS, replay-safe creation and worker queue paging.
+- `lib/persistent-task-runner.js`: one bounded executor step, quota reservation/settlement, error classification, resume and cancellation checks.
+- `lib/persistent-plasmon-executor.js`: one text-only, model-specific Plasmon step with bounded history and output.
+- `lib/persistent-task-service.js`: owner-scoped create/status/start/cancel and the internal step entry point.
+- `lib/persistent-access.js`: constant-time internal token comparison and server-verified developer/Firebase access policy.
+- `lib/render-persistent-workflow.js`: idempotent Render Flow trigger using only the opaque task UUID.
+- `workflows/persistent.mjs`: SDK-registered `persist_task` flow; deterministic steps, safe status-only step results and durable sleeps.
 
-`tests/persistent-task-state.test.js` covers 14 cases: creation, checkpoint/yield/resume, revision and lease fencing, lease heartbeat, lease recovery, bounded retry, deadline handling, checkpoint order, size limits, cancellation/terminal states, expiry and safe status projection.
+The API routes remain gated by the configuration and access checks. The reasoning selector still keeps `persistentAvailable:false`; do not turn it on based only on the tests below.
 
-`lib/persistent-task-store.js` implements a server-only Firestore REST adapter. The server constructs it only when `PERSISTENT_TASK_STORE_ENABLED=true`; `.env.example` keeps that flag false and leaves its dedicated secret values empty. Configuration verifies that the RSA service-account project matches `FIREBASE_PROJECT_ID`, that the two keys are strong and distinct, and refuses to borrow the SQLite backup credentials. Five configuration/server-startup tests cover the disabled default and opt-in gate. It stores task state and private payload in separate AES-256-GCM envelopes, keeps only an HMAC owner pseudonym in plaintext metadata, validates the decrypted owner/state against indexed metadata, enforces Firestore `currentDocument.updateTime` compare-and-set preconditions for PATCH/DELETE, supports idempotent task creation, bounds payloads to 512 KiB, and only deletes terminal tasks. `tests/persistent-task-store.test.js` covers 15 cases with a mocked Firestore REST transport, including owner isolation, encryption-at-rest, replay-safe creation, stale-writer races, tamper detection, bounded retries and terminal-only deletion. The test fixture verifies the RSA service-account JWT is signed, but it does not connect to a real Firebase project.
+## Environment variables — all opt-in, currently off
 
-The repository adapter is now exposed to the server runtime as `runtime.persistentTasks` when explicitly configured; it is still not wired to public task APIs or a background worker. No list/reconciliation/retention worker exists, and the dedicated task encryption/owner-hash keys are not configured in Render. Therefore the current code is still not an activated durable task service. Do not enable the Persistent slider or pass `persistentAvailable: true` based only on these tests.
+The web service needs these values before it can create or start tasks:
 
-## Intended Render Workflows architecture
+| Variable | Purpose |
+|---|---|
+| `PERSISTENT_TASK_STORE_ENABLED=true` | Explicit opt-in for the dedicated task store |
+| `PERSISTENT_TASK_FIRESTORE_SERVICE_ACCOUNT_JSON` | Dedicated Firebase-project RSA service account JSON; do not reuse backup credentials |
+| `PERSISTENT_TASK_ENCRYPTION_KEY` | Independent high-entropy AES envelope key (32+ characters) |
+| `PERSISTENT_TASK_OWNER_HASH_KEY` | Different high-entropy HMAC key (32+ characters) |
+| `PERSISTENT_WORKFLOW_ENABLED=true` | Explicit opt-in for Render Workflow dispatch |
+| `PERSISTENT_EXECUTOR_MODE=text` | Enables the current text-only Plasmon executor; default is `disabled` |
+| `PONGY_22_PLASMON_API_KEY` and `PONGY_22_PLASMON_BASE_URL` | Existing server-side Plasmon provider credentials |
+| `RENDER_API_KEY` | Dedicated least-privilege Render API key |
+| `PONGY_PERSISTENT_WORKFLOW_SLUG` | Exact `workflow-slug/persist_task` identifier from Render |
+| `PONGY_WORKFLOW_INTERNAL_TOKEN` | Separate high-entropy internal callback token (32+ characters) |
+| `PONGY_WORKFLOW_APP_URL` | HTTPS origin of the Pongy API service |
 
-1. The authenticated Pongy API verifies the account and developer/Plus entitlement, checks provider availability, and reserves a task budget before accepting work.
-2. The API writes an encrypted task payload and task state to durable Firestore storage. Only the opaque task UUID is sent to Render.
-3. The API starts a registered flow using an idempotency key derived from the task UUID. Trigger timeouts must not create duplicate runs.
-4. The flow invokes bounded task steps. Each step reads the latest revision, claims a lease, performs one bounded unit of work, writes a checkpoint and releases or renews its lease. Tool calls and artifact writes must be idempotent because interrupted steps can replay.
-5. The flow uses `ctx.sleep()` for waiting on a retry time or external condition. Sleeping flows consume no compute. The flow can replay from the beginning and reuse completed step results; code outside durable steps must not perform non-idempotent I/O.
-6. The flow checks cancellation, remaining deadline and remaining quota before every new model/tool step. The server persists progress so the client can poll or reconnect.
-7. On completion, the server writes the final answer/artifact to the user's normal Pongy storage, then marks the task complete. On cancellation, timeout, quota exhaustion or unrecoverable error, it writes a terminal state and safe reason code.
+Do not put any of these secrets in Git, a workflow run argument, a client request or browser storage. The `.env.example` deliberately keeps the flags off and secret values empty.
 
-Render Workflows supports individual task/flow runs up to 24 hours (default 2 hours, configurable), and a flow can sleep for 5 seconds to 30 days without compute. A flow replay starts from the beginning and reuses recorded completed steps; all side effects must therefore be repeat-safe. A 48-hour agent should be built from short, bounded tasks and durable flow orchestration, not one long HTTP request or one unbounded worker process.
+## Render Workflow deployment
 
-Firestore REST references:
-- [Firestore PATCH with currentDocument preconditions](https://docs.cloud.google.com/firestore/docs/reference/rest/v1/projects.databases.documents/patch)
-- [Firestore DELETE with currentDocument preconditions](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/delete)
-- [Firestore document size and REST data model](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents)
+The workflow service is a separate Render resource. Current repo entrypoint is `workflows/persistent.mjs`; runtime is Node, build command is `npm ci`, start command is `node workflows/persistent.mjs`, region should match the Pongy service (Frankfurt). The repository must be pushed before the service is created. The workflow only registers the flow; actual compute happens when a task run starts.
 
-Official Render references:
+The Render workspace currently has the two Web Services `pongy-server` and `pongy-security-staging`, but no Persistent Workflow resource. Do not trigger a task until the resource is ready and the environment secrets are installed. A Render Workflow may bill compute used by runs; sleeping does not consume compute. The feature is currently text-only and should not be exposed to general users.
+
+Create a fine-grained API key limited to the required Workflow read and run permissions; use the exact slug returned by Render. Keep workflow auto-deploy manual until staging smoke tests pass. The Render API key and internal token must be present in their respective services; the web service needs the former and the workflow service needs the latter and the HTTPS app origin.
+
+## Test and verification status
+
+The targeted Persistent suites cover state transitions, Firestore mock-REST encryption/CAS/owner isolation, workflow trigger/idempotency, text-only Plasmon execution, quota/lease/recovery, cancellation and Firebase/developer isolation. They do not prove a live Firestore write, live Render invocation, or real provider response. A live provider call was intentionally not performed.
+
+Before enabling the UI, still required:
+
+1. Push the completed code and deploy the workflow resource in a staging branch/resource.
+2. Configure the dedicated Firestore service account and independent encryption/HMAC keys; verify its Firestore access policy and run a real create/read/update/delete smoke test using only test data.
+3. Configure the Render API key and internal token; verify a live workflow trigger with a non-sensitive test task.
+4. Test restart/replay, stale lease recovery, duplicate start idempotency, provider 429/5xx, quota exhaustion, cancellation during a step, deadline expiry and owner isolation against staging.
+5. Add a cleanup/reconciliation job for expired/terminal records and restore/rotation procedures for the dedicated encryption key.
+6. Implement the user-facing task progress/result UI and decide how completed output should be attached to a chat or Library entry.
+7. Add explicitly allowlisted, idempotent tools as separate steps before describing the system as a multi-agent autonomous tool executor. Do not give the current executor arbitrary shell, filesystem or device access.
+
+Until these gates pass, Persistent stays hidden/unavailable to general users and the application continues to report that it is unavailable by design.
+
+## References
+
 - [Render Workflows overview](https://render.com/docs/workflows)
-- [Flows, steps, sleep, replay and determinism](https://render.com/docs/workflows-defining)
-- [Triggering flow runs and idempotency](https://render.com/docs/workflows-running)
-- [Workflow limits and pricing](https://render.com/docs/workflows-limits)
-- [Fine-grained Render API key permissions](https://render.com/docs/api-keys)
-
-## Activation requirements — not yet satisfied
-
-Render workspace inspection found two Web Services only (`pongy-server`, `pongy-security-staging`), no Background Worker and no Workflow resource. The production web service's environment variable names currently do not include `PERSISTENT_TASK_FIRESTORE_SERVICE_ACCOUNT_JSON`, `PERSISTENT_TASK_ENCRYPTION_KEY`, `PERSISTENT_TASK_OWNER_HASH_KEY`, `PONGY_PERSISTENT_WORKFLOWS_ENABLED`, `RENDER_API_KEY`, `PONGY_WORKFLOW_TOKEN` or `PONGY_PERSISTENT_WORKFLOW_SLUG`. Names only were checked; secret values were not read.
-
-Before enabling the feature, complete all of the following:
-
-1. Add owner-scoped create/status/cancel APIs on top of `runtime.persistentTasks`, with server-verified Firebase UID ownership, atomic quota reservation, optimistic state transitions and bounded payload references. Add retention cleanup and recovery/reconciliation. Do not expose the worker-only lookup/list methods to public clients. The existing user `CloudStore` requires a Firebase ID token; a background Workflow must not depend on a browser-held or expiring user token.
-2. Add the Render Workflow service definition and task/flow entrypoint to this repository. Pin the supported `@renderinc/sdk` version and test local registration, flow replay, step retries, cancellation and idempotent artifact writes.
-3. Create a dedicated least-privilege Render API key. It needs only `Workflows: Read` and `Run workflow tasks: Run` for the target workflow; do not use an account-wide or full-access key. Store it as `RENDER_API_KEY` in the Pongy web service, not in Git or browser storage.
-4. Configure a separate high-entropy internal workflow token and private API origin for workflow-to-server calls. Store the token as a secret in both services; compare it in constant time and do not accept it from public clients.
-5. Create the Render Workflow resource in the same workspace and appropriate region, register its flow, then set the exact workflow slug on the Pongy server. The flow must receive only a task ID; no prompt, transcript, credentials or attachment bytes in Render run arguments or logs.
-6. Verify Firestore service-account collection permissions and configure a dedicated task-encryption key (or a separately derived key with documented rotation/recovery). Do not assume the existing SQLite-backup service account/backup key has the required task-store policy without testing it.
-7. Add billing/quota accounting for each model/tool step, per-user concurrency, daily ceilings, task cancellation, maximum deadline, retries and cleanup. Cost limits must be enforced server-side and rechecked at every resumed step.
-8. Run staging-only integration tests: start, poll, checkpoint, force a worker interruption, resume, simulate provider 429/5xx/timeouts, simulate quota depletion, cancel, verify owner isolation and restore after a fresh process. Only then consider production enablement.
-
-Until these gates pass, Persistent remains unavailable by design. A 48-hour UI label or a long HTTP timeout is not a substitute for durable orchestration.
+- [Render Workflow SDK for TypeScript](https://render.com/docs/workflows-sdk-typescript)
+- [Deploy a Workflow service](https://render.com/tutorials/render-workflows/deploy)
+- [Trigger Workflow runs](https://render.com/docs/workflows-running)
+- [Firestore PATCH preconditions](https://docs.cloud.google.com/firestore/docs/reference/rest/v1/projects.databases.documents/patch)

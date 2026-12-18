@@ -27,7 +27,7 @@ test('runs queued task through checkpoint, yield, resume and completion',()=>{
  const wakeAt=start+60_000;task=transition(task,'yield',{leaseVersion:lease,wakeAt,checkpoint:{seq:2,stage:'waiting_for_source',progress:35,data:{cursor:'source-page-3'}}});
  assert.equal(task.status,'waiting');assert.equal(task.checkpoint.progress,35);
  assert.throws(()=>transition(task,'claim',{},wakeAt-1),{code:'TASK_NOT_DUE'});
- task=claim(task,wakeAt);assert.equal(task.attempts,2);assert.equal(task.leaseVersion,lease+1);
+ task=claim(task,wakeAt);assert.equal(task.attempts,1);assert.equal(task.leaseVersion,lease+1);
  task=transition(task,'complete',{leaseVersion:task.leaseVersion,resultRef:{kind:'report',id:'report_abc123'}},wakeAt+2);
  assert.equal(task.status,'completed');assert.equal(task.checkpoint.progress,100);assert.equal(task.checkpoint.stage,'completed');assert.equal(task.resultRef.id,'report_abc123');
  assert.equal(isPersistentTaskTerminal(task.status),true);
@@ -121,4 +121,14 @@ test('returns only safe status fields and excludes owner/checkpoint payload',()=
  const safe=publicPersistentTaskStatus(task);
  assert.equal(safe.ownerId,undefined);assert.equal(safe.checkpoint,undefined);
  assert.equal(JSON.stringify(safe).includes('do not expose'),false);assert.equal(safe.progress,55);assert.equal(safe.stage,'writing');
+});
+
+test('successful work checkpoints reset the retry budget for the next step',()=>{
+ let task=create({maxAttempts:2});
+ task=claim(task);task=transition(task,'fail',{leaseVersion:task.leaseVersion,failureCode:'provider_timeout',retryable:true},task.updatedAt+1);
+ task=claim(task,task.wakeAt);assert.equal(task.attempts,2);
+ task=transitionPersistentTask(task,{type:'yield',leaseVersion:task.leaseVersion,wakeAt:task.updatedAt+10_000,checkpoint:{seq:1,stage:'planning',progress:20}},{expectedRevision:task.revision,now:task.updatedAt+1});
+ assert.equal(task.attempts,0);
+ task=claim(task,task.wakeAt);assert.equal(task.attempts,1);
+ for(let seq=2;seq<=5;seq++){task=transitionPersistentTask(task,{type:'yield',leaseVersion:task.leaseVersion,wakeAt:task.updatedAt+10_000,checkpoint:{seq,stage:'working',progress:seq*10}},{expectedRevision:task.revision,now:task.updatedAt+1});assert.equal(task.attempts,0);task=claim(task,task.wakeAt);assert.equal(task.attempts,1);}
 });

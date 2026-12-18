@@ -290,13 +290,19 @@ Still outstanding and deliberately not marked complete: physical Windows/Android
 
 ## Persistent runtime implementation status - 2026-12-18
 
-- [x] Add a pure task-state machine with 48-hour deadline enforcement, revision checks, lease fencing/heartbeat/recovery, monotonic checkpoints, bounded retries and cancellation. Fourteen focused unit tests pass.
-- [x] Add a server-only Firestore REST repository adapter with AES-GCM task/payload envelopes, HMAC owner isolation, updateTime CAS, idempotent creation and terminal-only deletion. Fifteen mocked-REST tests pass; `createApp` constructs the adapter only behind an explicit opt-in flag; live Firestore is not yet configured or exercised.
-- [x] Add an explicit server-side configuration gate and construct the Firestore repository only when enabled; the default remains off.
-- [ ] Add owner-scoped task create/status/cancel APIs, quota reservation, retention cleanup and recovery/reconciliation.
-- [ ] Register a Render Workflow with bounded idempotent tasks, replay-safe side effects, sleep/resume and cancellation.
-- [ ] Configure a least-privilege Render API key and a separate internal workflow token; these are not currently present in pongy-server environment variable names.
-- [ ] Complete staging fault-injection/quota/cancellation/ownership tests before considering production activation.
-- [ ] Keep Persistent unavailable until all infrastructure and runtime gates are verified.
+- [x] Add a pure task-state machine with 48-hour deadline enforcement, revision checks, lease fencing/heartbeat/recovery, monotonic checkpoints, bounded per-step retries and cancellation.
+- [x] Add a server-only Firestore REST repository adapter with AES-GCM task/payload envelopes, HMAC owner isolation, updateTime CAS, idempotent creation and worker queue paging. Mock REST tests cover owner isolation, replay-safe creation, stale-writer races and tamper detection; no live Firebase credentials were used.
+- [x] Add a fail-closed configuration gate for dedicated task-store credentials, independent encryption/HMAC keys, Render API credentials, internal workflow token, HTTPS API origin and the explicit text-only executor flag. All flags remain disabled by default.
+- [x] Add owner-scoped task create/status/start/cancel API routes and an internal-only advance route. User access requires a server-verified Firebase UID, verified email and developer allowlist; worker authentication uses constant-time token comparison.
+- [x] Add a bounded Persistent runner with quota reservation/settlement per step, retry classification, lease recovery, cancellation checks, 60-second minimum pauses and hard 48-hour deadline.
+- [x] Add a Plasmon-only text executor and Render Workflow SDK flow. The current executor has no external tools, shell, filesystem, web, GitHub or device access.
+- [x] Add focused automated coverage for state, Firestore mock REST, runner, service, Plasmon executor, access policy, Render trigger and Workflow orchestration.
+- [ ] Create and deploy the separate Render Workflow resource in staging; no such resource exists in the workspace yet.
+- [ ] Configure the dedicated task-store service account, separate encryption/HMAC keys, scoped Render API key, flow slug and internal token. Render production variable names were checked; these new keys are not configured.
+- [ ] Run live staging create/read/CAS/restore, workflow replay, cancellation, quota exhaustion and provider failure tests with non-sensitive data.
+- [ ] Add terminal-task retention cleanup/reconciliation and encryption-key rotation/recovery runbook.
+- [ ] Build the user-facing task progress/result UI and decide how the final output is saved into the user's chat/Library.
+- [ ] Add explicit allowlisted tools and idempotent action steps before describing Persistent as a multi-agent autonomous tool runtime.
+- [ ] Keep Persistent unavailable to general users until staging, secrets, cleanup, UI and tool-permission gates pass.
 
-Architecture and activation gates: docs/operations/PERSISTENT-WORKFLOWS.md.
+Architecture and activation gates: `docs/operations/PERSISTENT-WORKFLOWS.md`.

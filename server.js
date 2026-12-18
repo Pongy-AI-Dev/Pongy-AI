@@ -79,6 +79,10 @@ import multer from 'multer';
 import { CloudStore } from './lib/store.js';
 import { FirestoreSqliteBackup } from './lib/firestore-sqlite-backup.js';
 import { FirestorePersistentTaskStore } from './lib/persistent-task-store.js';
+import { RenderPersistentWorkflowClient } from './lib/render-persistent-workflow.js';
+import { createPersistentTaskService } from './lib/persistent-task-service.js';
+import { createPersistentPlasmonExecutor } from './lib/persistent-plasmon-executor.js';
+import { constantTimeSecretMatch, persistentAccountAllowed as canUsePersistentTasks } from './lib/persistent-access.js';
 import { extractFile, fileInfo, fileMediaReference, fileTextReference } from './lib/files.js';
 import {createTools} from './lib/tools.js';
 import {sourceUrl,imageUrl} from './lib/research.js';
@@ -109,6 +113,7 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
  const db=new Database(config.databasePath);db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
  const firestoreBackup=config.firestoreSqliteBackupEnabled?new FirestoreSqliteBackup({projectId:config.firebaseProject,serviceAccount:config.firestoreBackupServiceAccountJson,encryptionKey:config.firestoreBackupEncryptionKey,fetchImpl}):null;
  const persistentTaskStore=config.persistentTaskStoreEnabled?new FirestorePersistentTaskStore({projectId:config.firebaseProject,serviceAccount:config.persistentTaskFirestoreServiceAccountJson,encryptionKey:config.persistentTaskEncryptionKey,ownerHashKey:config.persistentTaskOwnerHashKey,fetchImpl,now}):null;
+ const persistentWorkflow=config.persistentWorkflowEnabled?new RenderPersistentWorkflowClient({apiKey:config.renderApiKey,flowSlug:config.persistentWorkflowSlug,fetchImpl,now}):null;
  const guestSessions=createGuestSessions(db,now);
  db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT UNIQUE NOT NULL,password TEXT,nickname TEXT DEFAULT '',avatar TEXT DEFAULT '',subscription_until INTEGER DEFAULT 0,google_id TEXT DEFAULT '',email_verified INTEGER DEFAULT 0,token_version INTEGER DEFAULT 0,created_at INTEGER DEFAULT (strftime('%s','now')*1000));
  CREATE TABLE IF NOT EXISTS chats(id TEXT NOT NULL,user_id INTEGER NOT NULL,title TEXT DEFAULT '',messages TEXT DEFAULT '[]',updated_at INTEGER,pinned INTEGER DEFAULT 0,PRIMARY KEY(id,user_id),FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
@@ -539,6 +544,19 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.post('/api/pay/create',auth,(_req,res)=>res.status(503).json({error:'Оплата временно недоступна.',code:'PAYMENT_NOT_CONFIGURED'}));
  const userApi=createUserApi({db,config,fetchImpl,now,busy:ai.busy});
  const messagePolicy=createChatPolicy(db),resources=createResourceClient({db,config,fetchImpl,now});
+ const persistentPlasmonExecutor=persistentTaskStore&&persistentWorkflow&&config.persistentExecutorMode==='text'?createPersistentPlasmonExecutor({ai,config,now}):null;
+ const persistentTaskService=persistentPlasmonExecutor?createPersistentTaskService({store:persistentTaskStore,workflow:persistentWorkflow,advanceOptions:{now,
+  reserve:async({task,payload,step})=>{
+   const account=String(payload.email||'').toLowerCase(),chat='persistent:'+task.id+':'+step;
+   const context=(payload.history||[]).slice(-4).map(item=>({role:'assistant',content:String(item.text||'').slice(0,8000)}));
+   const cost=requestCost({text:payload.prompt,messages:context,thinking:'persistent',model:'plasmon',profile:payload.profile==='coding'?'coding':'complex'});
+   const decision=messagePolicy.reserve(account,chat,String(payload.prompt)+'\n[Persistent step '+step+']',[],0,now(),false,{cost,paid:payload.paid===true});
+   if(decision.code)return {allowed:false,code:decision.code};
+   return {allowed:true,account,chat,token:decision.token};
+  },
+  settle:async(reservation,{success,outputChars})=>messagePolicy.settle(reservation.account,reservation.chat,reservation.token,success,success?'Persistent step completed':'',{outputChars,tools:0}),
+  execute:persistentPlasmonExecutor
+ }}):null;
  db.exec('CREATE TABLE IF NOT EXISTS mcp_tokens(user_id INTEGER PRIMARY KEY,token_hash TEXT NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)');
  db.exec('CREATE TABLE IF NOT EXISTS api_keys(user_id INTEGER PRIMARY KEY,token_hash TEXT NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)');
  const mcpEndpoint=(config.publicApiOrigin||config.frontendUrl).replace(/\/+$/,'')+'/mcp';
@@ -612,6 +630,40 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   if(!own.connected&&store.enabled)return store.get(req.user.firebase_uid,req.firebaseIdToken,'userApi','main').then(saved=>{if(saved&&typeof saved.sealed==='string'&&userApi.restore(req.user.id,saved.sealed))return userApi.status(req.user.id);return own;}).catch(()=>own);
   return Promise.resolve(own);}
  function mirrorUserApi(req){if(!store.enabled)return;const sealed=userApi.exportSealed(req.user.id);if(!sealed)return;store.set(req.user.firebase_uid,req.firebaseIdToken,'userApi','main',{sealed,updated_at:now()}).catch(()=>{});}
+ const persistentTaskCreateLimit=createRateLimiter({windowMs:3600000,max:3,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Too many Persistent task requests. Try later.',code:'PERSISTENT_TASK_RATE_LIMIT'}});
+ const persistentWorkflowInternalLimit=createRateLimiter({windowMs:60000,max:90,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Too many workflow steps.',code:'PERSISTENT_STEP_RATE_LIMIT'}});
+ function persistentAccountAllowed(req){return !!(persistentTaskService&&canUsePersistentTasks({user:req.user,firebaseIdToken:req.firebaseIdToken,firebaseEmailVerified:req.firebaseEmailVerified,developer:isDeveloper(req.user,config.developerEmails)}));}
+ app.post('/api/persistent-tasks',auth,persistentTaskCreateLimit,asyncRoute(async(req,res)=>{
+  if(!persistentAccountAllowed(req))return res.status(persistentTaskService?403:503).set('Cache-Control','no-store').json({error:'Persistent tasks are not enabled for this verified developer account.',code:persistentTaskService?'PERSISTENT_ACCOUNT_REQUIRED':'PERSISTENT_NOT_AVAILABLE'});
+  const prompt=typeof req.body?.prompt==='string'?req.body.prompt:'';
+  if(await recordPolicyViolations(req.user,prompt,prompt,req)||safetyDecision(prompt))return res.status(403).json({error:'Request blocked by the safety check.',code:'REQUEST_BLOCKED'});
+  const profile=req.body?.profile==='coding'?'coding':'general',locale=['ru','en','es','de','fr','nl'].includes(req.body?.locale)?req.body.locale:'en';
+  const created=await persistentTaskService.create({ownerId:req.user.firebase_uid,email:req.user.email,prompt,profile,locale,paid:false});
+  res.set('Cache-Control','no-store');
+  return res.status(created.workflowStarted?202:503).json({task:created.task,workflowStarted:created.workflowStarted,...(created.runId?{runId:created.runId}:{}),...(created.startErrorCode?{code:created.startErrorCode}:{})});
+ }));
+ app.get('/api/persistent-tasks/:id',auth,asyncRoute(async(req,res)=>{
+  if(!persistentAccountAllowed(req))return res.status(persistentTaskService?403:503).json({error:'Persistent tasks are unavailable.',code:'PERSISTENT_NOT_AVAILABLE'});
+  const result=await persistentTaskService.get(req.user.firebase_uid,req.params.id);if(!result)return res.status(404).json({error:'Persistent task not found.',code:'PERSISTENT_TASK_NOT_FOUND'});
+  return res.set('Cache-Control','no-store').json(result);
+ }));
+ app.post('/api/persistent-tasks/:id/start',auth,persistentTaskCreateLimit,asyncRoute(async(req,res)=>{
+  if(!persistentAccountAllowed(req))return res.status(persistentTaskService?403:503).json({error:'Persistent tasks are unavailable.',code:'PERSISTENT_NOT_AVAILABLE'});
+  const result=await persistentTaskService.start(req.user.firebase_uid,req.params.id);if(!result)return res.status(404).json({error:'Persistent task not found.',code:'PERSISTENT_TASK_NOT_FOUND'});
+  return res.set('Cache-Control','no-store').status(result.started?202:result.terminal?200:503).json(result);
+ }));
+ app.post('/api/persistent-tasks/:id/cancel',auth,asyncRoute(async(req,res)=>{
+  if(!persistentAccountAllowed(req))return res.status(persistentTaskService?403:503).json({error:'Persistent tasks are unavailable.',code:'PERSISTENT_NOT_AVAILABLE'});
+  const result=await persistentTaskService.cancel(req.user.firebase_uid,req.params.id);if(!result)return res.status(404).json({error:'Persistent task not found.',code:'PERSISTENT_TASK_NOT_FOUND'});
+  return res.set('Cache-Control','no-store').json(result);
+ }));
+ app.post('/api/internal/persistent-tasks/:id/advance',persistentWorkflowInternalLimit,asyncRoute(async(req,res)=>{
+  const supplied=String(req.get('x-pongy-workflow-token')||'');
+  if(!constantTimeSecretMatch(config.persistentWorkflowInternalToken,supplied))return res.status(401).json({error:'Workflow authentication failed.',code:'PONGY_WORKFLOW_AUTH_FAILED'});
+  if(!persistentTaskService)return res.status(503).json({error:'Persistent task executor is unavailable.',code:'PERSISTENT_NOT_AVAILABLE'});
+  const result=await persistentTaskService.advance(req.params.id);
+  return res.set('Cache-Control','no-store').json(result);
+ }));
  app.get('/api/service-status',auth,asyncRoute(async(req,res)=>{
   const nowValue=now(),week=weekStart(nowValue),used=db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get(String(req.user.email).toLowerCase(),week)?.n||0,paid=Number(req.user.subscription_until)>nowValue,limit=paid?PAID_WEEKLY_LIMIT:FREE_WEEKLY_LIMIT,own=await personalApiStatus(req),developer=isDeveloper(req.user,config.developerEmails);
   const rateLimitDiagnostics=developer?{
@@ -619,7 +671,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
    fallbackCount:sharedRateLimitFallbacks,
    lastFallbackAt:sharedRateLimitLastFallbackAt?new Date(sharedRateLimitLastFallbackAt).toISOString():null
   }:null;
-  const diagnostics=developer?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit,firestoreBackupEnabled:config.firestoreSqliteBackupEnabled,persistentTaskStoreEnabled:!!persistentTaskStore,rateLimit:rateLimitDiagnostics}:null;
+  const diagnostics=developer?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit,firestoreBackupEnabled:config.firestoreSqliteBackupEnabled,persistentTaskStoreEnabled:!!persistentTaskStore,persistentWorkflowEnabled:!!persistentWorkflow,persistentExecutorMode:config.persistentExecutorMode,persistentExecutorEnabled:!!persistentTaskService,rateLimit:rateLimitDiagnostics}:null;
   res.json({...control.state(),maintenance:config.maintenanceMode===true||control.state().maintenance,aiUnavailable:own.connected?false:ai.temporarilyUnavailable(),weeklyUsed:used,weeklyLimit:limit,weeklyUnlimited:own.connected,paid,weeklyReset:nextWeekStart(nowValue),weeklyRemainingPercent:own.connected?100:Math.max(0,100*(limit-used)/limit),aiPoolStatus:ai.sharedPoolStatus(),userApi:own,...(diagnostics?{storageDiagnostics:diagnostics}:{})});
  }));
  app.get('/api/user-api',auth,asyncRoute(async(req,res)=>res.json(await personalApiStatus(req))));
@@ -982,7 +1034,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.use((_req,res)=>res.status(404).json({error:'Не найдено'}));
  app.use((err,_req,res,_next)=>{if(res.headersSent){res.end();return;}const status=err instanceof multer.MulterError?413:err.type==='entity.too.large'?413:err instanceof SyntaxError?400:err.status||500;if(status>=500&&publicErrorCode(err.code))console.warn('[service]',err.code);const friendly=/^(FIREBASE_|FIRESTORE_)/.test(err.code||'');res.status(status).json({error:friendly?'Что-то пошло не так. Попробуйте позже.':err.publicMessage?err.message:status>=500?'Сервис временно недоступен. Проверьте настройки сервера.':status===413?'Слишком большой запрос':status===400?'Некорректный запрос':err.message,...(publicErrorCode(err.code)?{code:err.code}:{})});});
  if(firestoreBackup)firestoreBackup.start(db,{intervalMs:config.firestoreBackupIntervalMs});
- return {app,db,ai,codes,reminders,backup:firestoreBackup,persistentTasks:persistentTaskStore,close(){firestoreBackup?.stop();accountUpdates.close();liveFrames.close();localSpeech.close();clearTimeout(feedbackStartup);clearInterval(feedbackInterval);authMailer.close();reminders.close();if(renderRedisConnection)void renderRedisConnection.close().catch(()=>{});db.close();}};
+ return {app,db,ai,codes,reminders,backup:firestoreBackup,persistentTasks:persistentTaskStore,persistentWorkflow,persistentTaskService,close(){firestoreBackup?.stop();accountUpdates.close();liveFrames.close();localSpeech.close();clearTimeout(feedbackStartup);clearInterval(feedbackInterval);authMailer.close();reminders.close();if(renderRedisConnection)void renderRedisConnection.close().catch(()=>{});db.close();}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const config=loadConfig(process.env,moduleRoot);
