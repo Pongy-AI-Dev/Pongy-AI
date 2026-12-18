@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+PackageIdentifier: PongyAI.PongyAI
+PackageVersion: 0.29.6
+PackageLocale: en-US
+Publisher: Pongy AI Dev
+PublisherUrl: https://pongy-ai.devs.surf/
+PrivacyUrl: https://pongy-ai.devs.surf/privacy.html
+PackageName: Pongy AI
+PackageUrl: https://pongy-ai.devs.surf/
+License: Proprietary
+Copyright: Copyright (c) 2026 Pongy AI Dev
+ShortDescription: AI assistant for chat, writing, code, files, notes and reminders.
+Description: Pongy AI is an AI assistant for conversations, writing, coding help, file workflows, notes and reminders. Availability of online AI features depends on the network and configured services.
+Moniker: pongy-ai
+Tags:
+  - AI
+  - Assistant
+  - Chat
+  - Productivity
+  - Notes
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

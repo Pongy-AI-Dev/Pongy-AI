@@ -52,7 +52,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import Database from 'better-sqlite3';
 import rateLimit from 'express-rate-limit';
-import {createRedisRateLimitStore,createRenderRedisConnection,RenderRedisRateLimitStore} from './lib/rate-limit-store.js';
+import {createRedisRateLimitStore,createRenderRedisConnection,RenderRedisRateLimitStore,inspectSharedRateLimitBackend} from './lib/rate-limit-store.js';
 import { Passport } from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import dns from 'node:dns';
@@ -181,7 +181,7 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
  const codes=new Codes(db,config.jwtSecret,now),ai=new FreeAI(config,fetchImpl,now),firebase=new FirebaseAuth(config,fetchImpl),app=express();
  app.disable('x-powered-by');if(config.trustProxy!==false){if(!Number.isInteger(config.trustProxy)||config.trustProxy<1)throw new Error('TRUST_PROXY must be a trusted hop count');app.set('trust proxy',config.trustProxy);}
  const renderRedisConnection=config.redisUrl?createRenderRedisConnection(config.redisUrl):null;
- let rateLimitSequence=0;
+ let rateLimitSequence=0,sharedRateLimitFallbacks=0,sharedRateLimitLastFallbackAt=0;
  const createRateLimiter=options=>{
   const store=renderRedisConnection
    ?new RenderRedisRateLimitStore({connection:renderRedisConnection,keySecret:config.sessionSecret,prefix:'route-'+(++rateLimitSequence)})
@@ -194,7 +194,7 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
   let lastFallbackNotice=0;
   return (req,res,next)=>sharedLimiter(req,res,error=>{
    if(!error)return next();
-   const at=Date.now();
+   const at=Date.now();sharedRateLimitFallbacks++;sharedRateLimitLastFallbackAt=at;
    if(at-lastFallbackNotice>=60000){console.warn('[rate-limit] shared backend unavailable; local per-instance fallback active');lastFallbackNotice=at;}
    return localLimiter(req,res,next);
   });
@@ -610,7 +610,16 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
   if(!own.connected&&store.enabled)return store.get(req.user.firebase_uid,req.firebaseIdToken,'userApi','main').then(saved=>{if(saved&&typeof saved.sealed==='string'&&userApi.restore(req.user.id,saved.sealed))return userApi.status(req.user.id);return own;}).catch(()=>own);
   return Promise.resolve(own);}
  function mirrorUserApi(req){if(!store.enabled)return;const sealed=userApi.exportSealed(req.user.id);if(!sealed)return;store.set(req.user.firebase_uid,req.firebaseIdToken,'userApi','main',{sealed,updated_at:now()}).catch(()=>{});}
- app.get('/api/service-status',auth,asyncRoute(async(req,res)=>{const nowValue=now(),week=weekStart(nowValue),used=db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get(String(req.user.email).toLowerCase(),week)?.n||0,paid=req.user.subscription_until>nowValue,limit=paid?PAID_WEEKLY_LIMIT:FREE_WEEKLY_LIMIT,own=await personalApiStatus(req),diagnostics=isDeveloper(req.user,config.developerEmails)?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit,firestoreBackupEnabled:config.firestoreSqliteBackupEnabled}:null;res.json({...control.state(),maintenance:config.maintenanceMode===true||control.state().maintenance,aiUnavailable:own.connected?false:ai.temporarilyUnavailable(),weeklyUsed:used,weeklyLimit:limit,weeklyUnlimited:own.connected,paid,weeklyReset:nextWeekStart(nowValue),weeklyRemainingPercent:own.connected?100:Math.max(0,100*(limit-used)/limit),aiPoolStatus:ai.sharedPoolStatus(),userApi:own,...(diagnostics?{storageDiagnostics:diagnostics}:{})});}));
+ app.get('/api/service-status',auth,asyncRoute(async(req,res)=>{
+  const nowValue=now(),week=weekStart(nowValue),used=db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get(String(req.user.email).toLowerCase(),week)?.n||0,paid=Number(req.user.subscription_until)>nowValue,limit=paid?PAID_WEEKLY_LIMIT:FREE_WEEKLY_LIMIT,own=await personalApiStatus(req),developer=isDeveloper(req.user,config.developerEmails);
+  const rateLimitDiagnostics=developer?{
+   ...(await inspectSharedRateLimitBackend({connection:renderRedisConnection,url:config.rateLimitRedisUrl,token:config.rateLimitRedisToken,fetchImpl})),
+   fallbackCount:sharedRateLimitFallbacks,
+   lastFallbackAt:sharedRateLimitLastFallbackAt?new Date(sharedRateLimitLastFallbackAt).toISOString():null
+  }:null;
+  const diagnostics=developer?{render:config.render,absoluteStoragePathConfigured:config.absoluteStoragePathConfigured,stableSessionSecrets:config.stableSecrets,explicitHistoryEncryptionKey:config.historyEncryptionKeyExplicit,firestoreBackupEnabled:config.firestoreSqliteBackupEnabled,rateLimit:rateLimitDiagnostics}:null;
+  res.json({...control.state(),maintenance:config.maintenanceMode===true||control.state().maintenance,aiUnavailable:own.connected?false:ai.temporarilyUnavailable(),weeklyUsed:used,weeklyLimit:limit,weeklyUnlimited:own.connected,paid,weeklyReset:nextWeekStart(nowValue),weeklyRemainingPercent:own.connected?100:Math.max(0,100*(limit-used)/limit),aiPoolStatus:ai.sharedPoolStatus(),userApi:own,...(diagnostics?{storageDiagnostics:diagnostics}:{})});
+ }));
  app.get('/api/user-api',auth,asyncRoute(async(req,res)=>res.json(await personalApiStatus(req))));
  const feedbackLimit=createRateLimiter({windowMs:3600000,max:10,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Слишком много отзывов. Попробуйте позже.'}});
  app.post('/api/feedback',auth,feedbackLimit,asyncRoute(async(req,res)=>{
