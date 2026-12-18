@@ -2,6 +2,8 @@
 const {launchExtensionContext}=require('./browser.cjs');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 (async()=>{
+ const engine=process.env.BROWSER_ENGINE||'chromium';
+ if(engine!=='chromium'){console.log('Focus extension popup UI is Chromium-only; MV3 popup integration skipped for '+engine+'.');return;}
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-focus-popup-'));
  const extension=path.resolve('native/browser-focus');
  const context=await launchExtensionContext(dir,extension);
