@@ -266,7 +266,7 @@
     if (id === "usage") void usage();
     if (id === "connections") void root.PongyConnections?.refreshSettings();
     if (id === "developer" && previous !== id) void admin();
-    if (id === "developer") { void $("settings-panel-developer")._loadAiFirmware?.(); void $("settings-panel-developer")._loadModerationReports?.(); }
+    if (id === "developer") { void $("settings-panel-developer")._loadAiFirmware?.(); void $("settings-panel-developer")._loadModerationReports?.(); void $("settings-panel-developer")._loadRateLimitDiagnostics?.(); }
     Object.keys(tabs).forEach((key) => {
       $("settings-tab-" + key).setAttribute(
         "aria-selected",
@@ -1437,6 +1437,30 @@
       });
     open.id = "adminCheckButton";
     p.append(open);
+    const rateLimitSection=node("section",undefined,"settings-subsection"),rateLimitTitle=node("h3",tr("Диагностика Redis","Redis diagnostics")),rateLimitHint=node("p",tr("Состояние общего хранилища ограничений запросов. Адрес и ключ доступа никогда не отображаются.","Shared rate-limit storage health. The connection URL and credentials are never displayed."),"settings-hint"),rateLimitStatus=node("p",tr("Ещё не проверено","Not checked yet"),"settings-hint"),rateLimitMeta=node("p","","settings-hint"),rateLimitRefresh=button(tr("Проверить Redis","Check Redis"),()=>void loadRateLimitDiagnostics(true));
+    rateLimitStatus.id="redisDiagnosticsStatus";rateLimitStatus.setAttribute("role","status");rateLimitStatus.dataset.ready="unknown";rateLimitMeta.id="redisDiagnosticsMeta";rateLimitRefresh.id="redisDiagnosticsRefresh";
+    rateLimitSection.append(rateLimitTitle,rateLimitHint,rateLimitStatus,rateLimitMeta,rateLimitRefresh);p.append(rateLimitSection);
+    let rateLimitDiagnosticsLoaded=false,rateLimitDiagnosticsOwner="";
+    async function loadRateLimitDiagnostics(force=false){
+      const owner=String(ctx.user()?.email||"");
+      if(owner!==rateLimitDiagnosticsOwner){rateLimitDiagnosticsOwner=owner;rateLimitDiagnosticsLoaded=false;}
+      if(rateLimitRefresh.disabled||(!force&&rateLimitDiagnosticsLoaded))return;
+      rateLimitRefresh.disabled=true;rateLimitStatus.dataset.ready="pending";rateLimitStatus.textContent=tr("Проверка Redis…","Checking Redis…");rateLimitMeta.textContent="";
+      try{
+        const value=await ctx.api("/api/service-status");
+        if(owner!==String(ctx.user()?.email||""))return;
+        const diagnostics=value.storageDiagnostics?.rateLimit;
+        if(!diagnostics)throw new Error(tr("Диагностика Redis недоступна для этой учётной записи.","Redis diagnostics are not available for this account."));
+        const backend=diagnostics.backend==="render-key-value"?"Render Key Value":diagnostics.backend==="upstash-rest"?"Upstash REST":"Local fallback",ready=diagnostics.configured===true&&diagnostics.ready===true;
+        rateLimitStatus.dataset.ready=String(ready);
+        rateLimitStatus.textContent=ready?tr("Redis отвечает: ","Redis is responding: ")+backend+" · "+Math.max(0,Number(diagnostics.latencyMs)||0)+" ms":diagnostics.configured===true?tr("Redis настроен, но PING не прошёл: ","Redis is configured, but PING failed: ")+backend:tr("Redis не настроен — применяется локальный режим ограничений.","Redis is not configured; rate limits use the local in-memory fallback.");
+        const fallbackCount=Math.max(0,Number(diagnostics.fallbackCount)||0),last=diagnostics.lastFallbackAt?new Date(diagnostics.lastFallbackAt):null;
+        rateLimitMeta.textContent=tr("Переключения на локальный режим: ","Local fallback switches: ")+fallbackCount+(last&&!Number.isNaN(last.getTime())?" · "+tr("Последнее: ","Last: ")+last.toLocaleString(ctx.lang()==="ru"?"ru-RU":"en-US"):"");
+        rateLimitDiagnosticsLoaded=true;
+      }catch(error){rateLimitDiagnosticsLoaded=false;rateLimitStatus.dataset.ready="false";rateLimitStatus.textContent=error.message||tr("Не удалось проверить Redis.","Redis health check failed.");}
+      finally{rateLimitRefresh.disabled=false;}
+    }
+    p._loadRateLimitDiagnostics=loadRateLimitDiagnostics;
     const firmware = node("section", undefined, "settings-subsection");
     const firmwareTitle = node("h3", tr("Настройки модели", "AI firmware"));
     const firmwareHint = node("p", tr("Глобальные правила поведения Pongy AI для всех пользователей. Настройки применяются на сервере.", "Global Pongy AI behaviour settings for all users. Changes are applied server-side."), "settings-hint");
