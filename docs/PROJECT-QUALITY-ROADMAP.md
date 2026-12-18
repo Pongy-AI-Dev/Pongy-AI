@@ -287,3 +287,14 @@ Targeted verification completed on 2026-12-17:
 - git diff --check: clean before this addendum.
 
 Still outstanding and deliberately not marked complete: physical Windows/Android install and microphone sessions, interactive GitHub OAuth sign-in, Smart PC native end-to-end actions, independent security audit, production Trustindex widget ID, multi-instance Redis consistency/load drill, and signed Windows installer release gate.
+
+## Persistent runtime implementation status - 2026-12-18
+
+- [x] Add a pure task-state machine with 48-hour deadline enforcement, revision checks, lease fencing/recovery, monotonic checkpoints, bounded retries and cancellation. Thirteen focused unit tests pass.
+- [ ] Implement encrypted Firestore task/payload storage with compare-and-set writes and recovery/reconciliation.
+- [ ] Register a Render Workflow with bounded idempotent tasks, replay-safe side effects, sleep/resume and cancellation.
+- [ ] Configure a least-privilege Render API key and a separate internal workflow token; these are not currently present in pongy-server environment variable names.
+- [ ] Complete staging fault-injection/quota/cancellation/ownership tests before considering production activation.
+- [ ] Keep Persistent unavailable until all infrastructure and runtime gates are verified.
+
+Architecture and activation gates: docs/operations/PERSISTENT-WORKFLOWS.md.
