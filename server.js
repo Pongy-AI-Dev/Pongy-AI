@@ -107,13 +107,13 @@ const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(nex
 const emailValue=value=>typeof value==='string'&&value.trim().length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())?value.trim().toLowerCase():null;
 const validPassword=value=>typeof value==='string'&&value.length>=8&&Buffer.byteLength(value,'utf8')<=72;
 const publicUser=(u,developerEmails)=>({id:u.id,email:u.email,nickname:u.nickname||'',avatar:u.avatar||'',subscription_until:u.subscription_until||0,smart_pc_until:u.smart_pc_until||0,developer:isDeveloper(u,developerEmails),adminGuest:u.adminGuest===true,adminGuestId:u.adminGuestId||null,localOnly:u.adminGuest===true});
-export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=fetch,policyAnalyzerEnabled=false,mailTransportFactory,webReader=readPage,now=Date.now,checkMx=async email=>{try{return (await dns.promises.resolveMx(email.split('@')[1])).length>0;}catch{return false;}}}={}){
+export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=fetch,policyAnalyzerEnabled=false,mailTransportFactory,webReader=readPage,now=Date.now,dependencies={},checkMx=async email=>{try{return (await dns.promises.resolveMx(email.split('@')[1])).length>0;}catch{return false;}}}={}){
  config.imageGenerationEnabled=config.imageGenerationEnabled===true&&(config.imageProvider==='pollinations'||config.imageProvider==='cloudflare'&&cloudflareImageConfigured(config)||String(config.imageModel||'').endsWith(':free'));config.paidModelsEnabled=false; // Paid model routing stays disabled; a product grant never opts into provider billing.
  fs.mkdirSync(path.dirname(config.databasePath),{recursive:true,mode:0o700});
  const db=new Database(config.databasePath);db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
  const firestoreBackup=config.firestoreSqliteBackupEnabled?new FirestoreSqliteBackup({projectId:config.firebaseProject,serviceAccount:config.firestoreBackupServiceAccountJson,encryptionKey:config.firestoreBackupEncryptionKey,fetchImpl}):null;
- const persistentTaskStore=config.persistentTaskStoreEnabled?new FirestorePersistentTaskStore({projectId:config.firebaseProject,serviceAccount:config.persistentTaskFirestoreServiceAccountJson,encryptionKey:config.persistentTaskEncryptionKey,ownerHashKey:config.persistentTaskOwnerHashKey,fetchImpl,now}):null;
- const persistentWorkflow=config.persistentWorkflowEnabled?new RenderPersistentWorkflowClient({apiKey:config.renderApiKey,flowSlug:config.persistentWorkflowSlug,fetchImpl,now}):null;
+ const persistentTaskStore=config.persistentTaskStoreEnabled?(dependencies.persistentTaskStore||new FirestorePersistentTaskStore({projectId:config.firebaseProject,serviceAccount:config.persistentTaskFirestoreServiceAccountJson,encryptionKey:config.persistentTaskEncryptionKey,ownerHashKey:config.persistentTaskOwnerHashKey,fetchImpl,now})):null;
+ const persistentWorkflow=config.persistentWorkflowEnabled?(dependencies.persistentWorkflow||new RenderPersistentWorkflowClient({apiKey:config.renderApiKey,flowSlug:config.persistentWorkflowSlug,fetchImpl,now})):null;
  const guestSessions=createGuestSessions(db,now);
  db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT UNIQUE NOT NULL,password TEXT,nickname TEXT DEFAULT '',avatar TEXT DEFAULT '',subscription_until INTEGER DEFAULT 0,google_id TEXT DEFAULT '',email_verified INTEGER DEFAULT 0,token_version INTEGER DEFAULT 0,created_at INTEGER DEFAULT (strftime('%s','now')*1000));
  CREATE TABLE IF NOT EXISTS chats(id TEXT NOT NULL,user_id INTEGER NOT NULL,title TEXT DEFAULT '',messages TEXT DEFAULT '[]',updated_at INTEGER,pinned INTEGER DEFAULT 0,PRIMARY KEY(id,user_id),FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
@@ -544,7 +544,7 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.post('/api/pay/create',auth,(_req,res)=>res.status(503).json({error:'Оплата временно недоступна.',code:'PAYMENT_NOT_CONFIGURED'}));
  const userApi=createUserApi({db,config,fetchImpl,now,busy:ai.busy});
  const messagePolicy=createChatPolicy(db),resources=createResourceClient({db,config,fetchImpl,now});
- const persistentPlasmonExecutor=persistentTaskStore&&persistentWorkflow&&config.persistentExecutorMode==='text'?createPersistentPlasmonExecutor({ai,config,now}):null;
+ const persistentPlasmonExecutor=persistentTaskStore&&persistentWorkflow&&config.persistentExecutorMode==='text'?(dependencies.persistentPlasmonExecutor||createPersistentPlasmonExecutor({ai,config,now})):null;
  const persistentTaskService=persistentPlasmonExecutor?createPersistentTaskService({store:persistentTaskStore,workflow:persistentWorkflow,advanceOptions:{now,
   reserve:async({task,payload,step})=>{
    const account=String(payload.email||'').toLowerCase(),chat='persistent:'+task.id+':'+step;

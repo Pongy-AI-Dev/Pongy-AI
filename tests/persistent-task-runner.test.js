@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPersistentTask, transitionPersistentTask, publicPersistentTaskStatus } from '../lib/persistent-task-state.js';
 import { advancePersistentTask } from '../lib/persistent-task-runner.js';
@@ -93,4 +93,4 @@ test('rejects invalid executor output without committing a checkpoint',async()=>
  const store=memoryStore(),args=deps(store,{execute:async()=>({complete:false,text:'',stage:'bad stage',progress:50})});
  const result=await advancePersistentTask(args);
  const saved=await store.getForWorker(args.taskId);assert.equal(result.status,'failed');assert.equal(result.failureCode,'persistent_step_invalid');assert.equal(saved.task.status,'failed');assert.equal(saved.task.checkpoint.seq,0);
-});\n
+});
