@@ -18,7 +18,7 @@ function fixture({duration=12.5,frame=Buffer.from([0xff,0xd8,0xff,0xd9]),ffmpegE
     queueMicrotask(()=>{
      const isProbe=command==='ffprobe';
      child.stderr.end(isProbe?'':'fixture');
-     child.stdout.end(isProbe?String(duration)+'\\n':frame);
+     child.stdout.end(isProbe?String(duration)+String.fromCharCode(10):frame);
      child.emit('close',isProbe?ffprobeExit:ffmpegExit);
      callback();
     });
@@ -32,12 +32,13 @@ function fixture({duration=12.5,frame=Buffer.from([0xff,0xd8,0xff,0xd9]),ffmpegE
 const source=Buffer.from('valid container fixture bytes');
 
 test('server video analysis probes duration then creates a bounded chronological FFmpeg contact sheet',async()=>{
- const f=fixture(),result=await analyzeVideo(source,{spawnImpl:f.spawnImpl});
+ const f=fixture(),result=await analyzeVideo(source,{spawnImpl:f.spawnImpl,inputPath:'/private/upload/clip.mp4'});
  assert.equal(f.calls.length,2);
  assert.equal(f.calls[0].command,'ffprobe');
  assert.equal(f.calls[1].command,'ffmpeg');
- assert.ok(f.calls.every(call=>call.args.includes('pipe:0')));
+ assert.ok(f.calls.every(call=>call.args.includes('/private/upload/clip.mp4')),'FFprobe and FFmpeg must read the seekable private upload file');
  assert.ok(f.calls[1].args.includes('pipe:1'));
+ assert.ok(f.calls.every(call=>call.options.shell===undefined));
  assert.equal(f.calls[1].options.shell,undefined,'the media processor must not use a shell');
  const filter=f.calls[1].args[f.calls[1].args.indexOf('-vf')+1];
  assert.match(filter,/fps=/);assert.match(filter,/scale=224:126/);assert.match(filter,/tile=5x4/);
