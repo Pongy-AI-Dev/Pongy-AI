@@ -288,7 +288,7 @@ Targeted verification completed on 2026-12-17:
 
 Still outstanding and deliberately not marked complete: physical Windows/Android install and microphone sessions, interactive GitHub OAuth sign-in, Smart PC native end-to-end actions, independent security audit, production Trustindex widget ID, multi-instance Redis consistency/load drill, and signed Windows installer release gate.
 
-## Persistent runtime implementation status - 2026-12-18
+## Persistent runtime implementation status - 2026-12-19
 
 - [x] Add a pure task-state machine with 48-hour deadline enforcement, revision checks, lease fencing/heartbeat/recovery, monotonic checkpoints, bounded per-step retries and cancellation.
 - [x] Add a server-only Firestore REST repository adapter with AES-GCM task/payload envelopes, HMAC owner isolation, updateTime CAS, idempotent creation and worker queue paging. Mock REST tests cover owner isolation, replay-safe creation, stale-writer races and tamper detection; no live Firebase credentials were used.
@@ -297,6 +297,8 @@ Still outstanding and deliberately not marked complete: physical Windows/Android
 - [x] Add a bounded Persistent runner with quota reservation/settlement per step, retry classification, lease recovery, cancellation checks, 60-second minimum pauses and hard 48-hour deadline.
 - [x] Add a Plasmon-only text executor and Render Workflow SDK flow. The current executor has no external tools, shell, filesystem, web, GitHub or device access.
 - [x] Add focused automated coverage for state, Firestore mock REST, runner, service, Plasmon executor, access policy, Render trigger and Workflow orchestration.
+- [x] Add real Express HTTP integration fixtures for developer allowlist enforcement, Firebase session fallback, task lifecycle routes, cross-owner isolation, internal-token validation and quota reservation settlement; verify oversized checkpoint history preserves the newest work.
+- [x] Align Plasmon Chat Completions requests with GPT-6.3 Astra reasoning requirements: send easoning_effort, omit sampling parameters, and clamp unsupported off mode to low; live gateway passthrough remains a staging gate.
 - [ ] Create and deploy the separate Render Workflow resource in staging; no such resource exists in the workspace yet.
 - [ ] Configure the dedicated task-store service account, separate encryption/HMAC keys, scoped Render API key, flow slug and internal token. Render production variable names were checked; these new keys are not configured.
 - [ ] Run live staging create/read/CAS/restore, workflow replay, cancellation, quota exhaustion and provider failure tests with non-sensitive data.

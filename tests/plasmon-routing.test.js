@@ -39,6 +39,8 @@ test('Plasmon uses the configured HTTPS OpenAI-compatible endpoint and keeps its
  const body=JSON.parse(request.options.body);
  assert.equal(body.model,config.plasmonModel);
  assert.equal(body.stream,true);
+ assert.equal(body.reasoning_effort,'medium');
+ assert.equal(body.temperature,undefined,'GPT-6.3 Astra reasoning calls must omit sampling temperature');
  assert.equal(body.provider,undefined,'Plasmon must not receive OpenRouter-specific routing options');
 });
 test('Plasmon is placed first only for a verified developer choosing it; public users never receive the route',async()=>{
@@ -67,4 +69,17 @@ test('Plasmon provider failure immediately falls back to the best eligible free 
  assert.match(res.output,/Free fallback completed the answer/);
  assert.match(res.output,/\[DONE\]/);
  assert.equal(ai.busy.size,0);
+});
+
+test('Plasmon maps Pongy reasoning modes to GPT-6.3 Astra supported efforts and omits sampling parameters',()=>{
+ const cases=[['low','low'],['middle','medium'],['high','high'],['extra_high','xhigh'],['max','xhigh'],['persistent','xhigh'],['off','low']];
+ for(const [reasoningLevel,expected] of cases){
+  const request=completionRequest({plasmonApiKey:'fixture',plasmonBaseUrl:'https://plasmon.example/v1',plasmonModel:'gpt-6.3-astra',maxOutputTokens:2048},PLASMON_PREFIX+'gpt-6.3-astra',[{role:'user',content:'Hello'}],[],{reasoningLevel});
+  const body=JSON.parse(request.options.body);
+  assert.equal(body.reasoning_effort,expected,reasoningLevel);
+  assert.equal(body.temperature,undefined,reasoningLevel);
+  assert.equal(body.top_p,undefined,reasoningLevel);
+ }
+ const voiceRequest=completionRequest({plasmonApiKey:'fixture',plasmonBaseUrl:'https://plasmon.example/v1',plasmonModel:'gpt-6.3-astra',maxOutputTokens:2048},PLASMON_PREFIX+'gpt-6.3-astra',[{role:'user',content:'Hello'}],[],{reasoningLevel:'off',voiceMode:true});
+ assert.equal(JSON.parse(voiceRequest.options.body).reasoning_effort,'low','GPT-6.3 Astra does not support disabled reasoning');
 });

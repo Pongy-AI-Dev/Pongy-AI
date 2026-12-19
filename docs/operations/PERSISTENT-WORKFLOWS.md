@@ -56,6 +56,16 @@ Create a fine-grained API key limited to the required Workflow read and run perm
 
 The targeted Persistent suites cover state transitions, Firestore mock-REST encryption/CAS/owner isolation, workflow trigger/idempotency, text-only Plasmon execution, quota/lease/recovery, cancellation and Firebase/developer isolation. They do not prove a live Firestore write, live Render invocation, or real provider response. A live provider call was intentionally not performed.
 
+The HTTP integration fixture in `tests/persistent-task-api.test.js` starts the real Express app and uses the real Firebase session middleware. Firebase refresh/identity endpoints are fixture responses; Firestore deliberately returns HTTP 503 so the tests exercise the documented signed-session/Firebase-refresh fallback. The fixture verifies create/status/start/cancel, the authenticated internal advance route, constant-time token gate behavior, cross-owner 404 responses, ordinary verified-user denial (403), and default-off behavior (503). It also checks that a successful model step settles exactly one 0.25 quota reservation. This is local middleware and route coverage, **not** a production Firebase/Firestore integration test.
+
+The Plasmon executor regression suite also verifies that history trimming discards only the oldest checkpoint when the context budget is exceeded, preserving the newest saved work.
+
+## Plasmon API compatibility
+
+The public Tooken Club model entry documents `gpt-6.3-astra` for Chat Completions and streaming; it recommends `/v1/responses` for function calling. The current executor intentionally stays on text-only `/v1/chat/completions` and does not send tools. The request maps Pongy reasoning modes to GPT-6.3 Astra `reasoning_effort` values (`low`, `medium`, `high`, `xhigh`); `off` is clamped to `low` because the model does not support disabled reasoning. Sampling fields such as `temperature` and `top_p` are omitted for reasoning requests.
+
+References: [Tooken Club GPT-6.3 Astra](https://tooken.club/models/gpt-6-3-astra), [OpenAI reasoning guide](https://developers.openai.com/api/docs/guides/reasoning?api-mode=chat), [OpenAI deployment checklist](https://developers.openai.com/api/docs/guides/deployment-checklist). These sources establish the advertised endpoint and model parameter contract; they do not prove that the Tooken gateway forwarded a live request successfully. No live key-based request has been made. Validate the gateway parameter passthrough and streaming response in staging before enabling Persistent.
+
 Before enabling the UI, still required:
 
 1. Push the completed code and deploy the workflow resource in a staging branch/resource.
