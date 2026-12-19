@@ -3130,3 +3130,27 @@ body:has(#settingsModal.open) #sidebar{visibility:hidden!important;pointer-event
  .reasoning-track-wrap,.reasoning-range{height:27px}
 }
 @media(prefers-reduced-motion:reduce){.reasoning-panel,.reasoning-tool,.reasoning-stop i,.reasoning-track-fill,.reasoning-track-fill:after{transition:none!important;animation:none!important}}
+
+/* Thinking is a plain, transparent disclosure label — the activity dot carries the live state. */
+.progress-title,.thinking-label,.progress-live .progress-title{
+ background:transparent!important;
+ background-image:none!important;
+ background-clip:border-box!important;
+ -webkit-background-clip:border-box!important;
+ color:var(--fg2)!important;
+ -webkit-text-fill-color:currentColor!important;
+ text-shadow:none!important;
+ animation:none!important;
+ user-select:none;
+}
+.progress-live .progress-title{color:var(--accent)!important}
+.progress-toggle{background:transparent!important;background-image:none!important;box-shadow:none!important}
+.progress-toggle::before,.progress-toggle::after{display:none!important}
+.progress-toggle>svg{transition:transform .28s cubic-bezier(.22,.8,.2,1),color .2s ease}
+.progress-body{transition:opacity .24s ease,transform .28s cubic-bezier(.22,.8,.2,1)}
+.progress-live>span:after{animation:pulse 1.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+ .progress-title,.thinking-label,.progress-live .progress-title{animation:none!important}
+ .progress-toggle>svg,.progress-body{transition:none!important}
+ .progress-live>span:after{animation:none!important}
+}
