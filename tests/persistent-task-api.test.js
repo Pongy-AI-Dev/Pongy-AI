@@ -10,8 +10,9 @@ import { createApp } from '../server.js';
 import { publicPersistentTaskStatus } from '../lib/persistent-task-state.js';
 
 const IDENTITIES = [
-  { uid: 'firebase-owner-0001', email: 'admin@example.test', refreshToken: 'refresh-owner-0001' },
-  { uid: 'firebase-owner-0002', email: 'second-admin@example.test', refreshToken: 'refresh-owner-0002' }
+  { uid: 'firebase-owner-0001', email: 'admin@example.test', refreshToken: 'refresh-owner-0001', developer: true },
+  { uid: 'firebase-owner-0002', email: 'second-admin@example.test', refreshToken: 'refresh-owner-0002', developer: true },
+  { uid: 'firebase-user-0003', email: 'ordinary-user@example.test', refreshToken: 'refresh-user-0003', developer: false }
 ];
 
 function createMemoryTaskStore() {
@@ -94,7 +95,7 @@ async function makeFixture({ persistent = false } = {}) {
     SESSION_SECRET: 'persistent-api-fixture-session-secret-'.repeat(2)
   };
   const config = loadConfig(env, directory);
-  config.developerEmails = IDENTITIES.map(identity => identity.email);
+  config.developerEmails = IDENTITIES.filter(identity => identity.developer).map(identity => identity.email);
   const fetchImpl = createFirebaseFixtureFetch();
   const firebase = new FirebaseAuth(config, fetchImpl);
   let taskStore;
@@ -163,6 +164,13 @@ test('Persistent HTTP routes enforce Firebase developer ownership and execute on
   t.after(() => fixture.close());
   assert.ok(fixture.runtime.persistentTaskService, 'Persistent service should exist only with all feature gates enabled');
 
+  const nonDeveloper = await fixture.request(IDENTITIES[2].uid, '/api/persistent-tasks', {
+    method: 'POST', body: JSON.stringify({ prompt: 'A normal verified account must not access the developer runtime.' })
+  });
+  assert.equal(nonDeveloper.status, 403);
+  assert.equal((await nonDeveloper.json()).code, 'PERSISTENT_ACCOUNT_REQUIRED');
+  assert.equal(fixture.taskStore.documents.size, 0, 'Non-developer requests must not create durable tasks');
+
   const createdResponse = await fixture.request(IDENTITIES[0].uid, '/api/persistent-tasks', {
     method: 'POST', body: JSON.stringify({ prompt: 'Prepare a compact project outline.', profile: 'general', locale: 'en' })
   });
@@ -211,6 +219,10 @@ test('Persistent HTTP routes enforce Firebase developer ownership and execute on
   const finalTask = await completed.json();
   assert.equal(finalTask.task.status, 'completed');
   assert.match(finalTask.result, /^Persistent task completed:/);
+  const quota = fixture.runtime.db.prepare('SELECT n FROM message_weekly WHERE account = ?').get(IDENTITIES[0].email);
+  assert.equal(quota?.n, 0.25, 'A successful Persistent step must settle its bounded quota reservation');
+  const reservations = fixture.runtime.db.prepare('SELECT state, cost FROM message_reservations WHERE account = ?').all(IDENTITIES[0].email);
+  assert.deepEqual(reservations, [{ state: 'completed', cost: 0.25 }]);
 });
 
 test('Persistent remains unavailable with the default-off configuration and rejects unauthenticated workflow triggers', async t => {
