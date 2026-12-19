@@ -3150,7 +3150,7 @@ body:has(#settingsModal.open) #sidebar{visibility:hidden!important;pointer-event
 .progress-body{transition:opacity .24s ease,transform .28s cubic-bezier(.22,.8,.2,1)}
 .progress-live>span:after{animation:pulse 1.5s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){
- .progress-title,.thinking-label,.progress-live .progress-title{animation:none!important}
+ html:root:not([data-motion="full"][data-motion-explicit="true"]) .progress-title,html:root:not([data-motion="full"][data-motion-explicit="true"]) .thinking-label,html:root:not([data-motion="full"][data-motion-explicit="true"]) .progress-live .progress-title{animation:none!important}
  .progress-toggle>svg,.progress-body{transition:none!important}
  .progress-live>span:after{animation:none!important}
 }
