@@ -972,6 +972,7 @@ function resetReasoningControls(agentId){state.speedMultiplier=1;selectThinking(
 function reasoningSliderMarkup(agentId,mode,disabled){
  var stops=REASONING_STOPS,preview=mode==='persistent'?'max':mode==='auto'?(state.autoResolvedLevel=reasoningPreview($('userInput')?.value||'')):mode,index=Math.max(0,stops.indexOf(preview)),position=index/(stops.length-1)*100,quota=reasoningQuotaMultiplier(agentId,mode),activeName=mode==='auto'?reasoningText('auto')+' · '+reasoningName(preview):reasoningName(mode),persistent=agentId==='plasmon',persistentDisabled=!persistent||!persistentTasksAvailable||!state.smart||disabled,maxAllowed=agentId==='extra'&&isSubActive(),sliderDisabled=disabled||mode==='persistent';
  var dots=stops.map(function(id,i){var available=id!=='max'||maxAllowed;return '<span class="reasoning-stop'+(i<=index?' reached':'')+(id===preview?' current':'')+(available?'':' locked')+'" data-reasoning-stop="'+id+'" aria-hidden="true"><i></i></span>'}).join('');
+ var persistentControl=persistentTasksAvailable?'<button type="button" class="reasoning-tool reasoning-persistent'+(mode==='persistent'?' active':'')+'" data-reasoning-persistent aria-label="'+esc(reasoningText('persistent'))+'" title="'+esc(persistentDisabled?reasoningText('persistentUnavailable'):reasoningText('persistentDesc'))+'" '+(persistentDisabled?'disabled':'')+'>'+SVGS.bolt+'</button>':'';
  return '<div class="reasoning-panel'+(disabled?' is-off':'')+(mode==='persistent'?' is-persistent':'')+'" data-mode="'+esc(preview)+'" data-reasoning-panel="'+esc(agentId)+'">'+
   '<div class="reasoning-side reasoning-side-left">'+
    '<button type="button" class="reasoning-tool reasoning-auto" data-reasoning-auto aria-label="'+esc(reasoningText('auto'))+'" title="'+esc(reasoningText('autoDesc'))+'" '+(disabled?'disabled':'')+'>'+SVGS.brain+'</button>'+
@@ -988,7 +989,7 @@ function reasoningSliderMarkup(agentId,mode,disabled){
   '</div>'+
   '<div class="reasoning-side reasoning-side-right">'+
    '<button type="button" class="reasoning-tool reasoning-reset" data-reasoning-reset aria-label="'+esc(reasoningText('reset'))+'" title="'+esc(reasoningText('reset'))+'" '+(disabled?'disabled':'')+'><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.6 9a8 8 0 0 1 13.1-2L20 12M4 17v-5h5"/><path d="M6.3 13a8 8 0 0 0 13.1 2"/></svg></button>'+
-   '<button type="button" class="reasoning-tool reasoning-persistent'+(mode==='persistent'?' active':'')+'" data-reasoning-persistent aria-label="'+esc(reasoningText('persistent'))+'" title="'+esc(persistentDisabled?reasoningText('persistentUnavailable'):reasoningText('persistentDesc'))+'" '+(persistentDisabled?'disabled':'')+'>'+SVGS.bolt+'</button>'+
+   persistentControl+
   '</div></div>';
 }
 function renderChatModelSelector(){
