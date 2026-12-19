@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPersistentPlasmonExecutor, persistentPlasmonExecutorConstants } from '../lib/persistent-plasmon-executor.js';
 import { PLASMON_PREFIX } from '../lib/text-provider.js';
@@ -56,4 +56,15 @@ test('fails fast when Plasmon is not configured or task step was cancelled',asyn
 test('declares text-only capability instead of suggesting tool access',()=>{
  assert.equal(persistentPlasmonExecutorConstants.provider,'plasmon-direct');
  assert.ok(persistentPlasmonExecutorConstants.maxOutputChars<=28_000);
+});
+
+test('retains the newest checkpoints when history exceeds the context budget',async()=>{
+ const ai=fakeAI(output({complete:true,progress:100,stage:'completed',text:'Final answer'}));
+ const history=Array.from({length:8},(_,index)=>({seq:index+1,stage:'stage_'+(index+1),text:'x'.repeat(9000)}));
+ await createPersistentPlasmonExecutor({ai,config})({task,payload:{...payload,history},checkpoint:{seq:8,stage:'stage_8',progress:90,data:{}},signal:new AbortController().signal});
+ const messages=ai.calls.completion[0][1].filter(message=>message.role==='assistant').map(message=>message.content);
+ assert.equal(messages.length,7,'only the oldest oversized checkpoint should be trimmed');
+ assert.ok(messages.some(message=>message.startsWith('Checkpoint 2 (stage_2):')));
+ assert.ok(messages.some(message=>message.startsWith('Checkpoint 8 (stage_8):')));
+ assert.ok(!messages.some(message=>message.startsWith('Checkpoint 1 (stage_1):')));
 });
