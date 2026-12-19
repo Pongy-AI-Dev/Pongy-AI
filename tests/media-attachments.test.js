@@ -11,14 +11,18 @@ const fixtures={
   webm:ebml,mkv:ebml,avi:avi(),ogv:Buffer.from('OggS\x00\x02fixture'),
   mpeg:Buffer.from([0,0,1,0xba,0,0,0,0])
 };
+const videoAnalyzer=async()=>({mime:'image/jpeg',base64:Buffer.from([0xff,0xd8,0xff,0xd9]).toString('base64'),duration:2,sampleCount:20,timestamps:Array.from({length:20},(_,i)=>i/10),generatedBy:'server-ffmpeg'});
 
 test('common video containers including QuickTime MOV are safely recognized as video attachments',async()=>{
   for(const [ext,buffer] of Object.entries(fixtures)){
-    const file=await extractFile({originalname:'clip.'+ext,buffer});
+    const file=await extractFile({originalname:'clip.'+ext,buffer},{videoAnalyzer});
     assert.equal(file.video,true,ext+' was not marked as video');
     assert.equal(file.analysisKind,'video',ext+' did not use the video analysis path');
     assert.equal(file.mime,({mp4:'video/mp4',m4v:'video/x-m4v',mov:'video/quicktime','3gp':'video/3gpp',webm:'video/webm',mkv:'video/x-matroska',avi:'video/x-msvideo',ogv:'video/ogg',mpeg:'video/mpeg'})[ext]);
     assert.equal(file.analysisComplete,false);
+    assert.equal(file.base64,buffer.toString('base64'),'the playable source video must remain byte-identical');
+    assert.equal(file.videoFrames.sampleCount,20,'server-generated samples must be stored as analysis metadata');
+    assert.match(file.analysisNote,/server/i);
   }
 });
 
@@ -43,3 +47,5 @@ test('image generation placeholder uses a denser smooth 18 by 18 particle field'
   assert(css.includes('image-dot-flow 3.6s cubic-bezier'));
   assert(css.includes('@keyframes image-dot-flow'));
 });
+
+test('video byte limit matches the bounded encrypted account-store record size',async()=>{const analyzer=async()=>({mime:'image/jpeg',base64:'',duration:2,sampleCount:20,timestamps:[]});await assert.rejects(()=>extractFile({originalname:'large.mp4',buffer:Buffer.alloc(10*1024*1024+1)},{videoAnalyzer:analyzer}),error=>error.code==='VIDEO_TOO_LARGE'&&error.status===413);});
