@@ -7,7 +7,7 @@ const html=read('public/index.html'),app=read('public/app.js'),smart=read('publi
 
 test('desktop-only composer access control is placed next to attachments and exposes exactly three modes',()=>{
  const plus=html.indexOf('id="attachBtn"'),mode=html.indexOf('id="deviceAccessModeBtn"'),menu=html.indexOf('id="deviceAccessModeMenu"');
- assert.ok(plus>=0&&mode>plus&&menu>mode);
+ assert.ok(plus>=0&&mode>=0&&mode<plus&&menu>plus);
  assert.match(html,/data-access-mode="ask"/);
  assert.match(html,/data-access-mode="allow"/);
  assert.match(html,/data-access-mode="full"/);

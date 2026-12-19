@@ -93,6 +93,20 @@ test('tool results survive model failover and side-effect tools are not re-run',
  assert.match(res.output,/Finished using the completed action/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
 });
 
+test('failed tools carry bounded recovery guidance so independent safe work can continue',async()=>{
+ const {EventEmitter}=await import('node:events');let requestCount=0,toolRuns=0;
+ const ai=new FreeAI({openrouterKey:'fixture-key',aiTotalMs:3500,aiAttemptMs:500,aiFirstTokenMs:1200,aiComplexFirstTokenMs:1200,maxConcurrent:1,maxOutputTokens:128,maxAiAttempts:1,modelPreferences:[]},async(_url,options)=>{
+  const body=JSON.parse(options.body);requestCount++;
+  if(requestCount===1)return new Response('data: '+JSON.stringify({choices:[{delta:{tool_calls:[{index:0,id:'call-failed',type:'function',function:{name:'create_files',arguments:'{"name":"blocked.txt"}'}}]},finish_reason:'tool_calls'}]})+'\n\ndata: [DONE]\n\n');
+  const toolMessage=body.messages.find(message=>message.role==='tool'&&message.tool_call_id==='call-failed');assert(toolMessage);const result=JSON.parse(toolMessage.content);assert.match(result.recoveryGuidance,/Preserve verified results|Сохрани уже подтверждённые результаты/);assert.match(result.recoveryGuidance,/Do not claim success|Не заявляй об успехе/);
+  return new Response('data: '+JSON.stringify({choices:[{delta:{content:'I completed the independent safe steps; file creation remains blocked.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');
+ });
+ ai.models=async()=>['fixture:free'];ai.expires=Date.now()+10000;ai.catalog=[{id:'fixture:free',tools:true,context:32000}];
+ const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>{res.headersSent=true};res.write=value=>{res.output+=value;return true};res.end=value=>{res.output+=value||'';res.writableEnded=true};
+ await ai.respond({user:{id:42},body:{locale:'en'}},res,[{role:'user',content:'Create the file and complete the other independent tasks.'}],{tools:[{type:'function',function:{name:'create_files',parameters:{type:'object',properties:{name:{type:'string'}},required:['name'],additionalProperties:false}}}],runTool:async()=>{toolRuns++;return {error:'The file operation is currently unavailable.'};}});
+ assert.equal(toolRuns,1);assert.equal(requestCount,2);assert.match(res.output,/independent safe steps/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
+});
+
 test('measured model speed reorders healthy chat candidates while cold starts retain curated quality order',async()=>{
  const ai=new FreeAI({openrouterKey:'fixture-key',modelPreferences:[],maxAiAttempts:3},async()=>{throw Error('Unexpected catalogue fetch')});
  ai.expires=Date.now()+10000;

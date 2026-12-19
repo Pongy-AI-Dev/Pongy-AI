@@ -353,3 +353,10 @@ body.benchmark-page,html:has(.benchmark-page){min-width:320px;overflow-x:hidden}
 #inputInner>.input-box,#inputInner>.input-box .composer-editor,#inputInner>.input-box:focus-within{
  border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important
 }
+
+/* Keep the mobile support icon aligned with the other topbar controls and replace the desktop hide-sidebar action. */
+@media(max-width:700px){
+ html body #topbar .tb-actions>#directSupportLauncher{box-sizing:border-box!important;display:grid!important;place-items:center!important;position:relative!important;inset:auto!important;align-self:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:var(--fg2)!important;box-shadow:none!important;transform:none!important;translate:none!important}
+ html body #topbar .tb-actions>#directSupportLauncher svg{display:block!important;flex:none!important;width:19px!important;height:19px!important;margin:0!important;color:currentColor!important}
+ html body #topbar .tb-actions>#hideSidebarBtn{display:none!important}
+}

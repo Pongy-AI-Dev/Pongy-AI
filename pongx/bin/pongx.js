@@ -20,7 +20,7 @@ const MAX_CONTEXT=100000,MAX_FILE=1000000,MAX_CHANGES=20;
 const ansi=process.stdout.isTTY,ESC=String.fromCharCode(27),NL=String.fromCharCode(10);
 const c=(code,s)=>ansi?ESC+'['+code+'m'+s+ESC+'[0m':s;
 const cyan=s=>c('36;1',s),green=s=>c('32;1',s),yellow=s=>c('33;1',s),red=s=>c('31;1',s),muted=s=>c('90',s);
-let activeReadline=null;const ask=async prompt=>{const message=String(prompt??'');try{const value=activeReadline?await activeReadline.question(message):await (async()=>{const rl=readline.createInterface({input:process.stdin,output:process.stdout});try{return await rl.question(message)}finally{rl.close()}})();return typeof value==='string'?value:'';}catch{return '';}};
+let activeReadline=null;const ask=async prompt=>{const message=String(prompt??'');try{const value=activeReadline?await activeReadline.question(message):await (async()=>{const rl=readline.createInterface({input:process.stdin,output:process.stdout});try{return await rl.question(message)}finally{rl.close()}})();return typeof value==='string'?value:'';}catch{return '';}};const askValue=async prompt=>String(await ask(prompt)||'').trim();
 async function askSecret(prompt){
  process.stdout.write(prompt);
  const sink=new Writable({write(_chunk,_encoding,done){done()}});
@@ -52,8 +52,8 @@ function loadCredential(){
 }
 async function login(){
  console.log(cyan(NL+'PongX · secure account connection'));
- const origin=normalizeOrigin((await ask('Pongy address ['+ORIGIN+']: ')).trim()||ORIGIN);
- const email=(await ask('Email: ')).trim();if(!email)throw new Error('Email is required.');
+ const origin=normalizeOrigin(await askValue('Pongy address ['+ORIGIN+']: ')||ORIGIN);
+ const email=await askValue('Email: ');if(!email)throw new Error('Email is required.');
  const password=await askSecret('Password (hidden): ');
  const response=await fetch(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({email,password}),redirect:'error',signal:AbortSignal.timeout(45000)});
  const body=await response.json().catch(()=>({}));
@@ -66,7 +66,7 @@ async function login(){
  const status=await statusResponse.json();
  const advertisedEndpoint=normalizeApiEndpoint(status.endpoint),apiOrigin=new URL(advertisedEndpoint).origin;
  const confirmation=status.connected?'An API key already exists. Rotating it invalidates other integrations. Rotate now? [y/N]: ':'Create a Pongy API key for PongX? [y/N]: ';
- const answer=(await ask(confirmation)).trim().toLowerCase();
+ const answer=(await askValue(confirmation)).toLowerCase();
  if(!['y','yes','да'].includes(answer)){console.log(yellow('No key was created or changed. You can use PONGY_API_KEY to connect an existing key.'));return;}
  const keyResponse=await fetch(origin+'/api/api-key',{method:'POST',headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(30000)});
  const key=await keyResponse.json().catch(()=>({}));
@@ -144,7 +144,7 @@ async function applyChanges(changes){
  }
  console.log(cyan(NL+'Proposed changes'));
  for(const item of plan){console.log((item.exists?'  ~ ':'  + ')+item.path);const diff=preview(item.old,item.content);if(diff)console.log(diff.split(NL).map(x=>'    '+x).join(NL));}
- const answer=(await ask(yellow(NL+'Apply these changes to the selected project? [y/N]: '))).trim().toLowerCase();
+ const answer=(await askValue(yellow(NL+'Apply these changes to the selected project? [y/N]: '))).toLowerCase();
  if(!['y','yes','да'].includes(answer)){console.log(muted('Changes discarded.'));return;}
  const backup=backupRoot();fs.mkdirSync(backup,{recursive:true});const manifest=[];
  try{
@@ -180,7 +180,7 @@ function resolveNpmCli(){
 async function runTests(){
  if(!workspace)throw new Error('Open a project first.');const pkg=path.join(workspace,'package.json');if(!fs.existsSync(pkg))throw new Error('No package.json found in this project.');
  const scripts=JSON.parse(fs.readFileSync(pkg,'utf8')).scripts||{},tasks=['test','check'].filter(name=>typeof scripts[name]==='string');if(!tasks.length)throw new Error('This project has no npm test or check script.');
- if(!['y','yes','да'].includes((await ask('Run '+tasks.map(x=>'npm run '+x).join(' and ')+'? [y/N]: ')).trim().toLowerCase()))return;
+ if(!['y','yes','да'].includes((await askValue('Run '+tasks.map(x=>'npm run '+x).join(' and ')+'? [y/N]: ')).toLowerCase()))return;
  const npmCli=resolveNpmCli();
  for(const task of tasks){console.log(cyan(NL+'> npm run '+task));const result=spawnSync(process.execPath,[npmCli,'run',task],{cwd:workspace,stdio:'inherit',shell:false});if(result.error)throw result.error;if(result.status!==0){console.log(red('Test command failed: '+task));return;}}
  console.log(green('Project checks completed successfully.'));
@@ -238,4 +238,4 @@ async function main(){
  if(command==='open'){setWorkspace(process.argv[3]||process.cwd());await repl();return;}
  await repl();
 }
-main().catch(error=>{const timed=error&&['AbortError','TimeoutError'].includes(error.name);console.error(red('PongX: '+(timed?'The request timed out. Check your connection and try again.':error.message)));process.exitCode=1});
+main().catch(error=>{const timed=error&&['AbortError','TimeoutError'].includes(error.name),message=timed?'The request timed out. Check your connection and try again.':String(error?.message||'Unknown startup error');console.error(red('PongX: '+message));if(process.env.PONGX_DEBUG==='1'&&error?.stack)console.error(muted(error.stack));process.exitCode=1});

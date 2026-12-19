@@ -14,3 +14,10 @@ if %NODE_MAJOR% LSS 22 (
   exit /b 1
 )
 node "%~dp0bin\pongx.js" %*
+set "PONGX_EXIT=%ERRORLEVEL%"
+if not "%PONGX_EXIT%"=="0" (
+  echo.
+  echo PongX exited with code %PONGX_EXIT%. Set PONGX_DEBUG=1 and run again for diagnostics.
+  pause
+)
+exit /b %PONGX_EXIT%
