@@ -8,7 +8,7 @@ const policySource=fs.readFileSync('public/ai-choice-policy.js','utf8');
 
 test('Persistent mode control is absent until the durable runtime is enabled',()=>{
  const start=app.indexOf('function reasoningSliderMarkup(');
- const end=app.indexOf('\\nfunction renderChatModelSelector',start);
+ const end=app.indexOf('\nfunction renderChatModelSelector',start);
  assert.ok(start>=0&&end>start,'reasoning slider renderer must exist');
  const renderer=app.slice(start,end);
  assert.ok(app.includes('var persistentTasksAvailable=false;'),'Persistent must remain off without a configured runner');
