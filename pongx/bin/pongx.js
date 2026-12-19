@@ -20,12 +20,12 @@ const MAX_CONTEXT=100000,MAX_FILE=1000000,MAX_CHANGES=20;
 const ansi=process.stdout.isTTY,ESC=String.fromCharCode(27),NL=String.fromCharCode(10);
 const c=(code,s)=>ansi?ESC+'['+code+'m'+s+ESC+'[0m':s;
 const cyan=s=>c('36;1',s),green=s=>c('32;1',s),yellow=s=>c('33;1',s),red=s=>c('31;1',s),muted=s=>c('90',s);
-let activeReadline=null;const ask=async prompt=>{if(activeReadline)return activeReadline.question(prompt);const rl=readline.createInterface({input:process.stdin,output:process.stdout});try{return await rl.question(prompt)}finally{rl.close()}};
+let activeReadline=null;const ask=async prompt=>{const message=String(prompt??'');try{const value=activeReadline?await activeReadline.question(message):await (async()=>{const rl=readline.createInterface({input:process.stdin,output:process.stdout});try{return await rl.question(message)}finally{rl.close()}})();return typeof value==='string'?value:'';}catch{return '';}};
 async function askSecret(prompt){
  process.stdout.write(prompt);
  const sink=new Writable({write(_chunk,_encoding,done){done()}});
  const rl=readline.createInterface({input:process.stdin,output:sink,terminal:false});
- try{return await rl.question('')}finally{rl.close();process.stdout.write(NL)}
+ try{const value=await rl.question('');return typeof value==='string'?value:'';}catch{return '';}finally{rl.close();process.stdout.write(NL)}
 }
 function powershell(script,input){
  const result=spawnSync('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{input,encoding:'utf8',windowsHide:true,maxBuffer:1024*1024,timeout:15000});

@@ -1,6 +1,6 @@
 # Cloud history encryption
 
-**Current release line: Pongy AI 0.29.5.**
+**Current source line: Pongy AI 0.29.6.**
 
 Pongy AI encrypts Firestore history payloads on the server before writing them to Firestore.
 

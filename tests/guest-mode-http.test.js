@@ -16,7 +16,9 @@ test('guest HTTP session is cookie-bound, local-only and capped at ten text requ
     const started=await req('/api/guest/start','',{},'POST');
     assert.equal(started.status,200,await started.clone().text());
     const data=await started.json(),cookie=started.headers.get('set-cookie').split(';')[0];
-    assert.equal(data.remaining,10);assert(data.guestId);
+    assert.equal(data.remaining,10);assert(data.guestId);assert(data.expiresAt>Date.now());
+    for(let i=1;i<8;i++){const extra=await req('/api/guest/start','',{},'POST');assert.equal(extra.status,200,'guest start '+(i+1)+' should remain within the daily IP budget');}
+    const exhaustedStart=await req('/api/guest/start','',{},'POST');assert.equal(exhaustedStart.status,429);assert.equal((await exhaustedStart.json()).code,'GUEST_DAILY_START_LIMIT');
     assert.equal((await req('/api/me',cookie)).status,401);
     assert.equal((await req('/api/preferences',cookie)).status,401);
     const upload=new FormData();upload.append('files',new Blob(['blocked'],{type:'text/plain'}),'guest.txt');

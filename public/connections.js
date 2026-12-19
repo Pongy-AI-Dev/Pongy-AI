@@ -10,14 +10,17 @@
   let cacheAccount = "",
     cachedServices = [],
     cacheTime = 0;
+  function visibleServices(list) {
+    return (Array.isArray(list) ? list : []).filter((item) => item?.id !== "render");
+  }
   function account() {
     return window.PongyAppSession?.user()?.email || "";
   }
   function remember(list) {
     cacheAccount = account();
-    cachedServices = list;
+    cachedServices = visibleServices(list);
     cacheTime = Date.now();
-    services = list;
+    services = visibleServices(list);
   }
   function cached() {
     return cacheAccount === account() && Date.now() - cacheTime < 300000
@@ -270,7 +273,7 @@
         disconnect.onclick = () =>
           perform(async () => {
             const d = await request("/" + s.id, { method: "DELETE" });
-            services = d.services;
+            services = visibleServices(d.services);
             status(tr("Отключено от Pongy.", "Disconnected from Pongy."));
             render();
             void refreshSettings();
@@ -303,7 +306,7 @@
           method: "POST",
           body: JSON.stringify({ token: value }),
         });
-        services = d.services;
+        services = visibleServices(d.services);
         const updated = services.find(item => item.id === s.id);
         status(tr("Подключение подтверждено.", "Connection verified."));
         if (updated) details(updated);
@@ -373,7 +376,7 @@
   async function open(service) {
     if (dialog.open) return;
     previousFocus = document.activeElement;
-    services = cached();
+    services = visibleServices(cached());
     selected = null;
     $("connectionsCatalog").replaceChildren();
     $("connectionsCatalog").hidden = false;
@@ -390,7 +393,7 @@
     try {
       const d = await request("");
       if (id !== serial || !dialog.open) return;
-      services = d.services;
+      services = visibleServices(d.services);
       render();
       if (typeof service === "string") {
         const s = services.find((s) => s.id === service);
@@ -440,7 +443,7 @@
       const data = await request("");
       if (token !== settingsEpoch || $("authScreen").classList.contains("show"))
         return;
-      rows(catalog, data.services, (s) => open(s.id));
+      rows(catalog, visibleServices(data.services), (s) => open(s.id));
       hint.textContent = "";
     } catch (e) {
       if (token === settingsEpoch) hint.textContent = message(e.message);
@@ -534,7 +537,7 @@
           method: "POST",
           body: JSON.stringify({ ...data, browser: proof.browser }),
         });
-        services = result.services;
+        services = visibleServices(result.services);
         render();
         status(tr("Сервис подключён.", "Service connected."));
         void refreshSettings();

@@ -1,27 +1,27 @@
 {
- "version": "0.29.5",
- "publisher": "Pongy AI Dev",
- "androidCertificate": "fb65962bf41adde6e07bfba8915216d391c1d787861fd1341e589cd525b28167",
- "files": {
-  "windows": {
-   "name": "Pongy-AI-0.29.5-windows-x64.msi",
-   "version": "0.29.5",
-   "sha256": "ab826471166034ff704b048338ffeb4978021d3d994c588c1b23987ae31e2127",
-   "bytes": 1134592
+  "version": "0.29.6",
+  "publisher": "Pongy AI Dev",
+  "androidCertificate": "fb65962bf41adde6e07bfba8915216d391c1d787861fd1341e589cd525b28167",
+  "files": {
+    "windows": {
+      "name": "Pongy-AI-0.29.6-windows-x64.msi",
+      "version": "0.29.6",
+      "sha256": "537c351aa573eee29dd1eca42e7613f0a668a38ff15bdbb425d1e74f779d1f25",
+      "bytes": 1134592
+    },
+    "android": {
+      "name": "Pongy-AI-0.29.6-android.apk",
+      "version": "0.29.6",
+      "sha256": "627b0a9b0e4991790932088a17f26eae6b13336008ff306000b56a415c819aab",
+      "bytes": 274965
+    },
+    "pongx": {
+      "name": "PongX-0.1.1-windows-x64.zip",
+      "version": "0.1.1",
+      "sha256": "0ce9eec770b3e0209ceee3fe2d740a90ffdafdd4e489ab294a059e0640e111f0",
+      "bytes": 9890
+    }
   },
-  "android": {
-   "name": "Pongy-AI-0.29.5-android.apk",
-   "version": "0.29.5",
-   "sha256": "0fe5b74fee033f037eb846429f6d044c6d684ca433addb5660c5074c5f9fc1de",
-   "bytes": 274965
-  },
-  "pongx": {
-   "name": "PongX-0.1.1-windows-x64.zip",
-   "version": "0.1.1",
-   "sha256": "f7df2f90df47ebc07c3beb2df2cd05bfc989cf7c1ffc6585f6f53dd829a06fe9",
-   "bytes": 9793
-  }
- },
- "windowsEngine": "WebView2",
- "androidEngine": "Android WebView"
+  "windowsEngine": "WebView2",
+  "androidEngine": "Android WebView"
 }

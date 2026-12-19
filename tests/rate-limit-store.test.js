@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {RedisRestRateLimitStore,RenderRedisRateLimitStore,createRenderRedisConnection} from '../lib/rate-limit-store.js';
+import {RedisRestRateLimitStore,RenderRedisRateLimitStore,createRenderRedisConnection,inspectSharedRateLimitBackend} from '../lib/rate-limit-store.js';
 import {loadConfig} from '../lib/config.js';
 import {createApp} from '../server.js';
 import jwt from 'jsonwebtoken';
@@ -207,4 +207,50 @@ test('shared store outage falls back to local rate limits instead of taking the 
   runtime.close();
   fs.rmSync(dir,{recursive:true,force:true});
  }
+});
+
+
+test('developer Redis health probe validates Render Key Value with PING and exposes no connection details',async()=>{
+ let connected=0,pings=0;
+ const result=await inspectSharedRateLimitBackend({connection:{ensureConnected:async()=>{connected++},client:{ping:async()=>{pings++;return 'PONG'}}}});
+ assert.deepEqual(result.backend,'render-key-value');
+ assert.equal(result.configured,true);
+ assert.equal(result.ready,true);
+ assert.equal(connected,1);
+ assert.equal(pings,1);
+ assert.equal(JSON.stringify(result).includes('redis://'),false);
+});
+
+test('developer Redis health probe validates Upstash REST without exposing its bearer token',async()=>{
+ let request;
+ const result=await inspectSharedRateLimitBackend({url:'https://example.upstash.io',token:'private-test-token',fetchImpl:async(url,options)=>{request={url,options,body:JSON.parse(options.body)};return response({result:'PONG'});}});
+ assert.equal(result.backend,'upstash-rest');
+ assert.equal(result.configured,true);
+ assert.equal(result.ready,true);
+ assert.equal(request.body[0],'PING');
+ assert.equal(request.options.redirect,'error');
+ assert.equal(JSON.stringify(result).includes('private-test-token'),false);
+});
+
+test('developer Redis health probe reports local mode when no shared backend is configured',async()=>{
+ assert.deepEqual(await inspectSharedRateLimitBackend({}),{backend:'local',configured:false,ready:false,latencyMs:null});
+});
+
+test('developer Redis health probe sanitizes connection failures',async()=>{
+ const result=await inspectSharedRateLimitBackend({connection:{ensureConnected:async()=>{throw new Error('rediss://user:secret@example.test')},client:{ping:async()=> 'PONG'}}});
+ assert.equal(result.backend,'render-key-value');
+ assert.equal(result.configured,true);
+ assert.equal(result.ready,false);
+ assert.equal(JSON.stringify(result).includes('secret'),false);
+});
+
+
+test('developer Redis health probe bounds a stalled connection PING',async()=>{
+ const started=Date.now();
+ const result=await inspectSharedRateLimitBackend({connection:{ensureConnected:async()=>{},client:{ping:()=>new Promise(()=>{})}},timeoutMs:25});
+ assert.equal(result.backend,'render-key-value');
+ assert.equal(result.configured,true);
+ assert.equal(result.ready,false);
+ assert.ok(result.latencyMs>=20&&result.latencyMs<500);
+ assert.ok(Date.now()-started<500);
 });

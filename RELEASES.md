@@ -1,10 +1,23 @@
 # Выпуски Pongy AI
 
-Последний выпуск — **0.29.5**. Дата сверки документации: **15.12.2026**.
+Последняя версия исходников и установочных артефактов — **0.29.6**. Дата сверки документации: **18.12.2026**.
 
 Дополнительное усиление безопасности 0.29.5 опубликовано в `main` через PR #66 и развёрнуто в Render production 12.12.2026 (deploy `dep-dcepm1vb9u1s73cu7q5g`, статус `live`). Закрытая переменная `PONGY_DEVELOPER_EMAILS` присутствует в Render Environment; её значение не раскрывается через API. Это не новый номер версии и не отдельный GitHub Release. См. [отчёт усиления безопасности](docs/releases/SECURITY-HARDENING-0.29.5.md).
 
 Дополнительные UX, AI-routing, динамический каталог бесплатных моделей, защита выбора модели и восстановление ответов объединены через PR #70 коммитом `bd9dd52126562adc930514e533ee0933128d4819` и развёрнуты в Render deploy `dep-dcgm703tqb8s73b3hi30` (статус `live`, 15.12.2026). Версия приложения остаётся 0.29.5; отдельный GitHub Release не создавался.
+
+## 0.29.6 - селектор размышлений и нативные приложения
+
+- Исходники веб-приложения/API, Android manifest, Windows launcher/resources и manifest Wake Focus обновлены до 0.29.6.
+- Android APK `Pongy-AI-0.29.6-android.apk` собран и подписан тем же сертификатом, что и предыдущая версия. SHA-256 сертификата совпадает с опубликованным fingerprint.
+- Windows MSI `Pongy-AI-0.29.6-windows-x64.msi` собран через WebView2 SDK, Visual Studio Build Tools и WiX. Он не подписан доверенным Authenticode-сертификатом; Windows может показать предупреждение издателя.
+- Pongy Wake Focus ZIP `Pongy-Wake-Focus-0.29.6.zip` собран из пяти файлов текущего MV3-исходника.
+- PongX ZIP `PongX-0.1.1-windows-x64.zip` пересобран из пяти актуальных файлов. README архива содержит обычный текст без Markdown-стилей.
+- Release manifest и SHA-256-файлы обновлены; web-download тест проверяет реальные MSI/APK-ответы.
+- Native apps показывают действие обновления вместо скачивания: desktop - иконка плюс подпись; mobile - только прозрачная иконка. Веб-версия сохраняет выбор установщика.
+- Persistent остаётся недоступным, пока не развёрнут постоянный worker и durable job store.
+
+Контрольные суммы артефактов находятся в `public/downloads/releases.json`; APK сохраняет Android signing identity. Это source/release candidate в PR, а не утверждение о production deployment.
 
 ## 0.29.5 — полный переход проекта на единую версию
 

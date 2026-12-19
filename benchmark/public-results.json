@@ -1555,6 +1555,128 @@
       },
       "runStartedAt": null,
       "runLastStartedAt": null
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214-openrouter-free",
+      "name": "DeepSeek V4.1 Flash 1214 (OpenRouter Free)",
+      "org": "DeepSeek",
+      "kind": "Базовая модель",
+      "status": "candidate",
+      "detail": "Бесплатный маршрут OpenRouter :free. Каталоговая запись; собственный прогон Pongy Benchmark не выполнен, баллы и метрики отсутствуют.",
+      "comparisonMode": "model",
+      "modelVersion": "deepseek/deepseek-v4.1-flash-1214:free",
+      "plan": "Free route",
+      "score": null,
+      "quality": null,
+      "categoryScores": {
+        "LOG": null,
+        "MAT": null,
+        "COD": null,
+        "FACT": null,
+        "EDU": null,
+        "INST": null,
+        "DOC": null,
+        "IMG": null,
+        "LANG": null,
+        "ROB": null
+      },
+      "metrics": null,
+      "attempts": 0,
+      "categoryCoverage": {
+        "LOG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "MAT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "COD": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 60,
+          "fullyRepeated": false
+        },
+        "FACT": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "EDU": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "INST": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "DOC": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 50,
+          "fullyRepeated": false
+        },
+        "IMG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "LANG": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        },
+        "ROB": {
+          "coveragePct": null,
+          "reviewedTasks": 0,
+          "expectedTasks": 40,
+          "fullyRepeated": false
+        }
+      },
+      "dimensionScores": {
+        "correctness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "completeness": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "instructionFollowing": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "clarity": {
+          "score": null,
+          "reviewedAnswers": 0
+        },
+        "usefulness": {
+          "score": null,
+          "reviewedAnswers": 0
+        }
+      },
+      "settings": {
+        "family": "DeepSeek V4.1",
+        "variant": "Flash 1214",
+        "reasoningMode": "Provider advertised",
+        "reasoningEffort": "Not independently validated",
+        "reasoningParameter": null,
+        "protocol": "OpenRouter API",
+        "execution": "Каталог; реальный прогон ещё не выполнен"
+      },
+      "runStartedAt": null,
+      "runLastStartedAt": null
     }
   ],
   "metrics": {

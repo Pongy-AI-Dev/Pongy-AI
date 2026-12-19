@@ -39,7 +39,7 @@ test('all brand placements use the same original mark without a square tile',()=
 test('Thinking toggle stays above the composer; per-model thinking lives in the sidebar model menu and multi-agent routing is automatic',()=>{
  assert.match(html,/<div class="modes">[\s\S]*?<button class="mode-btn active" id="smartBtn"/);
  assert.doesNotMatch(html,/<div id="chatModelBar" class="chat-model-bar">\s*<button class="mode-btn active" id="smartBtn"/);
- assert.match(html,/<button id="chatModelName"/);assert.match(app,/chat-model-thinking-toggle/);assert.match(app,/dataset\.thinking=th\.id/);
+ assert.match(html,/<button id="chatModelName"/);assert.match(app,/chat-model-thinking-toggle/);assert.match(app,/function reasoningSliderMarkup\(agentId,mode,disabled\)/);assert.match(app,/data-reasoning-range/);assert.match(app,/data-reasoning-auto/);assert.match(app,/function selectThinking\(agentId,id\)/);assert.match(app,/data-reasoning-panel/);
  assert.doesNotMatch(html,/multiAgentBtn|multiAgentLabel/);assert.doesNotMatch(app,/multiAgent/);
  assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);
  assert.equal(requestProfile([{role:'user',content:'Сравни три архитектуры и подготовь подробный анализ рисков'}]),'complex');
