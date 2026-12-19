@@ -347,3 +347,9 @@ body.benchmark-page,html:has(.benchmark-page){min-width:320px;overflow-x:hidden}
 
 /* Mobile support launcher must remain a small transparent icon even when global toolbar sizing rules load later. */
 @media(max-width:700px){html body #topbar .tb-actions>button#directSupportLauncher{box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;background-image:none!important;color:var(--fg2)!important;box-shadow:none!important}html body #topbar .tb-actions>button#directSupportLauncher svg{display:block!important;flex:0 0 19px!important;width:19px!important;height:19px!important;min-width:19px!important;max-width:19px!important;color:currentColor!important}}
+
+/* The composer uses one outer frame; remove the extra inner rule that looked like a second partition. */
+#inputInner>.input-box::before{display:none!important;content:none!important}
+#inputInner>.input-box,#inputInner>.input-box .composer-editor,#inputInner>.input-box:focus-within{
+ border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important
+}
