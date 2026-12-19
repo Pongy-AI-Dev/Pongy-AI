@@ -26,7 +26,8 @@ test('manual multi-agent control is removed and complex or coding tasks are rout
  assert.match(policy,/'complex':'general'/);
 });
 test('automatic planner and reviewer handoff is bounded and has a normal-route fallback',()=>{
- assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,10000\)\)/);
+ assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,15000\)\)/);
+ assert.match(orchestrator,/timeoutMs=20000/);
  assert.match(ai,/agent_fallback/);
  assert.match(ai,/Pongy specialist handoff/);assert.match(orchestrator,/export function selectAgentRole/);
  assert.match(orchestrator,/slice\(1,3\)/);
