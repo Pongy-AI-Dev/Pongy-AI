@@ -1143,6 +1143,12 @@ html[data-motion=reduced] #workspaceSwitch,html[data-motion=reduced] .workspace-
 .rating-stars button.on svg{fill:#f5b301;stroke:#f5b301}
 .rating-stars button:focus-visible{outline:calc(2px * var(--ui-scale,1)) solid var(--accent);outline-offset:calc(2px * var(--ui-scale,1))}
 #ratingSend{width:100%;padding:calc(12px * var(--ui-scale,1));border-radius:calc(12px * var(--ui-scale,1))}
+.rating-comment-label{display:block;color:var(--fg2);font-size:calc(12px * var(--ui-scale,1));margin:0 0 calc(6px * var(--ui-scale,1))}
+.rating-comment{display:block;box-sizing:border-box;width:100%;min-height:calc(78px * var(--ui-scale,1));max-height:calc(180px * var(--ui-scale,1));resize:vertical;padding:calc(10px * var(--ui-scale,1)) calc(12px * var(--ui-scale,1));border:1px solid var(--border);border-radius:calc(10px * var(--ui-scale,1));background:var(--input-bg,var(--bg2));color:var(--fg);font:inherit;font-size:calc(13px * var(--ui-scale,1));line-height:1.45}
+.rating-comment:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rating-actions{display:flex;align-items:center;gap:calc(8px * var(--ui-scale,1));margin-top:calc(10px * var(--ui-scale,1))}
+.rating-actions .rating-later{width:auto;flex:0 0 34%;min-height:calc(44px * var(--ui-scale,1));margin:0}
+.rating-actions #ratingSend{width:auto;flex:1}
 #ratingSend:disabled{opacity:.5;cursor:not-allowed}
 .rating-note{font-size:calc(12px * var(--ui-scale,1));color:var(--fg2);text-align:center;margin:calc(10px * var(--ui-scale,1)) 0 0}
 .rating-stars button:hover ~ button svg{fill:none}
