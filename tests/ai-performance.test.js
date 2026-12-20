@@ -20,8 +20,8 @@ test('an OpenRouter SSE refusal with no tokens fails over to an independent dire
  const {EventEmitter}=await import('node:events');let calls=0;const attempted=[];
  const ai=new FreeAI({openrouterKey:'fixture-router',geminiEnabled:true,geminiKey:'fixture-gemini',geminiAllowPaid:false,aiTotalMs:2500,aiAttemptMs:400,aiFirstTokenMs:700,maxConcurrent:1,maxOutputTokens:128,maxAiAttempts:4,modelPreferences:[]},async(_url,options)=>{
   const body=JSON.parse(options.body);attempted.push(body.model);calls++;
-  if(calls===1)return new Response('data: '+JSON.stringify({error:{code:401,message:'credential rejected'}})+'\\n\\n');
-  return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Backup provider completed the answer.'},finish_reason:'stop'}]})+'\\n\\ndata: [DONE]\\n\\n');
+  if(calls===1)return new Response('data: '+JSON.stringify({error:{code:401,message:'credential rejected'}})+'\n\n');
+  return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Backup provider completed the answer.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');
  });
  ai.models=async()=>['fixture-first:free','gemini-direct/gemini-3.8-flash'];
  ai.expires=Date.now()+10000;ai.catalog=[{id:'fixture-first:free',context:10000}];
