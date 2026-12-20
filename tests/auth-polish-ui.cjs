@@ -4,15 +4,15 @@ const {launchBrowser}=require('./browser.cjs');const fs=require('node:fs'),path=
 const delta=text=>'data: '+JSON.stringify({choices:[{delta:{content:text}}]})+'\n\n';
 const fetchImpl=async url=>{if(url.endsWith('/models'))return Response.json({data:[{id:'fixture:free',pricing:{prompt:'0',completion:'0'}}]});return new Response(new ReadableStream({start(controller){const timer=setTimeout(()=>{try{controller.enqueue(new TextEncoder().encode(delta('A complete code answer.')+'data: [DONE]\n\n'));controller.close()}catch{}},500);this.timer=timer},cancel(){clearTimeout(this.timer)}}))};
 const runtime=createApp({config:loadConfig({DATA_DIR:dir,OPENROUTER_API_KEY:'fixture-key',JWT_SECRET:'fixture-jwt-'.repeat(4),SESSION_SECRET:'fixture-session-'.repeat(4)},dir),fetchImpl});runtime.db.prepare('INSERT INTO users(email,password,email_verified) VALUES(?,?,1)').run('fixture@example.test',bcrypt.hashSync('fixture-password',4));const server=await new Promise(r=>{const s=require('node:http').createServer((req,res)=>{
- const requestOrigin=req.headers.origin,fixtureOrigin='http://127.0.0.1:'+s.address().port;
- if((req.url==='/api/preferences'||req.url.startsWith('/api/preferences?'))&&requestOrigin===fixtureOrigin){res.setHeader('Access-Control-Allow-Origin',fixtureOrigin);res.setHeader('Access-Control-Allow-Credentials','true');res.setHeader('Access-Control-Allow-Methods','GET, PUT, OPTIONS');res.setHeader('Access-Control-Allow-Headers',req.headers['access-control-request-headers']||'Content-Type, X-Pongy-Account, Authorization');res.setHeader('Vary','Origin');if(req.method==='OPTIONS'){req.resume();res.writeHead(204);res.end();return;}}
+ const requestOrigin=req.headers.origin,fixtureOrigin='http://127.0.0.1:'+s.address().port,requestPath=new URL(req.url,fixtureOrigin).pathname,loopbackOrigin=typeof requestOrigin==='string'&&/^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(requestOrigin);
+ if(requestPath==='/api/preferences'&&loopbackOrigin){res.setHeader('Access-Control-Allow-Origin',requestOrigin);res.setHeader('Access-Control-Allow-Credentials','true');res.setHeader('Access-Control-Allow-Methods','GET, PUT, OPTIONS');res.setHeader('Access-Control-Allow-Headers',req.headers['access-control-request-headers']||'Content-Type, X-Pongy-Account, Authorization');res.setHeader('Vary','Origin');if(req.method==='OPTIONS'){req.resume();res.writeHead(204);res.end();return;}}
  if(req.url==='/api/preferences'||req.url.startsWith('/api/preferences?')){console.log('[auth-polish preferences request]',JSON.stringify({method:req.method,origin:req.headers.origin,host:req.headers.host,protocol:req.socket.encrypted?'https':'http',accessControlRequestMethod:req.headers['access-control-request-method'],accessControlRequestHeaders:req.headers['access-control-request-headers']}));res.once('finish',()=>console.log('[auth-polish preferences response]',JSON.stringify({method:req.method,status:res.statusCode,allowOrigin:res.getHeader('access-control-allow-origin'),allowCredentials:res.getHeader('access-control-allow-credentials')})));}
  // Simulate a real same-origin service failure, not a browser-protocol response
  // that can race navigation in WebKit. Keep all client retry/outbox assertions.
- if(denyPreferences&&req.method==='PUT'&&req.url==='/api/preferences'){
+ if(denyPreferences&&req.method==='PUT'&&new URL(req.url,'http://127.0.0.1').pathname==='/api/preferences'){
   req.resume();
-  const origin=req.headers.origin,expectedOrigin='http://127.0.0.1:'+server.address().port;
-  if(origin===expectedOrigin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Credentials','true');res.setHeader('Vary','Origin');}
+  const origin=req.headers.origin;
+  if(typeof origin==='string'&&/^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Credentials','true');res.setHeader('Vary','Origin');}
   res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
   res.end(JSON.stringify({error:'Fixture offline',code:'FIRESTORE_UNAVAILABLE'}));return;
  }

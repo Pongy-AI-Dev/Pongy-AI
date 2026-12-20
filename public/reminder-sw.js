@@ -7,7 +7,7 @@ self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil
 
 // A small cache for public UI assets makes the interface recoverable after first visit.
 // API, auth routes, private files and downloads remain network-only.
-const SHELL_CACHE='pongy-public-shell-0.29.5-offline2';
+const SHELL_CACHE='pongy-public-shell-0.29.6-offline1';
 const SHELL_FILES=['/','/offline.html','/offline-page.js','/welcome-logo.png','/favicon.png'];
 const PUBLIC_ASSET=/\.(?:js|mjs|css|svg|png|jpe?g|webp|ico|woff2?|ttf|webmanifest)$/i;
 const PRIVATE_PATH=/^\/(?:api|auth|downloads)(?:\/|$)/;

@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+PackageIdentifier: PongyAI.PongyAI
+PackageVersion: 0.29.6
+InstallerType: msi
+Scope: user
+UpgradeBehavior: install
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://pongy-ai.devs.surf/downloads/Pongy-AI-0.29.6-windows-x64.msi
+    InstallerSha256: 537c351aa573eee29dd1eca42e7613f0a668a38ff15bdbb425d1e74f779d1f25
+    ProductCode: '{E5968D17-4B28-46DA-A6B8-86762511C19E}'
+ManifestType: installer
+ManifestVersion: 1.28.0

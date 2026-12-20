@@ -1,6 +1,6 @@
 {
   "name": "pongy-server",
-  "version": "0.29.5",
+  "version": "0.29.6",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -23,10 +23,12 @@
     "benchmark:import": "node benchmark/external-suite.mjs --import",
     "benchmark:external": "node benchmark/external-suite.mjs --run",
     "benchmark:health": "node benchmark/provider-health.mjs",
-    "load:staging": "node scripts/staging-health-load.mjs"
+    "load:staging": "node scripts/staging-health-load.mjs",
+    "workflow:persistent": "node workflows/persistent.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
+    "@renderinc/sdk": "^1.17.0",
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^13.0.3",
     "cheerio": "^1.2.0",
@@ -63,7 +65,8 @@
   },
   "overrides": {
     "image-size": "2.0.3",
-    "css-what": "8.1.0"
+    "css-what": "8.1.0",
+    "semver": "7.8.6"
   },
   "allowScripts": {
     "better-sqlite3@13.0.3": true

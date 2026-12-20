@@ -76,13 +76,25 @@
   },
   {
     "id": "deepseek-v4.1-flash",
-    "label": "DeepSeek V4.1 Flash",
+    "label": "DeepSeek V4.1 Flash 1214 (Direct API alias)",
     "model": "deepseek-flash",
     "baseUrl": "https://api.deepseek.com",
     "apiKeyEnv": "DEEPSEEK_API_KEY",
     "provider": "DeepSeek",
     "comparisonMode": "model",
     "plan": "API",
+    "maxTokens": 2048,
+    "supportsImages": true
+  },
+  {
+    "id": "deepseek-v4.1-flash-1214-openrouter-free",
+    "label": "DeepSeek V4.1 Flash 1214 (OpenRouter Free)",
+    "model": "deepseek/deepseek-v4.1-flash-1214:free",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "apiKeyEnv": "OPENROUTER_KEY",
+    "provider": "OpenRouter (DeepSeek)",
+    "comparisonMode": "model",
+    "plan": "Free route",
     "maxTokens": 2048,
     "supportsImages": true
   }

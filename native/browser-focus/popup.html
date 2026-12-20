@@ -1,1 +1,67 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>Pongy — Wake Focus</title><link rel="stylesheet" href="popup.css"><body><h1>Pongy — Wake Focus</h1><p>После голосового зова переключает браузер на ту вкладку Pongy, которая его услышала.</p><label><input id="enabled" type="checkbox"> Разрешить переключение вкладки</label><p id="status" role="status"></p><small>Только pongy-ai.devs.surf. Расширение не слушает микрофон, не читает переписку и не открывает произвольные сайты. Вкладка Pongy должна оставаться открытой, а голосовая активация — включённой.</small><script src="popup.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pongy Wake Focus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="3" y="3" width="34" height="34" rx="12" fill="url(#brand-gradient)"/>
+          <path d="M12 12.5h15.5v15H12z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 17.5h15.5M17 12.5l2 5m4-5 2 5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="m18 21 7 3.5-7 3.5z" fill="white"/>
+          <defs><linearGradient id="brand-gradient" x1="4" y1="4" x2="37" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#8B7CFF"/><stop offset="1" stop-color="#4F46C8"/></linearGradient></defs>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>Pongy AI</strong>
+        <span>Wake Focus <i id="version"></i></span>
+      </span>
+      <span class="brand-state" id="stateBadge" data-state="off">ВЫКЛ</span>
+    </header>
+
+    <section class="intro">
+      <h1 id="heading">Переключение на Pongy</h1>
+      <p id="description">Возвращает браузер к вкладке Pongy после распознанного голосового зова.</p>
+    </section>
+
+    <section class="control-card" aria-labelledby="controlTitle">
+      <div class="control-copy">
+        <strong id="controlTitle">Разрешить фокус вкладки</strong>
+        <span id="controlHint">Вы управляете этим разрешением</span>
+      </div>
+      <label class="switch" for="enabled">
+        <input id="enabled" type="checkbox" role="switch" aria-checked="false">
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </label>
+    </section>
+
+    <div class="status" id="statusCard" data-state="off" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="status">Расширение выключено</span>
+    </div>
+
+    <section class="details">
+      <div class="details-heading"><span class="shield" aria-hidden="true">✓</span><strong id="privacyTitle">Ограниченный доступ</strong></div>
+      <p id="privacyText">Расширение не использует микрофон, не читает переписку и не просматривает другие вкладки.</p>
+      <ul>
+        <li id="permissionSite">Работает только на pongy-ai.devs.surf</li>
+        <li id="permissionTab">Может активировать только вкладку, отправившую запрос</li>
+        <li id="permissionRate">Между переключениями действует короткая пауза</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span id="footerHint">Вкладка Pongy и голосовая активация должны оставаться включёнными.</span>
+      <a id="openSite" href="https://pongy-ai.devs.surf/" target="_blank" rel="noopener noreferrer">Открыть Pongy AI ↗</a>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

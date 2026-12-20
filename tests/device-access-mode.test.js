@@ -7,10 +7,16 @@ const html=read('public/index.html'),app=read('public/app.js'),smart=read('publi
 
 test('desktop-only composer access control is placed next to attachments and exposes exactly three modes',()=>{
  const plus=html.indexOf('id="attachBtn"'),mode=html.indexOf('id="deviceAccessModeBtn"'),menu=html.indexOf('id="deviceAccessModeMenu"');
- assert.ok(plus>=0&&mode>plus&&menu>mode);
+ assert.ok(plus>=0&&mode>=0&&mode<plus&&menu>plus);
  assert.match(html,/data-access-mode="ask"/);
  assert.match(html,/data-access-mode="allow"/);
  assert.match(html,/data-access-mode="full"/);
+ assert.match(html,/<strong>Всегда спрашивать<\/strong>/);
+ assert.match(html,/<strong>Разрешать частично<\/strong>/);
+ assert.match(html,/<strong>Полный доступ<\/strong>/);
+ assert.match(html,/безопасные поддерживаемые действия разрешать автоматически; остальные подтверждать/i);
+ assert.match(app,/allow:authText\('Разрешать частично','Allow partially'\)/);
+ assert.match(app,/full:authText\('Все поддерживаемые действия Pongy/);
  assert.match(app,/window\.PongyNative\?\.platform==='windows'/);
  assert.match(app,/pongy_device_access_mode:/);
 });

@@ -5,7 +5,7 @@ const crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
 
 const root=path.resolve(__dirname,'..');
-const excluded=new Set(['.git','node_modules','data','.ci-logs','.quality-logs','artifacts','playwright-report','test-results']);
+const excluded=new Set(['.git','node_modules','data','.ci-logs','.quality-logs','artifacts','playwright-report','test-results','workspace-ui-rerun.log']);
 
 function walk(dir){
  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{

@@ -1,5 +1,27 @@
 # Pongy AI — единый план качества и выпуска
 
+## Новое дополнение к плану — 17.12.2026
+
+### Новые пользовательские задачи
+
+1. **Trustindex.io и внешняя обратная связь.** Пользователь уже настроил внешний сбор отзывов, поддержку и рассылку с приглашением оценить сервис. Не дублировать существующие кампании. Проверить и аккуратно интегрировать точки перехода на Trustindex в Pongy: место в интерфейсе, локализация, мобильный вид, обратная связь после обращения в поддержку, понятное разделение от внутренней поддержки. Сохранить согласия, отписку, лимиты частоты и защиту адресов пользователей; не заявлять интеграцию завершённой без проверки действительной конфигурации Trustindex.
+
+2. **Полноценное меню «Поделиться» в чате.** Добавить варианты: ссылка на чат с настройками приватности/срока действия и отзывом доступа; весь чат или выбранные сообщения; копирование исходного промпта; системный буфер обмена; email и доступные мессенджеры/сервисы через Web Share API и безопасные fallback-ссылки; отправка/сохранение в заметки; экспорт в Markdown, TXT, PDF, DOCX, PPTX и другие поддерживаемые форматы; экспорт изображения/карточки. Нужны предпросмотр, понятный выбор состава, сохранение форматирования, локализация, мобильный fallback и тесты. Общедоступная ссылка не должна включаться без явного действия пользователя.
+
+3. **Полный пересмотр расширения Pongy Focus / Wake Focus.** Сейчас в репозитории есть небольшой popup с одним переключателем и отдельный MV3 service worker; автоматические тесты проверяют основную логику, но пользователь сообщает, что реальное расширение не работает и визуально не устраивает. Переработать интерфейс и сценарии включения/диагностики/отключения, надёжность связи сайта с расширением, ошибки и состояния, установку/обновление и тексты. Сохранить принцип минимальных разрешений: не добавлять доступ ко всем сайтам, чтение переписки или микрофон без отдельной обоснованной необходимости. Проверить в реальных Chrome и Edge.
+
+4. **Качество диалога и модели.** Улучшить грамматику и естественность русского/других поддерживаемых языков, понимание намерения и контекста, устойчивую память в рамках разрешённых настроек, логические рассуждения, сохранение контекста между продолжениями, точность выполнения многоэтапных задач, обработку уточнений и ошибок, fallback/retry без возврата к старому запросу. Не обещать безошибочность: измерять качество на независимом наборе задач, включая грамматику, контекст, следование инструкции, корректность фактов, память, продолжение диалога и отсутствие повторов.
+
+5. **Комплексная приёмка.** Для новых функций добавить unit/API/UI-тесты, проверку клавиатуры и доступности, мобильные сценарии, реальные браузерные проверки и контроль отсутствия регрессий в существующих чатах, заметках, файлах, голосе и настройках.
+
+### Триаж замечаний Qwen 4 Max — пассивная проверка исходников
+
+- **H1 — гостевая квота, высокий приоритет. Подтверждено по исходникам:** `POST /api/guest/start` использует общий `authLimit` с лимитом 30 запросов за 15 минут; одна гостевая сессия получает 10 сообщений; и cookie, и запись сессии имеют срок около 30 дней. В `guest_sessions` нет агрегированного счётчика создания/расхода по IP или device ID, хотя отдельный device cookie и модерационная привязка устройства в сервере существуют. Теоретическая оценка Qwen — до 28 800 гостевых сообщений в сутки с одного IP при полном использовании всех разрешённых запусков — является арифметическим верхним сценарием лимитера, а не наблюдавшимся трафиком или доказанным объёмом злоупотребления. **План исправления:** отдельные совместные лимиты на создание гостевых сессий и сообщения с учётом IP и доверенного device ID; короткий срок жизни гостевой сессии (целевой ориентир — 24 часа); защита от обхода повторной выдачей cookie; Redis/shared-store совместимость, минимизация хранения данных и тесты на NAT/семейные сети, чтобы не блокировать добросовестных пользователей.
+
+- **H2 — личные API-ключи в браузере, высокий приоритет. Подтверждено по исходникам:** `public/settings-panel.js` сохраняет секрет в `localStorage`; значение обфусцируется XOR и Base64, что не является шифрованием и не защищает от XSS или доступа к профилю браузера. Одновременно серверный `lib/user-api.js` хранит ключ в AES-GCM sealed blob и может зеркалировать его в облачное хранилище. **План исправления:** перестать сохранять секрет в браузере; использовать серверную зашифрованную запись как источник истины; не возвращать plaintext-ключ в UI/API; позволить просматривать статус/менять модель/переподключать провайдера без повторного раскрытия существующего секрета; безопасно поддержать замену и отзыв ключа; добавить миграцию старых локальных записей и регрессионные тесты.
+
+- **Положительные пункты Qwen** (CSP/HSTS, DOMPurify, серверная Origin-проверка, HTML-экранирование, cookie, rate-limit headers, PongX и MV3-разрешения) сохранить как проверочные направления, но повторно подтверждать по точному commit и live-конфигурации. Отчёт внешней модели сам по себе не считается независимым подтверждением безопасности. Активные атаки на production не проводить; проверки выполнять статически, локально или на изолированном staging.
+
 ## Текущая сверка главного плана — 15.12.2026
 
 ### Post-merge verification — PR #70, 2026-12-15
@@ -245,3 +267,44 @@
 - Windows MSI and PongX builds completed. The Windows MSI is unsigned because no trusted signing certificate is configured; PR #61 is explicitly on HOLD and must not be merged or published until an Authenticode signature is added and verified. Android's existing signed APK passed certificate, package ID, version and checksum validation; new APK signing secrets are not configured. No GitHub Release was created and Pongy app version remains 0.29.5.
 - Remaining user/device validation: complete an actual GitHub OAuth sign-in in the user's browser; make a deliberate low-cost Fish Audio TTS/STT provider request with a real signed-in account; exercise Smart PC native actions in its separate Windows app with the consent prompt; test installs/updates on the user's actual Windows and Android devices. Automated unit/UI coverage is not a substitute for these physical-device checks.
 - Remaining external/security work: obtain a trusted Windows code-signing certificate and original Android signing secrets if future APK signing is required; run a separate two-instance Redis counter consistency/failure drill before scaling; establish a production latency/request baseline when Render exposes those metric series or use an external monitor; commission an independent security audit; customer-managed WAF/custom DNS controls require access from the DNS/CDN account owner.
+
+## Verified implementation addendum — 2026-12-17
+
+The following work is implemented in the current PR working tree and has targeted automated coverage. It is not a production deployment.
+
+- [x] Guest session hardening: 24-hour session lifetime; per-IP daily start and message limits; the existing ten-message per-session cap remains. Cross-instance quota consistency still depends on the configured shared Redis backend and requires a separate multi-instance drill.
+- [x] Personal API key storage: removed the reversible browser-side XOR/Base64 copy; old pongy_api_key localStorage entries are purged; validated credentials remain in the server AES-GCM vault and are not returned to browser state. A saved key can be reused for model discovery only with its original provider.
+- [x] Chat sharing: owner-scoped links with 32-byte random bearer tokens (only SHA-256 hashes persisted), selectable text messages, explicit expiry, revocation, noindex/no-store headers and a restrictive public-page CSP. Attachments, message metadata and unselected messages are excluded.
+- [x] Chat export: real DOCX/PPTX generation plus Markdown, TXT, print-to-PDF and PNG. The Share flow also supports copy, system sharing, email/messengers and saving the selected transcript to Notes.
+- [x] Trustindex integration scaffold: optional TRUSTINDEX_WIDGET_ID, validated public ID, opt-in loader on /reviews, CSP allowlist limited to Trustindex, and privacy disclosure. The real widget remains inactive until the site owner supplies a widget ID from their Trustindex account.
+- [x] Pongy Focus regression coverage: unit, Chromium background-worker/tab-activation and ZIP download/localization/mobile-layout suites passed. The extension stays disabled by default and has no microphone or all-sites/all-tabs permissions.
+
+Targeted verification completed on 2026-12-17:
+- Server tests: 10 passed across guest limits, API vault, share links and Trustindex configuration/routes.
+- Browser tests: Share 26; Trustindex 12; API settings 55; API persistence 21; motion 29; auth/palette 22; branding/CSP 15; application/workspace 14.
+- Focus: 5 unit tests, 9 real Chromium extension assertions, 16 ZIP/download/localization/layout assertions.
+- Legal page suite: 1 passed.
+- git diff --check: clean before this addendum.
+
+Still outstanding and deliberately not marked complete: physical Windows/Android install and microphone sessions, interactive GitHub OAuth sign-in, Smart PC native end-to-end actions, independent security audit, production Trustindex widget ID, multi-instance Redis consistency/load drill, and signed Windows installer release gate.
+
+## Persistent runtime implementation status - 2026-12-19
+
+- [x] Add a pure task-state machine with 48-hour deadline enforcement, revision checks, lease fencing/heartbeat/recovery, monotonic checkpoints, bounded per-step retries and cancellation.
+- [x] Add a server-only Firestore REST repository adapter with AES-GCM task/payload envelopes, HMAC owner isolation, updateTime CAS, idempotent creation and worker queue paging. Mock REST tests cover owner isolation, replay-safe creation, stale-writer races and tamper detection; no live Firebase credentials were used.
+- [x] Add a fail-closed configuration gate for dedicated task-store credentials, independent encryption/HMAC keys, Render API credentials, internal workflow token, HTTPS API origin and the explicit text-only executor flag. All flags remain disabled by default.
+- [x] Add owner-scoped task create/status/start/cancel API routes and an internal-only advance route. User access requires a server-verified Firebase UID, verified email and developer allowlist; worker authentication uses constant-time token comparison.
+- [x] Add a bounded Persistent runner with quota reservation/settlement per step, retry classification, lease recovery, cancellation checks, 60-second minimum pauses and hard 48-hour deadline.
+- [x] Add a Plasmon-only text executor and Render Workflow SDK flow. The current executor has no external tools, shell, filesystem, web, GitHub or device access.
+- [x] Add focused automated coverage for state, Firestore mock REST, runner, service, Plasmon executor, access policy, Render trigger and Workflow orchestration.
+- [x] Add real Express HTTP integration fixtures for developer allowlist enforcement, Firebase session fallback, task lifecycle routes, cross-owner isolation, internal-token validation and quota reservation settlement; verify oversized checkpoint history preserves the newest work.
+- [x] Align Plasmon Chat Completions requests with GPT-6.3 Astra reasoning requirements: send easoning_effort, omit sampling parameters, and clamp unsupported off mode to low; live gateway passthrough remains a staging gate.
+- [ ] Create and deploy the separate Render Workflow resource in staging; no such resource exists in the workspace yet.
+- [ ] Configure the dedicated task-store service account, separate encryption/HMAC keys, scoped Render API key, flow slug and internal token. Render production variable names were checked; these new keys are not configured.
+- [ ] Run live staging create/read/CAS/restore, workflow replay, cancellation, quota exhaustion and provider failure tests with non-sensitive data.
+- [ ] Add terminal-task retention cleanup/reconciliation and encryption-key rotation/recovery runbook.
+- [ ] Build the user-facing task progress/result UI and decide how the final output is saved into the user's chat/Library.
+- [ ] Add explicit allowlisted tools and idempotent action steps before describing Persistent as a multi-agent autonomous tool runtime.
+- [ ] Keep Persistent unavailable to general users until staging, secrets, cleanup, UI and tool-permission gates pass.
+
+Architecture and activation gates: `docs/operations/PERSISTENT-WORKFLOWS.md`.

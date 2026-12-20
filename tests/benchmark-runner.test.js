@@ -38,7 +38,7 @@ test("public leaderboard contains candidate systems but no fabricated scores",()
  const data=JSON.parse(fs.readFileSync(path.join(root,"benchmark/public-results.json"),"utf8"));
  assert.deepEqual(data.models.filter(x=>x.comparisonMode==="product").map(x=>x.id),["pongy","chatgpt","gemini","claude","deepseek"]);
  assert.ok(data.models.filter(x=>x.comparisonMode==="product").every(x=>x.kind==="Сервис · API"));
- assert.deepEqual(data.models.filter(x=>x.comparisonMode==="model").map(x=>x.id),["openai-gpt-6.2-sol","google-gemini-3.8-flash","google-gemini-3.1-pro","anthropic-claude-opus-5.5","anthropic-claude-sonnet-5.5","deepseek-v4-pro","deepseek-v4.1-flash"]);
+ assert.deepEqual(data.models.filter(x=>x.comparisonMode==="model").map(x=>x.id),["openai-gpt-6.2-sol","google-gemini-3.8-flash","google-gemini-3.1-pro","anthropic-claude-opus-5.5","anthropic-claude-sonnet-5.5","deepseek-v4-pro","deepseek-v4.1-flash","deepseek-v4.1-flash-1214-openrouter-free"]);
  assert.equal(data.overallScore,null);assert.equal(data.runs,0);
  assert.equal(data.taskCount,500);
  assert.equal(data.runnableTaskCount,500);
@@ -50,7 +50,7 @@ test("public leaderboard contains candidate systems but no fabricated scores",()
  assert.equal(data.categories.reduce((n,x)=>n+x.weight,0),100);
  assert.equal(data.dimensions.reduce((n,x)=>n+x.weight,0),100);
  assert.ok(data.models.every(x=>x.score===undefined||x.score===null));
- assert.ok(data.models.filter(x=>x.comparisonMode==="product").every(x=>x.modelVersion===null&&x.plan===null));assert.ok(data.models.filter(x=>x.comparisonMode==="model").every(x=>typeof x.modelVersion==="string"&&x.plan==="API"));
+ assert.ok(data.models.filter(x=>x.comparisonMode==="product").every(x=>x.modelVersion===null&&x.plan===null));assert.ok(data.models.filter(x=>x.comparisonMode==="model").every(x=>typeof x.modelVersion==="string"&&(x.plan==="API"||(x.id==="deepseek-v4.1-flash-1214-openrouter-free"&&x.plan==="Free route"))));
  assert.ok(data.models.every(x=>x.score===null));
  assert.ok(data.models.every(x=>Object.keys(x.categoryScores).length===10&&Object.values(x.categoryScores).every(v=>v===null)));
  assert.ok(data.models.every(x=>Object.keys(x.dimensionScores).length===5&&Object.values(x.dimensionScores).every(v=>v.score===null&&v.reviewedAnswers===0)));
@@ -258,6 +258,10 @@ test("Overview places Benchmark under Tests instead of the sidebar",()=>{
  const app=fs.readFileSync(path.join(root,"public/app.js"),"utf8");
  assert.doesNotMatch(html,/benchmarkNavLink/);
  assert.match(app,/overviewTestsTitle/);
+  assert.match(app,/overviewReviewsTitle/);
+ assert.match(app,/https:\/\/pongy-ai\.devs\.surf\/reviews/);
+  assert.match(app,/overviewVibeTitle/);
+ assert.match(app,/https:\/\/vibewm\.dev\/p\/pongy-ai-1fd2nu/);
  assert.match(app,/href="\/benchmark"/);
  assert.match(app,/overviewErrorsTitle/);
  assert.match(app,/href="\/healthz"/);
@@ -502,7 +506,7 @@ test("unsupported image rows survive blind merge without quality scores",()=>{
 
 test("model catalogue separates verified candidates from benchmark results",()=>{
  const catalog=JSON.parse(fs.readFileSync(path.join(root,"benchmark/model-catalog.json"),"utf8"));
- assert.equal(catalog.models.length,87);
+ assert.equal(catalog.models.length,89);
  assert.ok(catalog.models.every(model=>model.executionStatus==="catalogue_only"&&model.source));
  assert.ok(catalog.retiredAliases.some(alias=>alias.alias==="deepseek-chat / deepseek-reasoner"&&alias.status==="retired"));
  const deepseekPro=catalog.models.find(model=>model.id==="deepseek-v4-pro");assert.equal(deepseekPro.lifecycle,"active");assert.equal(deepseekPro.modelVersion,"deepseek-v4-pro");

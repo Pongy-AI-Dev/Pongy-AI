@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -151,4 +151,21 @@ test('PongX pins API-key traffic to the configured API origin while allowing the
   const mismatch = spawnSync(process.execPath, [cli], {encoding: 'utf8', input: '/quit\n', env: {...process.env, PONGY_API_KEY: 'fixture-token', PONGY_ORIGIN: 'https://pongy.example', PONGY_API_ORIGIN: 'https://api.pongy.example', PONGY_API_ENDPOINT: 'https://attacker.example/v1/chat/completions'}});
   assert.notEqual(mismatch.status, 0);
   assert.match(mismatch.stderr, /PONGY_API_ORIGIN/i);
+});
+
+
+test('PongX treats unexpected empty prompt values as strings and preserves diagnostics on startup errors',()=>{
+  assert.match(source,/const askValue=async prompt=>String\(await ask\(prompt\)\|\|''\)\.trim\(\)/);
+  assert.match(source,/await askValue\('Pongy address/);
+  assert.match(source,/await askValue\('Email: '/);
+  assert.match(source,/PONGX_DEBUG==='1'/);
+  for(const line of source.split('\n'))assert.doesNotMatch(line,/\(await ask\([^\n]+\)\)\.trim\(/);
+});
+
+test('PongX launcher keeps an error visible instead of silently closing its console window',()=>{
+  const launcher=fs.readFileSync('pongx/PongX.cmd','utf8');
+  assert.match(launcher,/set "PONGX_EXIT=%ERRORLEVEL%"/);
+  assert.match(launcher,/if not "%PONGX_EXIT%"=="0"/);
+  assert.match(launcher,/pause/);
+  assert.ok(launcher.includes('exit /b %PONGX_EXIT%'));
 });

@@ -416,8 +416,20 @@
       email.focus({ preventScroll: true });
     };
     d.addEventListener("close", () => {
-      if (trigger.isConnected && window.PongyAppSession.user()?.developer)
-        trigger.focus({ preventScroll: true });
+      if (!window.PongyAppSession.user()?.developer) return;
+      const rect = trigger.getBoundingClientRect();
+      const visible =
+        trigger.isConnected &&
+        !trigger.hidden &&
+        !trigger.closest("[hidden],[inert],[aria-hidden=\"true\"]") &&
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.right > 0 &&
+        rect.bottom > 0 &&
+        rect.left < innerWidth &&
+        rect.top < innerHeight;
+      const target = visible ? trigger : $("menuBtn");
+      target?.focus({ preventScroll: true });
     });
     form.append(
       field(tr("Продукт", "Product"), product),

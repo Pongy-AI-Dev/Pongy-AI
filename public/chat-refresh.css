@@ -646,3 +646,57 @@ button:has(>svg), a:has(>svg), [role="button"]:has(>svg) { -webkit-tap-highlight
 button:has(>svg):not(.logo *), a:has(>svg):not(.logo *) { transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease; }
 button:has(>svg):active, a:has(>svg):active { transform:scale(.975); }
 @media(prefers-reduced-motion:reduce){button:has(>svg),a:has(>svg){transition:none!important}}
+
+
+/* Mobile toolbar actions: restore compact support and app-download icons. */
+@media(max-width:700px){
+ #topbar .tb-actions>#directSupportLauncher{
+  box-sizing:border-box!important;position:static!important;display:inline-grid!important;place-items:center!important;
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;
+  height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;
+  border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;
+  color:var(--fg2)!important;box-shadow:none!important;
+ }
+ #topbar .tb-actions>#directSupportLauncher[hidden]{display:none!important}
+ #topbar .tb-actions>#directSupportLauncher svg{display:block!important;width:19px!important;height:19px!important;color:currentColor!important}
+ #topbar .tb-actions>#directSupportLauncher:hover,
+ #topbar .tb-actions>#directSupportLauncher:focus-visible{background:transparent!important;color:var(--fg)!important}
+ #topbar .tb-actions>#directSupportLauncher:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}
+ #topbar .tb-actions #downloadAppTop.app-download-link{
+  box-sizing:border-box!important;display:inline-grid!important;place-items:center!important;
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;
+  height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;
+  border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;
+  color:var(--fg2)!important;box-shadow:none!important;font-size:0!important;line-height:1!important;
+ }
+ #topbar .tb-actions #downloadAppTop.app-download-link>span{display:grid!important;place-items:center!important;flex:0 0 20px;width:20px;height:20px;margin:0;padding:0;font-size:0!important}
+ #topbar .tb-actions #downloadAppTop.app-download-link svg{display:block!important;width:19px!important;height:19px!important;color:currentColor!important}
+ #topbar .tb-actions #downloadAppTop.app-download-link:hover,
+ #topbar .tb-actions #downloadAppTop.app-download-link:focus-visible{background:transparent!important;color:var(--fg)!important}
+ #topbar .tb-actions>#topbar .tb-actions #downloadAppTop.app-download-link:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}
+}
+
+
+/* Do not let the desktop floating support dock cover the active voice controls. */
+body:has(#voiceMeter:not([hidden])) #directSupport,
+body:has(#voiceModeStage:not([hidden])) #directSupport{
+ visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+
+
+/* The mobile top-bar support icon yields to full-screen code/file previews. */
+@media(max-width:700px){
+ body:has(#workspacePreview:not([hidden])) #topbar .tb-actions>#directSupportLauncher{
+  visibility:hidden!important;pointer-events:none!important;
+ }
+}
+
+
+/* The preview panel remains interactive when its parent chat is inert on mobile. */
+body.preview-open #workspacePreview{pointer-events:auto!important}
+
+
+/* Prevent the old filled download CTA from flashing during mobile resizing. */
+@media(max-width:700px){#topbar .tb-actions #downloadAppTop.app-download-link{transition:none!important}}
+
+@media(max-width:700px){#topbar .tb-actions #downloadAppTop.app-download-link:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}}
