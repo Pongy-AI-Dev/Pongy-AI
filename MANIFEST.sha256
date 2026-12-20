@@ -304,8 +304,8 @@ cadb2f5d57453038ad9dc4bf4cdc72d8cb450496325a48e67a99a56d59ec9561  public/display
 a2eef12405830d9c1f5e7a2154ad6b52f33787a94a239af4f9c2e0f5cead6ff3  public/downloads.js
 635e80503bd556777097ce59d0b401db4c87886962c5d13dc693efc2f890bdf4  public/downloads/PongX-0.1.0-windows-x64.zip
 ff664e5c46c2a67002aec36679ff390bfd2d443f970cd5c5272fc7b87a84be76  public/downloads/PongX-0.1.0-windows-x64.zip.sha256
-4a4d300cb0b3057f0c6928b1ede45761ce6bb6b62f3a279824d9aca41560e973  public/downloads/PongX-0.1.1-windows-x64.zip
-05f887ec0f36fd4363b0a45426c9da3b98693617f9fc20296939c46f8eb918f8  public/downloads/PongX-0.1.1-windows-x64.zip.sha256
+e3ecb5c6d0f42f2622d625d3230b26617c1ad0332af3e78fed905dfae741c47b  public/downloads/PongX-0.1.1-windows-x64.zip
+3fd55b0491b82fadc1627c5f1ccf62e149a826ef9d12da875e72ccb54b2a7a21  public/downloads/PongX-0.1.1-windows-x64.zip.sha256
 722bf991494c2ebc0cceef249bf5d57ef7813b734f6c9662063d6f7a4a761c59  public/downloads/Pongy-AI-0.15.0-android.apk
 693d05b36c8bcaa3ff2ae90d4ed5cb3ce7fb51d689a45ebd944c21b4f7d10e7e  public/downloads/Pongy-AI-0.15.0-windows-x64.msi
 dea1e5981bf182239d27f4c40bb8058b50f24149d5c37fd23e710d8f0b337ba8  public/downloads/Pongy-AI-0.18.1-android.apk
@@ -334,9 +334,9 @@ ab826471166034ff704b048338ffeb4978021d3d994c588c1b23987ae31e2127  public/downloa
 edca9f6a38d456d2ad3739710be753c19ac4f0693c67a6525b2d377963436525  public/downloads/Pongy-AI-0.29.5-windows-x64.msi.sha256
 627b0a9b0e4991790932088a17f26eae6b13336008ff306000b56a415c819aab  public/downloads/Pongy-AI-0.29.6-android.apk
 63a8bfb4bb1d6e9125a7e91d01e0494a3b53cbe761a4cd93b4a7fde6b3518b6d  public/downloads/Pongy-AI-0.29.6-android.apk.sha256
-537c351aa573eee29dd1eca42e7613f0a668a38ff15bdbb425d1e74f779d1f25  public/downloads/Pongy-AI-0.29.6-windows-x64.msi
-ee2d7808b6f7adc521d0efaee30f943bfb7dd3e487bed9674ab999ab90e5195a  public/downloads/Pongy-AI-0.29.6-windows-x64.msi.sha256
-7c37c9de3b49f88b572fdd9338a6f5059d80e05261a1c5714a962344dd32f55a  public/downloads/releases.json
+cc70e73aa90294ff1b2064f61f831c5ae5452dbdcb153619cc2b40be580fdd5e  public/downloads/Pongy-AI-0.29.6-windows-x64.msi
+6697a3db5b78419410a9c2635ff4e0b346093e836eb976a5c4cd2c9052750f3f  public/downloads/Pongy-AI-0.29.6-windows-x64.msi.sha256
+76d4af52172dde2038f8d5b8965bb194dffc563d0516ed05f480e3ae76a7026e  public/downloads/releases.json
 cd556b91317c070615880155679354889c2e8b37a3e1a950006bc7c5bb09e9e6  public/elber.png
 05748219acb66ac28c0d2370204703d98c62d38a0a65967c6f012f0382364c33  public/extensions.js
 752e9eee41f43835452d5aaa26dadf7d64efb1781c6e8af96c313f2c7ebb4b99  public/extensions/Pongy-Wake-Focus-0.26.1.zip
