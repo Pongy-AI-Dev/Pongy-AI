@@ -28,8 +28,8 @@ test('DeepSeek 1214 is ranked for all profiles and the expanded catalogue stays 
  assert.equal(catalog.models[0].id,DEEPSEEK_1214_FREE_MODEL);
  assert(catalog.models.some(model=>model.id===DEEPSEEK_1214_FREE_MODEL&&model.free===true));
 });
-test('expanded free pool caps at sixteen unique candidates; free router stays reachable; cooldowns are respected',async()=>{
- const ai=ready([],16);ai.catalog.push(...Array.from({length:12},(_,i)=>({id:'extra-'+i+':free',context:100000})));const first=await ai.models(null);assert.equal(first.length,16);assert.equal(new Set(first).size,16);assert.equal(first.at(-1),'openrouter/free');assert(first.every(isFreeId));
+test('general and coding routes keep bounded fallback pools and retain the free-only router',async()=>{
+ const ai=ready([],16);ai.catalog.push(...Array.from({length:12},(_,i)=>({id:'extra-'+i+':free',context:100000})));const first=await ai.models(null);assert.equal(first.length,4);assert.equal(new Set(first).size,4);assert.equal(first.at(-1),'openrouter/free');assert(first.every(isFreeId));const coding=await ai.models(null,false,100,false,'coding');assert.equal(coding.length,6);assert.equal(coding.at(-1),'openrouter/free');assert(coding.every(isFreeId));
  ai.mark(main,false,0,429);assert(!(await ai.models(null)).includes(main));ai.mark('openrouter/free',false,0,429);assert(!(await ai.models(null)).includes('openrouter/free'));
  ai.config.modelPreferences=['paid/model','google/gemma-4-31b-it:free'];assert.equal((await ai.models(null))[0],'google/gemma-4-31b-it:free');ai.catalog.push({id:'paid/model',context:1000000,tools:true});assert(!(await ai.models(null)).includes('paid/model'));
 });

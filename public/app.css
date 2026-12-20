@@ -3154,3 +3154,22 @@ body:has(#settingsModal.open) #sidebar{visibility:hidden!important;pointer-event
  .progress-toggle>svg,.progress-body{transition:none!important}
  .progress-live>span:after{animation:none!important}
 }
+/* 2026-12-20: one geometry baseline for the sidebar and chat toolbar headers. */
+#sidebar .sb-head{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;height:56px;min-height:56px;padding:10px 12px}
+#sidebar .sb-head>#logoTop{box-sizing:border-box;display:grid;place-items:center;flex:0 0 32px;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;margin:0;padding:0;line-height:1}
+#sidebar .sb-head>#brandTitle{box-sizing:border-box;flex:1 1 auto;min-width:0;margin:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sidebar .sb-head>button:not(#logoTop):not(#collapseBtn){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;margin:0;padding:0;line-height:1}
+#sidebar .sb-head>button:not(#logoTop):not(#collapseBtn) svg{display:block;width:17px;height:17px;flex:none;margin:0;transform:none}
+#sidebar .sb-head>#collapseBtn{box-sizing:border-box;position:absolute;top:50%;right:-14px;left:auto;width:28px;height:28px;min-width:28px;min-height:28px;margin:0;transform:translateY(-50%)}
+body.collapsed #sidebar .sb-head{justify-content:center;gap:0;padding-left:0;padding-right:0}
+body.collapsed #sidebar .sb-head>button:not(#logoTop):not(#collapseBtn){display:none}
+#topbar{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-width:0;height:52px;min-height:52px}
+#topbar>.tb-left{box-sizing:border-box;display:flex;align-items:center;flex:1 1 0;min-width:0;gap:8px}
+#topbar .tb-title{display:block;flex:0 1 auto;min-width:0;max-width:100%;line-height:1.25}
+#topbar .tb-actions{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;align-self:center;flex:0 0 auto;min-width:0;min-height:40px;height:40px;gap:4px}
+#topbar .tb-actions>button:not(#downloadAppTop){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px!important;min-width:40px!important;max-width:40px;height:40px!important;min-height:40px!important;margin:0;padding:0;line-height:1}
+#topbar .tb-actions>button:not(#downloadAppTop) svg{display:block;width:20px;height:20px;min-width:20px;flex:none;margin:0;transform:none}
+#topbar .tb-actions>#downloadAppTop{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;min-width:92px;max-width:124px;height:40px;min-height:40px;margin:0;padding:0 10px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .tb-actions>button[hidden]{display:none!important}
+@media(max-width:600px){#topbar{gap:4px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}#topbar>.tb-left{gap:4px}#topbar .tb-actions{gap:2px}#topbar .tb-actions>#downloadAppTop{flex:0 0 40px;width:40px;min-width:40px;max-width:40px;padding:0;font-size:0}}
+@media(prefers-reduced-motion:reduce){#sidebar .sb-head,#topbar,#sidebar .sb-head>button,#topbar .tb-actions>button{transition:none!important}}

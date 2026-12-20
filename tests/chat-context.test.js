@@ -9,7 +9,7 @@ vm.runInNewContext(fs.readFileSync('public/chat-context.js','utf8'),sandbox);
 const buildHistory=sandbox.PongyChatContext.buildHistory;
 const plain=value=>JSON.parse(JSON.stringify(value));
 
-test('a failed request and its error card are both omitted from the next unrelated request',()=>{
+test('failed assistant turns are omitted but original user prompts stay in history',()=>{
  const history=[
   {role:'user',text:'Earlier successful question'},
   {role:'assistant',text:'Earlier successful answer'},
@@ -19,8 +19,8 @@ test('a failed request and its error card are both omitted from the next unrelat
   {role:'assistant',text:'Partial deck draft',meta:{id:'err-2',interrupted:true,recoveryCode:'RESPONSE_INTERRUPTED'}},
  ];
  const result=plain(buildHistory(history,{continuation:false}));
- assert.deepEqual(result.map(m=>m.content),['Earlier successful question','Earlier successful answer']);
- assert.deepEqual(result.map(m=>m.role),['user','assistant']);
+ assert.deepEqual(result.map(m=>m.content),['Earlier successful question','Earlier successful answer','OLD_REQUEST_1: generate a long report','OLD_REQUEST_2: build a presentation']);
+ assert.deepEqual(result.map(m=>m.role),['user','assistant','user','user']);
 });
 test('a new request follows complete history without orphaned failed user turns',()=>{
  const history=[
@@ -30,10 +30,10 @@ test('a new request follows complete history without orphaned failed user turns'
   {role:'assistant',text:'',meta:{id:'failed',error:true}},
  ];
  const messages=plain(buildHistory(history,{})).concat([{role:'user',content:'NEW_REQUEST_3: explain a different topic'}]);
- assert.deepEqual(messages.map(m=>m.content),['Old request 1','Old response 1','NEW_REQUEST_3: explain a different topic']);
- assert.deepEqual(messages.map(m=>m.role),['user','assistant','user']);
+ assert.deepEqual(messages.map(m=>m.content),['Old request 1','Old response 1','Old request 2','NEW_REQUEST_3: explain a different topic']);
+ assert.deepEqual(messages.map(m=>m.role),['user','assistant','user','user']);
 });
-test('continuation keeps the exact interrupted task and removes unrelated older failed tasks',()=>{
+test('continuation keeps the interrupted task and earlier user context',()=>{
  const history=[
   {role:'user',text:'OLD_REQUEST_1: make a report'},
   {role:'assistant',text:'',meta:{id:'old-error',error:true}},
@@ -41,8 +41,8 @@ test('continuation keeps the exact interrupted task and removes unrelated older 
   {role:'assistant',text:'const answer = ',meta:{id:'current-partial',interrupted:true,recoveryCode:'RESPONSE_INTERRUPTED'},attachments:[{id:'old-image'}]},
  ];
  const result=plain(buildHistory(history,{continuation:true,continuationId:'current-partial'}));
- assert.deepEqual(result.map(m=>m.content),['CURRENT_REQUEST_2: write a coding example','const answer = ']);
- assert.deepEqual(result.map(m=>m.role),['user','assistant']);
+ assert.deepEqual(result.map(m=>m.content),['OLD_REQUEST_1: make a report','CURRENT_REQUEST_2: write a coding example','const answer = ']);
+ assert.deepEqual(result.map(m=>m.role),['user','user','assistant']);
  assert.equal(result[0].mode,'coding');
  assert.deepEqual(result[1].attachments,[]);
 });
@@ -53,8 +53,8 @@ test('a stale continuation ID does not resurrect an unrelated interrupted reques
   {role:'user',text:'NEW_REQUEST: calculate something else'},
  ];
  const result=plain(buildHistory(history,{continuation:true,continuationId:'missing-id'}));
- assert.deepEqual(result.map(m=>m.content),['NEW_REQUEST: calculate something else']);
- assert.deepEqual(result.map(m=>m.role),['user']);
+ assert.deepEqual(result.map(m=>m.content),['OLD_REQUEST: restore the old project','NEW_REQUEST: calculate something else']);
+ assert.deepEqual(result.map(m=>m.role),['user','user']);
 });
 test('complete successful history and current attachments are kept intact',()=>{
  const history=[
@@ -79,6 +79,12 @@ test('unsent drafts never enter provider conversation history',()=>{
 });
 
 
+test('a failed no-output turn keeps the exact user request available for retry',()=>{
+ const history=[{role:'user',text:'Write my programming language'},{role:'assistant',text:'',meta:{id:'failed',error:true,recoveryCode:'AI_UNAVAILABLE'}}];
+ const result=plain(buildHistory(history,{}));
+ assert.deepEqual(result.map(m=>m.content),['Write my programming language']);
+ assert.equal(sandbox.PongyChatContext.resolveContinueIntent('Продолжи',history,{}).kind,'retry_required');
+});
 test('a typed Continue resumes the last recoverable partial response only',()=>{
  const history=[{role:'user',text:'Write the SQL migration',mode:'coding',extensions:[{id:'db-skill',kind:'skills'}]},{role:'assistant',text:'ALTER TABLE ',meta:{id:'partial-2',interrupted:true,smart:true}}];
  const intent=plain(sandbox.PongyChatContext.resolveContinueIntent('Продолжи',history,{}));

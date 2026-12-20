@@ -13,7 +13,7 @@
     const failed=meta.error===true||meta.interrupted===true;
     const isContinuationTarget=continuation&&meta.interrupted===true&&continuationId!==''&&meta.id===continuationId;
     if(failed&&!isContinuationTarget){
-     if(result.length&&result[result.length-1].role==='user')result.pop();
+     // Preserve the user's unanswered request; omit only the failed assistant turn.
      continue;
     }
     if(isContinuationTarget&&(!message.text||!message.text.trim()))continue;
