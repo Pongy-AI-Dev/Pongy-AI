@@ -6,7 +6,7 @@
   "windows": {
    "name": "Pongy-AI-0.29.6-windows-x64.msi",
    "version": "0.29.6",
-   "sha256": "537c351aa573eee29dd1eca42e7613f0a668a38ff15bdbb425d1e74f779d1f25",
+   "sha256": "cc70e73aa90294ff1b2064f61f831c5ae5452dbdcb153619cc2b40be580fdd5e",
    "bytes": 1134592
   },
   "android": {
@@ -18,7 +18,7 @@
   "pongx": {
    "name": "PongX-0.1.1-windows-x64.zip",
    "version": "0.1.1",
-   "sha256": "4a4d300cb0b3057f0c6928b1ede45761ce6bb6b62f3a279824d9aca41560e973",
+   "sha256": "e3ecb5c6d0f42f2622d625d3230b26617c1ad0332af3e78fed905dfae741c47b",
    "bytes": 10063
   }
  },
