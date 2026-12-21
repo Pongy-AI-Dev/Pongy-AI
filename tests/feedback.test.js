@@ -9,12 +9,16 @@ try{
  assert.equal((await req('/api/feedback',{rating:6})).status,400);
  assert.equal((await req('/api/feedback',{rating:2.5})).status,400);
  assert.equal((await req('/api/feedback',{rating:'five'})).status,400);
- r=await req('/api/feedback',{rating:5});assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true});
+ assert.equal((await req('/api/feedback',{rating:5,comment:42})).status,400);
+ assert.equal((await req('/api/feedback',{rating:5,comment:'x'.repeat(1001)})).status,400);
+ r=await req('/api/feedback',{rating:5,comment:'  Всё отлично!\r\nСпасибо за быстрый ответ.  '});assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true});
  r=await req('/api/feedback',{rating:3});assert.equal(r.status,200);
  for(let n=0;n<50&&sent.length<2;n++)await new Promise(resolve=>setTimeout(resolve,20));
  assert.equal(sent.length,2);
  assert(sent.every(mail=>mail.to==='pongy.support@gmail.com'),'review was not delivered to the support mailbox: '+JSON.stringify(sent.map(mail=>mail.to)));
  assert(sent.some(mail=>mail.subject.includes('5/5'))&&sent.some(mail=>mail.subject.includes('3/5')));
+ assert(sent.some(mail=>mail.text.includes('Комментарий:\nВсё отлично!\nСпасибо за быстрый ответ.')));
+ assert.deepEqual(runtime.db.prepare('SELECT rating,comment FROM feedback ORDER BY rowid').all(),[{rating:5,comment:'Всё отлично!\nСпасибо за быстрый ответ.'},{rating:3,comment:''}]);
  assert(sent.every(mail=>mail.text.includes('reviewer@example.test')));
  assert.equal(runtime.db.prepare('SELECT COUNT(*) AS n FROM feedback WHERE sent_at IS NULL').get().n,0);
  assert.equal(runtime.db.prepare('SELECT COUNT(*) AS n FROM feedback').get().n,2);
@@ -25,7 +29,8 @@ const server=runtime.app.listen(0,'127.0.0.1');await new Promise(r=>server.once(
 try{let r=await req('/api/login',{email:'quiet@example.test',password:'fixture-password'});const cookie=r.headers.get('set-cookie').split(';')[0];
  r=await fetch(base+'/api/feedback',{method:'POST',headers:{Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify({rating:4})});
  assert.equal(r.status,200);
- assert.equal(runtime.db.prepare('SELECT rating FROM feedback').get().rating,4);
+ assert.equal(runtime.db.prepare('SELECT rating,comment FROM feedback').get().rating,4);
+ assert.equal(runtime.db.prepare('SELECT comment FROM feedback').get().comment,'');
 }finally{await new Promise(r=>server.close(r));runtime.close();fs.rmSync(dir,{recursive:true,force:true});}});
 
 test('feedback delivery exposes redacted developer diagnostics and retries the same queued ID after provider failure',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-feedback-retry-')),sent=[];let rejected=true;const rt=createApp({config:loadConfig({DATA_DIR:dir,JWT_SECRET:'feedback-retry-'.repeat(4),SESSION_SECRET:'feedback-retry-session-'.repeat(4),PONGY_DEVELOPER_EMAILS:'admin@example.test',MAIL_PROVIDER:'resend',RESEND_API_KEY:'fixture-mail-private-key',MAIL_FROM:'Pongy <mail@example.test>'},dir),fetchImpl:async(url,opts)=>{if(String(url)==='https://api.resend.com/emails'){sent.push(opts.headers['Idempotency-Key']);return rejected?Response.json({name:'validation_error',message:'fixture-mail-private-key provider detail'},{status:403}):Response.json({id:'fixture-accepted'});}return Response.json({data:[]});}});for(const email of ['admin@example.test','reviewer@example.test'])rt.db.prepare('INSERT INTO users(email,password,email_verified) VALUES(?,?,1)').run(email,bcrypt.hashSync('fixture-password',4));const server=await new Promise(r=>{const s=rt.app.listen(0,'127.0.0.1',()=>r(s))}),base='http://127.0.0.1:'+server.address().port;const req=(route,cookie,body)=>fetch(base+route,{method:body?'POST':'GET',headers:{Origin:base,Cookie:cookie||'','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const login=async email=>(await req('/api/login','',{email,password:'fixture-password'})).headers.get('set-cookie').split(';')[0];try{const admin=await login('admin@example.test'),user=await login('reviewer@example.test');assert.equal((await req('/api/admin/feedback-delivery',user)).status,403);await req('/api/feedback',user,{rating:4});for(let i=0;i<50&&!rt.db.prepare('SELECT last_error FROM feedback').get()?.last_error;i++)await new Promise(r=>setTimeout(r,10));let result=await(await req('/api/admin/feedback-delivery',admin)).json();assert.equal(result.pending,1);assert.equal(result.accepted,0);assert.equal(result.lastFailure.code,'MAIL_SENDER_REJECTED');assert(!JSON.stringify(result).includes('fixture-mail-private-key'));const row=rt.db.prepare('SELECT * FROM feedback').get();assert.equal(row.attempts,1);assert(row.next_attempt>row.last_attempt);rejected=false;await req('/api/admin/feedback-delivery/retry',admin,{});result=await(await req('/api/admin/feedback-delivery',admin)).json();assert.equal(result.pending,0);assert.equal(result.accepted,1);assert.equal(result.lastFailure,null);assert.equal(sent.length,2);assert.equal(sent[0],sent[1]);assert.equal(rt.db.prepare('SELECT attempts FROM feedback').get().attempts,2);}finally{server.closeAllConnections();await new Promise(r=>server.close(r));rt.close();fs.rmSync(dir,{recursive:true,force:true});}});
