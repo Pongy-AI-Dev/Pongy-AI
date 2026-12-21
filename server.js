@@ -133,8 +133,8 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
  db.exec('DROP TABLE IF EXISTS reset_codes; DROP TABLE IF EXISTS verify_codes;');
  db.exec(`CREATE TABLE IF NOT EXISTS preferences(user_id INTEGER PRIMARY KEY,json TEXT NOT NULL); CREATE TABLE IF NOT EXISTS ai_firmware(id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL,updated_at INTEGER NOT NULL,updated_by TEXT NOT NULL DEFAULT ''); CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY,user_id INTEGER NOT NULL,json TEXT NOT NULL); CREATE TABLE IF NOT EXISTS oauth_states(state_hash TEXT PRIMARY KEY,provider TEXT NOT NULL,expires_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_oauth_states_expiry ON oauth_states(expires_at);`);
  db.exec('CREATE TABLE IF NOT EXISTS pending_verifications(id TEXT PRIMARY KEY,uid TEXT NOT NULL,expires_at INTEGER NOT NULL)');
- db.exec('CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,user_id INTEGER,user_email TEXT DEFAULT \'\',rating INTEGER NOT NULL,created_at INTEGER NOT NULL,sent_at INTEGER)');
- for(const [column,type] of [['attempts','INTEGER NOT NULL DEFAULT 0'],['last_attempt','INTEGER'],['last_error',"TEXT NOT NULL DEFAULT ''"],['next_attempt','INTEGER NOT NULL DEFAULT 0']])if(!db.prepare('PRAGMA table_info(feedback)').all().some(c=>c.name===column))db.exec('ALTER TABLE feedback ADD COLUMN '+column+' '+type);
+ db.exec('CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,user_id INTEGER,user_email TEXT DEFAULT \'\',rating INTEGER NOT NULL,comment TEXT NOT NULL DEFAULT \'\',created_at INTEGER NOT NULL,sent_at INTEGER)');
+ for(const [column,type] of [['comment',"TEXT NOT NULL DEFAULT ''"],['attempts','INTEGER NOT NULL DEFAULT 0'],['last_attempt','INTEGER'],['last_error',"TEXT NOT NULL DEFAULT ''"],['next_attempt','INTEGER NOT NULL DEFAULT 0']])if(!db.prepare('PRAGMA table_info(feedback)').all().some(c=>c.name===column))db.exec('ALTER TABLE feedback ADD COLUMN '+column+' '+type);
  mountCloudflareBudget(config,db,now);
  const accountUpdates=createAccountUpdates({db,subscriptions:()=>subscriptions,now});
  const subscriptions=createSubscriptions({db,now,onChange:id=>accountUpdates.publish(id)});
@@ -178,7 +178,7 @@ export function createApp({config=loadConfig(process.env,moduleRoot),fetchImpl=f
   if(feedbackSending)return;feedbackSending=true;try{
   if(!authMailer.configured){console.warn('[pongy] Почта не настроена (SMTP_HOST/SMTP_USER/SMTP_PASS или RESEND_API_KEY + MAIL_FROM) — отзывы копятся в базе и уйдут на '+FEEDBACK_EMAIL+' автоматически после настройки.');return;}
   for(const row of db.prepare('SELECT * FROM feedback WHERE sent_at IS NULL AND next_attempt<=? ORDER BY created_at LIMIT 100').all(now())){
-   try{db.prepare('UPDATE feedback SET attempts=attempts+1,last_attempt=? WHERE id=?').run(now(),row.id);await authMailer.send({to:FEEDBACK_EMAIL,subject:'Отзыв о Pongy AI: '+row.rating+'/5',text:'Новый отзыв о сервисе Pongy AI.\nОценка: '+row.rating+' из 5\nАккаунт: '+(row.user_email||'не указан')+'\nДата: '+new Date(row.created_at).toISOString()+'\n',id:'fb-'+row.id});db.prepare("UPDATE feedback SET sent_at=?,last_error='',next_attempt=0 WHERE id=?").run(now(),row.id);}
+   try{db.prepare('UPDATE feedback SET attempts=attempts+1,last_attempt=? WHERE id=?').run(now(),row.id);await authMailer.send({to:FEEDBACK_EMAIL,subject:'Отзыв о Pongy AI: '+row.rating+'/5',text:'Новый отзыв о сервисе Pongy AI.\nОценка: '+row.rating+' из 5\n'+(row.comment?'\nКомментарий:\n'+row.comment+'\n':'')+'Аккаунт: '+(row.user_email||'не указан')+'\nДата: '+new Date(row.created_at).toISOString()+'\n',id:'fb-'+row.id});db.prepare("UPDATE feedback SET sent_at=?,last_error='',next_attempt=0 WHERE id=?").run(now(),row.id);}
    catch(error){const issue=mailFailure(error);db.prepare('UPDATE feedback SET last_error=?,next_attempt=? WHERE id=?').run(issue.code,now()+Math.min(3600000,60000*2**Math.min(row.attempts,6)),row.id);console.warn('[pongy feedback]',issue.code,'— queued for retry');return;}
   }
   }finally{feedbackSending=false;}
@@ -691,9 +691,12 @@ app.get('/api/extensions/catalog/:kind',(req,res)=>{const kind=req.params.kind;i
  app.get('/api/user-api',auth,asyncRoute(async(req,res)=>res.json(await personalApiStatus(req))));
  const feedbackLimit=createRateLimiter({windowMs:3600000,max:10,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Слишком много отзывов. Попробуйте позже.'}});
  app.post('/api/feedback',auth,feedbackLimit,asyncRoute(async(req,res)=>{
-  const rating=Number(req.body&&req.body.rating);
+  const rating=Number(req.body&&req.body.rating),rawComment=req.body&&req.body.comment;
   if(!Number.isInteger(rating)||rating<1||rating>5)return res.status(400).json({error:'Оценка должна быть целым числом от 1 до 5.'});
-  db.prepare('INSERT INTO feedback(id,user_id,user_email,rating,created_at) VALUES(?,?,?,?,?)').run(crypto.randomUUID(),req.user.id,String(req.user.email||'').toLowerCase(),rating,now());
+  if(rawComment!==undefined&&rawComment!==null&&typeof rawComment!=='string')return res.status(400).json({error:'Текст отзыва должен быть строкой.'});
+  const comment=typeof rawComment==='string'?rawComment.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').trim():'';
+  if(comment.length>1000)return res.status(400).json({error:'Отзыв не должен превышать 1000 символов.'});
+  db.prepare('INSERT INTO feedback(id,user_id,user_email,rating,comment,created_at) VALUES(?,?,?,?,?,?)').run(crypto.randomUUID(),req.user.id,String(req.user.email||'').toLowerCase(),rating,comment,now());
   void deliverFeedback();
   res.json({ok:true});
  }));
