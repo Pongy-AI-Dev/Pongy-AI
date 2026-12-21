@@ -103,3 +103,11 @@ test('non-exact requests are never silently converted into continuations',()=>{
  const history=[{role:'user',text:'Write a script'},{role:'assistant',text:'partial',meta:{id:'partial',interrupted:true}}];
  assert.equal(sandbox.PongyChatContext.resolveContinueIntent('Continue by adding error handling',history,{}),null);
 });
+
+test('provider history keeps the newest 150 valid turns rather than silently dropping the recent context',()=>{
+ const history=[];for(let i=0;i<180;i++){history.push({role:'user',text:'user-'+i},{role:'assistant',text:'assistant-'+i});}
+ const result=plain(buildHistory(history,{}));
+ assert.equal(result.length,150);
+ assert.equal(result[0].content,'user-105');
+ assert.equal(result.at(-1).content,'assistant-179');
+});
