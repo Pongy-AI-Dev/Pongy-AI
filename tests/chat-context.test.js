@@ -114,13 +114,6 @@ test('provider history keeps the newest 150 valid turns rather than silently dro
  assert.equal(result.at(-1).content,'assistant-179');
 });
 
-test('provider history keeps the newest 150 valid turns rather than silently dropping recent context',()=>{
- const history=[];for(let i=0;i<180;i++){history.push({role:'user',text:'user-'+i},{role:'assistant',text:'assistant-'+i});}
- const result=plain(buildHistory(history,{}));
- assert.equal(result.length,150);
- assert.equal(result[0].content,'user-105');
- assert.equal(result.at(-1).content,'assistant-179');
-});
 test('chat titles become useful labels and do not remain on the new-dialog placeholder',()=>{
  const title=makeChatTitle('Создай Python-компилятор с проверкой синтаксиса');
  assert(title.length<=36);
