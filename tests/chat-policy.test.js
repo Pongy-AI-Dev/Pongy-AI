@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import Database from 'better-sqlite3';import {createChatPolicy,fingerprint,requestCost,weekStart,wantsChatReading,selectChat,chatReference} from '../lib/chat-policy.js';import {createApp} from '../server.js';import {loadConfig} from '../lib/config.js';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import bcrypt from 'bcryptjs';
+import test from 'node:test';import assert from 'node:assert/strict';import Database from 'better-sqlite3';import {createChatPolicy,fingerprint,requestCost,weekStart,wantsChatReading,selectChat,chatReference,retrieveRelevantChats} from '../lib/chat-policy.js';import {createApp} from '../server.js';import {loadConfig} from '../lib/config.js';import {userSiteContext} from '../lib/site-context.js';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import bcrypt from 'bcryptjs';
 // Existing repeat/cap scenarios simulate successfully completed answers. Pending/failure cases are tested separately.
 function policy(){const db=new Database(':memory:'),raw=createChatPolicy(db);return {db,p:{reserve(...args){const result=raw.reserve(...args);if(result.token)raw.settle(args[0],args[1],result.token,true);return result}}}}
 test('duplicate normalization preserves attachment distinctions',()=>{assert.equal(fingerprint(' HI  there '),fingerprint('hi there'));assert.notEqual(fingerprint('hi',['a']),fingerprint('hi',['b']))});
@@ -28,3 +28,39 @@ test('cross-chat memory consumes additional weekly context units',()=>{assert(re
 test('legacy daily balances migrate into Monday-based weekly buckets exactly once',()=>{const db=new Database(':memory:');db.exec('CREATE TABLE message_daily(account TEXT NOT NULL,day TEXT NOT NULL,n REAL NOT NULL,PRIMARY KEY(account,day))');db.prepare('INSERT INTO message_daily VALUES(?,?,?)').run('a','2026-11-02',1.25);db.prepare('INSERT INTO message_daily VALUES(?,?,?)').run('a','2026-11-05',2.5);db.prepare('INSERT INTO message_daily VALUES(?,?,?)').run('a','2026-11-09',4);createChatPolicy(db);assert.equal(db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get('a','2026-11-02').n,3.75);assert.equal(db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get('a','2026-11-09').n,4);createChatPolicy(db);assert.equal(db.prepare('SELECT n FROM message_weekly WHERE account=? AND week=?').get('a','2026-11-02').n,3.75);db.close();});
 
 test('expired Plus model and extra thinking are blocked before provider use; active Plus restores access',async()=>{const f=await fixture();try{const body={chatId:'paid-choice',messages:[{role:'user',content:'Explain a concept'}],siteContext:{selectedModel:'extra',reasoningLevel:'middle'}};let response=await f.request('/api/chat',body);assert.equal(response.status,402);assert.equal((await response.json()).code,'PAID_MODEL_REQUIRED');assert.equal(f.captured(),'');body.chatId='paid-thinking';body.siteContext={selectedModel:'low',reasoningLevel:'extra'};response=await f.request('/api/chat',body);assert.equal(response.status,402);assert.equal((await response.json()).code,'PAID_MODEL_REQUIRED');const uid=f.runtime.db.prepare('SELECT id FROM users').get().id;f.runtime.db.prepare('UPDATE users SET subscription_until=? WHERE id=?').run(Date.now()+86400000,uid);body.chatId='paid-active';body.siteContext={selectedModel:'extra',reasoningLevel:'extra'};response=await f.request('/api/chat',body);assert.equal(response.status,200);await response.text();assert.notEqual(f.captured(),'');}finally{await f.close()}});
+
+test('cross-chat memory ranks relevant message content, excludes the current chat and does not attach file contents',()=>{
+ const chats=[
+  {id:'current',title:'Current chat',updated_at:9,messages:[{role:'user',text:'Continue compiler implementation'}]},
+  {id:'compiler',title:'Build a programming language compiler',updated_at:8,messages:[
+   {role:'user',text:'Design the tokenizer and parser for a small programming language.'},
+   {role:'assistant',text:'Start with lexical tokens, precedence rules and a recursive-descent parser.'},
+   {role:'user',text:'The current parser handles arithmetic expressions; next add variables and function declarations.'}
+  ]},
+  {id:'cooking',title:'Dinner recipes',updated_at:7,messages:[{role:'user',text:'How do I make vegetable soup?'}]}
+ ];
+ const result=retrieveRelevantChats({prompt:'Продолжи разработку компилятора и синтаксического анализатора',chats,currentChatId:'current',limit:3});
+ assert.equal(result.length,1);
+ assert.equal(result[0].id,'compiler');
+ assert.equal(result[0].attachmentsIncluded,false);
+ assert(result[0].messages.some(m=>m.text.includes('parser')));
+ assert(!result.some(m=>m.id==='current'||m.id==='cooking'));
+});
+test('cross-chat memory selects matches from the middle of a chat rather than only the last two messages',()=>{
+ const messages=[{role:'user',text:'Initial discussion of a travel itinerary.'},{role:'assistant',text:'A brief overview of the city.'},{role:'user',text:'Implement a TypeScript tokenizer with Unicode identifiers and comments.'},{role:'assistant',text:'Use code points and a finite-state scanner.'},{role:'user',text:'Later, thanks.'},{role:'assistant',text:'You are welcome.'}];
+ const result=retrieveRelevantChats({prompt:'Вернись к TypeScript tokenizer с Unicode identifiers',chats:[{id:'one',title:'Old programming task',messages}],limit:2});
+ assert.equal(result.length,1);
+ assert(result[0].messages.some(m=>m.text.includes('Unicode identifiers')));
+});
+test('empty or generic prompts do not inject unrelated saved chats',()=>{
+ assert.deepEqual(retrieveRelevantChats({prompt:'Привет',chats:[{id:'one',title:'A complex database migration',messages:[{role:'user',text:'Create a database migration'}]}]}),[]);
+});
+test('workspace context identifies current chat, active project and client environment without granting device permissions',()=>{
+ const workspace=userSiteContext({memory:true},{id:7,nickname:'Pongy user'},{chatId:'chat-1',mode:'coding',siteContext:{currentChatTitle:'Compiler project',memory:true,deviceEnvironment:{surface:'native-app',platform:'windows',deviceClass:'desktop'}}},[{id:'chat-1',title:'Compiler project'}],{developerEmails:[],activeProject:{id:'project-1',name:'Pongy compiler',description:'Compiler workspace'}});
+ assert.equal(workspace.currentChatTitle,'Compiler project');
+ assert.equal(workspace.activeProject.name,'Pongy compiler');
+ assert.equal(workspace.currentProjectId,'project-1');
+ assert.equal(workspace.clientEnvironment.surface,'native-app');
+ assert.equal(workspace.clientEnvironment.platform,'windows');
+ assert.equal(workspace.deviceAccess.wholeDeviceAccess,false);
+});
