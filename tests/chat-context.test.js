@@ -6,7 +6,9 @@ import vm from 'node:vm';
 const sandbox={};
 sandbox.globalThis=sandbox;
 vm.runInNewContext(fs.readFileSync('public/chat-context.js','utf8'),sandbox);
+vm.runInNewContext(fs.readFileSync('public/chat-title.js','utf8'),sandbox);
 const buildHistory=sandbox.PongyChatContext.buildHistory;
+const makeChatTitle=sandbox.PongyChatTitle;
 const plain=value=>JSON.parse(JSON.stringify(value));
 
 test('failed assistant turns are omitted but original user prompts stay in history',()=>{
@@ -110,4 +112,20 @@ test('provider history keeps the newest 150 valid turns rather than silently dro
  assert.equal(result.length,150);
  assert.equal(result[0].content,'user-105');
  assert.equal(result.at(-1).content,'assistant-179');
+});
+
+test('provider history keeps the newest 150 valid turns rather than silently dropping recent context',()=>{
+ const history=[];for(let i=0;i<180;i++){history.push({role:'user',text:'user-'+i},{role:'assistant',text:'assistant-'+i});}
+ const result=plain(buildHistory(history,{}));
+ assert.equal(result.length,150);
+ assert.equal(result[0].content,'user-105');
+ assert.equal(result.at(-1).content,'assistant-179');
+});
+test('chat titles become useful labels and do not remain on the new-dialog placeholder',()=>{
+ const title=makeChatTitle('Создай Python-компилятор с проверкой синтаксиса');
+ assert(title.length<=36);
+ assert(title.startsWith('Создай Python'));
+ assert.notEqual(title,'Новый диалог');
+ assert.equal(makeChatTitle('  Напиши   функцию   сортировки  '),'Напиши функцию сортировки');
+ assert.equal(makeChatTitle('Please, explain how to build a simple REST API'),'explain how to build a simple…');
 });
