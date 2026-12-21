@@ -43,7 +43,7 @@ test('continuation keeps the interrupted task and earlier user context',()=>{
  const result=plain(buildHistory(history,{continuation:true,continuationId:'current-partial'}));
  assert.deepEqual(result.map(m=>m.content),['OLD_REQUEST_1: make a report','CURRENT_REQUEST_2: write a coding example','const answer = ']);
  assert.deepEqual(result.map(m=>m.role),['user','user','assistant']);
- assert.equal(result[0].mode,'coding');
+ assert.equal(result[1].mode,'coding');
  assert.deepEqual(result[1].attachments,[]);
 });
 test('a stale continuation ID does not resurrect an unrelated interrupted request',()=>{
