@@ -31,15 +31,15 @@ test('expired Plus model and extra thinking are blocked before provider use; act
 
 test('cross-chat memory ranks relevant message content, excludes the current chat and does not attach file contents',()=>{
  const chats=[
-  {id:'current',title:'Current chat',updated_at:9,messages:[{role:'user',text:'Continue compiler implementation'}]},
-  {id:'compiler',title:'Build a programming language compiler',updated_at:8,messages:[
-   {role:'user',text:'Design the tokenizer and parser for a small programming language.'},
-   {role:'assistant',text:'Start with lexical tokens, precedence rules and a recursive-descent parser.'},
-   {role:'user',text:'The current parser handles arithmetic expressions; next add variables and function declarations.'}
+  {id:'current',title:'Текущий диалог',updated_at:9,messages:[{role:'user',text:'Продолжи разработку компилятора'}]},
+  {id:'compiler',title:'Компилятор языка программирования',updated_at:8,messages:[
+   {role:'user',text:'Спроектируй токенизатор и парсер для небольшого языка программирования.'},
+   {role:'assistant',text:'Сначала реализуй лексические токены, правила приоритетов и рекурсивный спуск.'},
+   {role:'user',text:'Текущий парсер обрабатывает арифметические выражения; теперь добавь переменные и объявления функций.'}
   ]},
-  {id:'cooking',title:'Dinner recipes',updated_at:7,messages:[{role:'user',text:'How do I make vegetable soup?'}]}
+  {id:'cooking',title:'Рецепты ужина',updated_at:7,messages:[{role:'user',text:'Как приготовить овощной суп?'}]}
  ];
- const result=retrieveRelevantChats({prompt:'Продолжи разработку компилятора и синтаксического анализатора',chats,currentChatId:'current',limit:3});
+ const result=retrieveRelevantChats({prompt:'Продолжи работу над токенизатором и парсером языка программирования',chats,currentChatId:'current',limit:3});
  assert.equal(result.length,1);
  assert.equal(result[0].id,'compiler');
  assert.equal(result[0].attachmentsIncluded,false);
