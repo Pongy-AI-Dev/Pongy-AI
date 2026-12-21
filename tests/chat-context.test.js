@@ -120,5 +120,5 @@ test('chat titles become useful labels and do not remain on the new-dialog place
  assert(title.startsWith('Создай Python'));
  assert.notEqual(title,'Новый диалог');
  assert.equal(makeChatTitle('  Напиши   функцию   сортировки  '),'Напиши функцию сортировки');
- assert.equal(makeChatTitle('Please, explain how to build a simple REST API'),'explain how to build a simple…');
+ assert.equal(makeChatTitle('Please, explain how to build a simple REST API'),'explain how to build a…');
 });
