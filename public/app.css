@@ -3211,3 +3211,16 @@ body.collapsed #sidebar .sb-head>button:not(#logoTop):not(#collapseBtn){display:
  #messages .progress-panel>.progress-toggle>svg{transition:none!important}
  .response-recovery-action{transition:none!important}
 }
+
+/* 0.29.6 patch: the file preview is a fixed right-hand column on desktop. */
+@media(min-width:1001px){
+ body.preview-open{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;overflow:hidden!important}
+ body.preview-open>#sidebar{flex:0 0 auto!important;min-width:0!important}
+ body.preview-open>#main{position:relative!important;flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important}
+ body.preview-open>#workspacePreview{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 clamp(330px,39vw,580px)!important;width:clamp(330px,39vw,580px)!important;height:var(--app-height,100dvh)!important;max-height:100dvh!important;min-height:0!important;order:3!important;margin:0!important;transform:none!important;pointer-events:auto!important}
+}
+#serviceWarning{font-size:14px!important;line-height:1.45!important;gap:10px!important;align-items:center!important}
+#serviceWarning .service-warning-close{box-sizing:border-box!important;flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;margin-left:auto!important;padding:0!important}
+#serviceWarning .service-warning-close svg{display:block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important}
+.msg.user .bubble{color:var(--fg)!important;background:color-mix(in srgb,var(--accent) 15%,var(--bg2))!important;border:1px solid color-mix(in srgb,var(--accent) 26%,var(--border))!important;box-shadow:none!important}
+html[data-theme=dark] .msg.user .bubble{color:var(--fg)!important;background:color-mix(in srgb,var(--accent) 19%,var(--bg2))!important;border-color:color-mix(in srgb,var(--accent) 32%,var(--border))!important}
