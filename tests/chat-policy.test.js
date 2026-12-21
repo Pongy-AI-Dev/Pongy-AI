@@ -43,7 +43,7 @@ test('cross-chat memory ranks relevant message content, excludes the current cha
  assert.equal(result.length,1);
  assert.equal(result[0].id,'compiler');
  assert.equal(result[0].attachmentsIncluded,false);
- assert(result[0].messages.some(m=>m.text.includes('parser')));
+ assert(result[0].messages.some(m=>m.text.includes('парсер')));
  assert(!result.some(m=>m.id==='current'||m.id==='cooking'));
 });
 test('cross-chat memory selects matches from the middle of a chat rather than only the last two messages',()=>{
