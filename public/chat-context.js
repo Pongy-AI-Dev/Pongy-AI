@@ -13,7 +13,7 @@
     const failed=meta.error===true||meta.interrupted===true;
     const isContinuationTarget=continuation&&meta.interrupted===true&&continuationId!==''&&meta.id===continuationId;
     if(failed&&!isContinuationTarget){
-     if(result.length&&result[result.length-1].role==='user')result.pop();
+     // Preserve the user's unanswered request; omit only the failed assistant turn.
      continue;
     }
     if(isContinuationTarget&&(!message.text||!message.text.trim()))continue;
@@ -26,7 +26,7 @@
     attachments:(continuation&&message.role==='assistant'&&message.meta?.id===continuationId?[]:message.attachments||[]).map(file=>file.id)
    });
   }
-  return result.slice(-80);
+  return result.slice(-150);
  }
  function resolveContinueIntent(text,history,options){
   if(options?.continuation===true||!/^(?:continue|продолжи|продолжить)[.!?\s]*$/iu.test(String(text||'').trim()))return null;

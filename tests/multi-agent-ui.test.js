@@ -20,10 +20,14 @@ test('manual multi-agent control is removed and complex or coding tasks are rout
  assert.match(ai,/multiAgentRequested=shouldUseMultiAgent\(profile,lastUserText\)/);assert.match(ai,/selectedExtensions=\(Array\.isArray\(req\.selectedExtensions\)\?req\.selectedExtensions:\[\]\)/);assert.match(ai,/context:\{profile,mode:req\.body\?\.mode\|\|'chat',selectedExtensions,messages:agentContext\}/);
  assert.equal(shouldUseMultiAgent('complex','Россия, математика 5 класс номер 345'),false);
  assert.equal(shouldUseMultiAgent('complex','Подробно исследуй и сравни несколько архитектурных решений с проверкой рисков и ограничений.'),true);
- assert.equal(shouldUseMultiAgent('coding','Write a small function'),true);
+ assert.equal(shouldUseMultiAgent('coding','Write a small function'),false);
+ assert.equal(shouldUseMultiAgent('coding','Create a programming language with a lexer, parser, bytecode compiler and runtime.'),true);
  assert.equal(shouldUseMultiAgent('guest','Write a complex Python project'),false);assert.equal(shouldUseMultiAgent('general','Create a PowerPoint presentation'),true);assert.equal(shouldUseMultiAgent('general','Rewrite this paragraph'),true);assert.equal(shouldUseMultiAgent('general','Translate good morning into Russian'),false);assert.equal(shouldUseMultiAgent('general','Переведи good morning на русский.'),false);assert.equal(shouldUseMultiAgent('general','Describe something'),false);assert.equal(shouldUseMultiAgent('general','Describe what is visible in this screenshot'),true);assert.equal(shouldUseMultiAgent('general','Проанализируй прикреплённое изображение'),true);assert.equal(shouldUseMultiAgent('general','Что видно на картинке?'),true);assert.equal(shouldUseMultiAgent('general','Посмотри эту фотографию'),true);assert.equal(shouldUseMultiAgent('general','Что изображено на этом скрине?'),true);assert.equal(shouldUseMultiAgent('general','Расскажи короткую историю'),false);assert.equal(selectAgentRole({profile:'general',messages:[{role:'user',content:'Create slides about Mars'}]}),'presentation');
  assert.match(policy,/return 'coding'/);
- assert.match(policy,/'complex':'general'/);
+ assert.match(policy,/'complex':'general'/); assert.match(app,/retryCodes=\['','AI_UNAVAILABLE','AI_OUTPUT_LIMIT','AI_TIMEOUT'/);
+ assert.match(app,/retryMsg\(c\.messages\.length-1\);return;/);
+ assert.match(policy,/majorCodeProject/);
+
 });
 test('automatic planner and reviewer handoff is bounded and has a normal-route fallback',()=>{
  assert.match(ai,/AbortSignal\.timeout\(Math\.min\(this\.config\.aiAttemptMs,15000\)\)/);

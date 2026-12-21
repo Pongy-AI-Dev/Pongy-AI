@@ -28,8 +28,8 @@ test('DeepSeek 1214 is ranked for all profiles and the expanded catalogue stays 
  assert.equal(catalog.models[0].id,DEEPSEEK_1214_FREE_MODEL);
  assert(catalog.models.some(model=>model.id===DEEPSEEK_1214_FREE_MODEL&&model.free===true));
 });
-test('expanded free pool caps at sixteen unique candidates; free router stays reachable; cooldowns are respected',async()=>{
- const ai=ready([],16);ai.catalog.push(...Array.from({length:12},(_,i)=>({id:'extra-'+i+':free',context:100000})));const first=await ai.models(null);assert.equal(first.length,16);assert.equal(new Set(first).size,16);assert.equal(first.at(-1),'openrouter/free');assert(first.every(isFreeId));
+test('general and coding routes keep bounded fallback pools and retain the free-only router',async()=>{
+ const ai=ready([],16);ai.catalog.push(...Array.from({length:12},(_,i)=>({id:'extra-'+i+':free',context:100000})));const first=await ai.models(null);assert.equal(first.length,4);assert.equal(new Set(first).size,4);assert.equal(first.at(-1),'openrouter/free');assert(first.every(isFreeId));const coding=await ai.models(null,false,100,false,'coding');assert.equal(coding.length,6);assert.equal(coding.at(-1),'openrouter/free');assert(coding.every(isFreeId));
  ai.mark(main,false,0,429);assert(!(await ai.models(null)).includes(main));ai.mark('openrouter/free',false,0,429);assert(!(await ai.models(null)).includes('openrouter/free'));
  ai.config.modelPreferences=['paid/model','google/gemma-4-31b-it:free'];assert.equal((await ai.models(null))[0],'google/gemma-4-31b-it:free');ai.catalog.push({id:'paid/model',context:1000000,tools:true});assert(!(await ai.models(null)).includes('paid/model'));
 });
@@ -55,7 +55,7 @@ test('output token limits are reported, never finalized or attached as a complet
 test('five failed free candidates reach the sixth free fallback without paid dispatch',async()=>{
  const {EventEmitter}=await import('node:events');const attempted=[];const ai=ready([],6);Object.assign(ai.config,{openrouterKey:'fixture',aiTotalMs:1500,aiAttemptMs:100,maxConcurrent:1,maxOutputTokens:128});
  ai.fetch=async(_url,opts)=>{const body=JSON.parse(opts.body);attempted.push(body.model);assert.equal(body.provider.max_price.prompt,0);assert.equal(body.provider.max_price.completion,0);return body.model==='openrouter/free'?new Response('data: {"choices":[{"delta":{"content":"Free fallback answer"},"finish_reason":"stop"}]}\n\n'):new Response('',{status:502})};
- const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>res.headersSent=true;res.write=t=>{res.output+=t;return true};res.end=t=>{res.output+=t||'';res.writableEnded=true};await ai.respond({user:{id:1},body:{}},res,[{role:'user',content:'Explain a useful concept'}]);assert.equal(attempted.length,6);assert(attempted.every(isFreeId));assert.equal(attempted.at(-1),'openrouter/free');assert.match(res.output,/Free fallback answer/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
+ const res=new EventEmitter();res.output='';res.set=()=>res;res.flushHeaders=()=>res.headersSent=true;res.write=t=>{res.output+=t;return true};res.end=t=>{res.output+=t||'';res.writableEnded=true};await ai.respond({user:{id:1},body:{}},res,[{role:'user',content:'Write a small Python function that sorts a list of integers.'}]);assert.equal(attempted.length,6);assert(attempted.every(isFreeId));assert.equal(attempted.at(-1),'openrouter/free');assert.match(res.output,/Free fallback answer/);assert.match(res.output,/DONE/);assert.equal(ai.busy.size,0);
 });
 
 test('an empty provider response falls back to the next model before any tool side effect',async()=>{
