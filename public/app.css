@@ -3191,3 +3191,23 @@ body.collapsed #sidebar .sb-head>button:not(#logoTop):not(#collapseBtn){display:
  #topbar .tb-actions>button:not(#downloadAppTop) svg{width:17px;height:17px;min-width:17px}
  #topbar .tb-actions>#downloadAppTop{flex:0 0 32px;width:32px;min-width:32px;max-width:32px;height:34px;min-height:34px;padding:0;font-size:0}
 }
+
+/* 0.29.6: compact recovery action, aligned disclosure chevron and theme-safe surfaces. */
+.response-recovery{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:max-content!important;max-width:100%!important;min-height:0!important;gap:0!important;padding:0!important;margin:7px 0 2px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--fg)!important;line-height:1!important}
+.response-recovery-icon,.response-recovery-copy{display:none!important}
+.response-recovery-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:30px!important;padding:5px 11px!important;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--border))!important;border-radius:999px!important;background:color-mix(in srgb,var(--accent) 9%,var(--bg2))!important;color:var(--accent)!important;font-size:12px!important;font-weight:620!important;line-height:1.2!important;white-space:nowrap!important}
+.response-recovery-action:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 15%,var(--bg2))!important;border-color:var(--accent)!important}
+.response-recovery-action:disabled{opacity:.55}
+#messages .progress-panel>.progress-toggle{align-items:center!important;vertical-align:middle}
+#messages .progress-panel>.progress-toggle>span{display:inline-flex;align-items:center;line-height:1.5}
+#messages .progress-panel>.progress-toggle>svg{display:block;align-self:center;flex:0 0 auto;width:14px;height:14px;margin:1px 0 0;vertical-align:middle;transform:rotate(0deg);transform-origin:50% 50%;transition:transform .26s cubic-bezier(.22,.75,.2,1)}
+#messages .progress-panel>.progress-toggle[aria-expanded=true]>svg{transform:rotate(180deg)}
+#messages .progress-body[hidden]{display:none}
+#messages .progress-body:not([hidden]){overflow:hidden}
+.bubble pre{background:var(--bg2)!important;color:var(--fg)!important;border:1px solid var(--border)!important}
+.reviews-sidebar-link{text-decoration:none}
+@media(max-width:600px){.response-recovery{margin-top:5px!important}.response-recovery-action{min-height:30px!important}}
+@media(prefers-reduced-motion:reduce){
+ #messages .progress-panel>.progress-toggle>svg{transition:none!important}
+ .response-recovery-action{transition:none!important}
+}
