@@ -3197,6 +3197,7 @@ body.collapsed #sidebar .sb-head>button:not(#logoTop):not(#collapseBtn){display:
 .response-recovery-icon,.response-recovery-copy{display:none!important}
 .response-recovery-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:30px!important;padding:5px 11px!important;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--border))!important;border-radius:999px!important;background:color-mix(in srgb,var(--accent) 9%,var(--bg2))!important;color:var(--accent)!important;font-size:12px!important;font-weight:620!important;line-height:1.2!important;white-space:nowrap!important}
 .response-recovery-action:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 15%,var(--bg2))!important;border-color:var(--accent)!important}
+.response-recovery-action:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px!important}
 .response-recovery-action:disabled{opacity:.55}
 #messages .progress-panel>.progress-toggle{align-items:center!important;vertical-align:middle}
 #messages .progress-panel>.progress-toggle>span{display:inline-flex;align-items:center;line-height:1.5}
