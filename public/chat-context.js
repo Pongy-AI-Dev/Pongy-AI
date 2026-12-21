@@ -26,7 +26,7 @@
     attachments:(continuation&&message.role==='assistant'&&message.meta?.id===continuationId?[]:message.attachments||[]).map(file=>file.id)
    });
   }
-  return result.slice(-80);
+  return result.slice(-150);
  }
  function resolveContinueIntent(text,history,options){
   if(options?.continuation===true||!/^(?:continue|продолжи|продолжить)[.!?\s]*$/iu.test(String(text||'').trim()))return null;
