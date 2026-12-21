@@ -116,7 +116,7 @@ test('provider history keeps the newest 150 valid turns rather than silently dro
 
 test('chat titles become useful labels and do not remain on the new-dialog placeholder',()=>{
  const title=makeChatTitle('Создай Python-компилятор с проверкой синтаксиса');
- assert(title.length<=36);
+ assert(title.length<=30);
  assert(title.startsWith('Создай Python'));
  assert.notEqual(title,'Новый диалог');
  assert.equal(makeChatTitle('  Напиши   функцию   сортировки  '),'Напиши функцию сортировки');
