@@ -83,3 +83,10 @@ test('Plasmon maps Pongy reasoning modes to GPT-6.3 Astra supported efforts and 
  const voiceRequest=completionRequest({plasmonApiKey:'fixture',plasmonBaseUrl:'https://plasmon.example/v1',plasmonModel:'gpt-6.3-astra',maxOutputTokens:2048},PLASMON_PREFIX+'gpt-6.3-astra',[{role:'user',content:'Hello'}],[],{reasoningLevel:'off',voiceMode:true});
  assert.equal(JSON.parse(voiceRequest.options.body).reasoning_effort,'low','GPT-6.3 Astra does not support disabled reasoning');
 });
+test('Tooken Club Chat Completions stays text-only until a Responses tool adapter exists',async()=>{
+ const calls=[];const ai=setup(async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Text route verified'},finish_reason:'stop'}]})+'\\n\\ndata: [DONE]\\n\\n',{headers:{'Content-Type':'text/event-stream'}});});
+ const res=new EventEmitter();res.output='';res.statusCode=200;res.headersSent=false;res.destroyed=false;res.writableEnded=false;
+ res.set=()=>res;res.status=function(code){this.statusCode=code;return this};res.flushHeaders=function(){this.headersSent=true};res.write=function(chunk){this.headersSent=true;this.output+=String(chunk);return true};res.end=function(chunk){if(chunk)this.output+=String(chunk);this.writableEnded=true;return this};
+ await ai.respond({user:{id:42,developer:true},body:{mode:'chat',locale:'en',siteContext:{selectedModel:'plasmon'},messages:[{role:'user',content:'Explain a useful concept'}]}},res,[{role:'user',content:'Explain a useful concept'}],{tools:[{type:'function',function:{name:'not_available_yet',parameters:{type:'object'}}}],runTool:async()=>({ok:true})});
+ const call=calls.find(item=>item.url==='https://plasmon.example/v1/chat/completions');assert(call);assert.equal(call.body.model,'provider/pongy-plasmon-22');assert.equal(call.body.tools,undefined);assert.match(res.output,/Text route verified/);
+});

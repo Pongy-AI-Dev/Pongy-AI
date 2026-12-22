@@ -72,12 +72,7 @@ test('daily shared quota is exposed separately from per-model availability and b
  const state=ai.sharedPoolStatus();assert.equal(state.state,'limited');assert.equal(state.reason,'AI_FREE_DAILY_LIMIT');assert(state.retryAfterSeconds>=3500);
  assert.equal(ai.providerReady('openrouter'),false);
 });
-test('a provider model 429 cools down that model without globally blocking sibling models',async()=>{
- const model='gemini-direct/gemini-3.8-flash';
- const ai=new FreeAI({geminiEnabled:true,geminiKey:'fixture-key',geminiAllowPaid:false},async()=>new Response(JSON.stringify({error:{message:'model overloaded'}}),{status:429}));
- await assert.rejects(ai.agentCompletion(model,[{role:'user',content:'Make a plan'}],AbortSignal.timeout(1000),'general'),error=>error.code==='AI_RATE_LIMIT');
- assert((ai.stats.get(model)?.until||0)>ai.now());assert.equal(ai.providerReady('gemini'),true);
-});
+test('direct Gemini API stays blocked despite stale credentials',async()=>{const ai=new FreeAI({geminiEnabled:true,geminiKey:'fixture-key',geminiAllowPaid:true},async()=>{throw Error('No external call expected');});await assert.rejects(ai.agentCompletion('gemini-direct/gemini-3.8-flash',[{role:'user',content:'Make a plan'}],AbortSignal.timeout(1000),'general'),/Direct Gemini API is disabled/);});
 
 test('explicit planning, presentation and coding requests receive their specialist tools without hidden prerequisites',()=>{
  const make=(content,mode)=>createTools({req:{user:{id:1},body:{locale:'ru',mode,messages:[{role:'user',content}]}},config:{},saveFile:()=>{}});

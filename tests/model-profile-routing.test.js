@@ -30,12 +30,7 @@ test('Pongy Vision filters out models without advertised image input support',as
  assert.deepEqual(ids.filter(id=>id!=='openrouter/free'),[DEEPSEEK_1214_FREE_MODEL,'nvidia/vision-vl-70b:free']);
  assert(ids.includes('openrouter/free'));
 });
-test('direct provider profile ordering remains policy-gated and includes the free router fallback',()=>{
- const config={geminiEnabled:true,geminiKey:'fixture-gemini',geminiModel:'gemini-4-hydrogen',geminiFastModel:'gemini-3.8-flash',openrouterKey:'fixture-openrouter'};
- assert.deepEqual(directCandidates(config,{profile:'complex',tier:'reasoning'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);
- assert.deepEqual(directCandidates(config,{profile:'coding',tier:'coding'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);
- assert.deepEqual(directCandidates(config,{vision:true,tier:'vision'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);
-});
+test('direct Gemini is disabled and paid DeepSeek requires a durable ledger',()=>{const c={geminiEnabled:true,geminiKey:'fixture-gemini',openrouterKey:'fixture-openrouter'};assert.deepEqual(directCandidates(c,{profile:'complex'}),['openrouter/free']);const paid={...c,deepseekEnabled:true,deepseekAllowPaid:true,deepseekKey:'fixture-deepseek',deepseekModel:'deepseek-flash',deepseekBudgetAvailable:true};assert.deepEqual(directCandidates(paid,{profile:'coding'}),['deepseek-direct/deepseek-flash','openrouter/free']);assert.deepEqual(directCandidates(paid,{vision:true}),['openrouter/free']);});
 
 test('an explicit concrete model is preferred only when it is present in the eligible free catalogue',async()=>{
  const ai=make();
@@ -48,7 +43,7 @@ test('an explicit concrete model is preferred only when it is present in the eli
  assert.equal(explicit[0],'nvidia/vision-vl-70b:free','the explicit OpenRouter choice must precede configured direct providers');
 });
 test('free DeepSeek 1214 precedes the billable direct DeepSeek API alias',async()=>{
- const ai=make();ai.config.deepseekEnabled=true;ai.config.deepseekAllowPaid=true;ai.config.deepseekKey='fixture-deepseek';ai.config.deepseekModel='deepseek-flash';
+ const ai=make();ai.config.deepseekEnabled=true;ai.config.deepseekAllowPaid=true;ai.config.deepseekKey='fixture-deepseek';ai.config.deepseekModel='deepseek-flash';ai.config.deepseekBudgetAvailable=true;ai.deepseekSpendBudget={reserve:async()=>({allowed:true})};
  const ids=await ai.models(null,false,1000,false,'general','standard');
  assert.equal(ids[0],DEEPSEEK_1214_FREE_MODEL);
  assert(ids.indexOf('openrouter/free')<ids.indexOf('deepseek-direct/deepseek-flash'));
