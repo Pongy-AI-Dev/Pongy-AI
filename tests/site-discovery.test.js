@@ -76,3 +76,12 @@ test('voice mascot module remains part of the application bundle', () => {
   assert.match(html, /src="\/voice-mode\.js\?/);
   assert.ok(fs.existsSync('public/voice-mode.js'));
 });
+
+test('shared icon system normalizes nested SVG pointer targets and keyboard focus',()=>{
+ const css=read('public/icon-system.css');
+ assert.match(css,/:where\(button svg, a svg, \[role="button"\] svg\)/);
+ assert.match(css,/pointer-events:none/);
+ assert.match(css,/stroke-linecap:round/);
+ assert.match(css,/focus-visible/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+});
