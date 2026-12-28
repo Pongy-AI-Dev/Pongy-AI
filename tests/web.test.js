@@ -16,3 +16,14 @@ test('Tavily rejection never silently falls back to paid Brave',async()=>{const 
 test('Research tools are not offered for ordinary requests when Search is off',()=>{const tools=createTools({req:{user:{id:1},body:{messages:[{content:'2 + 2'}]}},config:{},saveFile:async()=>{}});assert(!tools.tools.some(v=>['web_search','read_page','search_wiki','search_images'].includes(v.function.name)));assert.equal(tools.tools.length,0);});
 test('keyless public search is bounded and rejects private links and XML entities',async()=>{const {publicSearch}=await import('../lib/web.js');let request;const rows=await publicSearch('математика 5 класс 345',{fetchImpl:async(url,options)=>{request={url,options};return new Response('<rss><channel><item><title>Виленкин</title><link>https://example.org/345</link><description>Snippet, not condition</description></item><item><link>https://127.0.0.1/x</link></item></channel></rss>')}});assert.equal(rows.length,1);assert(request.url.startsWith('https://www.bing.com/search?'));assert.equal(new URL(request.url).searchParams.get('safeSearch'),'Strict');assert.equal(request.options.redirect,'error');await assert.rejects(publicSearch('x',{fetchImpl:async()=>new Response('<!DOCTYPE rss [<!ENTITY x SYSTEM "file:///etc/passwd">]><rss/>')}));});
 test('public HTML search unwraps only safe links and never follows private redirects',async()=>{const {publicSearch}=await import('../lib/web.js');let calls=0,requestUrl='';const r=await publicSearch('Виленкин 345',{fetchImpl:async(url)=>{calls++;requestUrl=url;return new Response('<div class="result"><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org%2F345">345 Виленкин</a><div class="result__snippet">snippet</div></div><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2F127.0.0.1%2F">bad</a>')}});assert.equal(calls,1);assert.equal(new URL(requestUrl).searchParams.get('kp'),'1');assert.equal(r.length,1);assert.equal(r[0].url,'https://example.org/345');assert.equal(r[0].text,'snippet');});
+
+test('HTML parser rejects deep and wide pages before DOM parsing and normalizes unpaired surrogates',()=>{
+ const deep='<html><body>'+('<section>'.repeat(100))+'Content'+('</section>'.repeat(100))+'</body></html>';
+ assert.throws(()=>extractPage(deep,'https://public.org/'),error=>error.code==='WEB_UNAVAILABLE'&&/вложенную/.test(error.message));
+ const wide='<html><body>'+('<i></i>'.repeat(1900))+'</body></html>';
+ assert.throws(()=>extractPage(wide,'https://public.org/'),error=>error.code==='WEB_UNAVAILABLE'&&/элементов/.test(error.message));
+ const malformed='<html><head><title>Safe page</title></head><body><main><p>Start \uDC00\uDC00 end of safe text.</p></main></body></html>';
+ const page=extractPage(malformed,'https://public.org/');
+ assert.match(page.text,/Start.*end of safe text/);
+ assert.equal(page.text.includes('\uDC00'),false);
+});
