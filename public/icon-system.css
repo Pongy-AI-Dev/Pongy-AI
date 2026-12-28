@@ -1,0 +1,8 @@
+/* Shared icon rendering rules. Keep icon artwork in SVG and inherit the surrounding control colour. */
+:where(button > svg, a > svg){display:block;flex-shrink:0;max-width:100%;overflow:visible;vertical-align:middle;pointer-events:none;shape-rendering:geometricPrecision}
+:where(button > svg[stroke], a > svg[stroke]){stroke-linecap:round;stroke-linejoin:round}
+:where(button > svg:not([width]), a > svg:not([width])){width:1.2em}
+:where(button > svg:not([height]), a > svg:not([height])){height:1.2em}
+:where(.msg-act,.icon-btn,.chat-act,.tb-btn,.mode-btn,.source-toggle,.response-recovery-action) > svg{transform-origin:center}
+:where(.msg-act,.icon-btn,.chat-act,.tb-btn,.mode-btn,.source-toggle,.response-recovery-action):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){:where(.msg-act,.icon-btn,.chat-act,.tb-btn,.mode-btn,.source-toggle,.response-recovery-action) > svg{transition:none!important;animation:none!important}}
