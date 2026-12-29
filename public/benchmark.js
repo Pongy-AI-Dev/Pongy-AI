@@ -198,12 +198,15 @@ function renderExternalBenchmarks(snapshot){
   const area=document.createElement("span");area.className="external-benchmark-area";area.textContent=benchmark.area||"Внешний тест";
   head.append(title,area);
   const metric=document.createElement("div");metric.className="external-benchmark-metric";metric.textContent=(benchmark.metric||"Метрика")+ " · "+(benchmark.scale||benchmark.unit||"");
+  const snapshot=document.createElement("div");snapshot.className="external-benchmark-date";
+  const snapshotDate=typeof benchmark.snapshotDate==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(benchmark.snapshotDate)?new Date(benchmark.snapshotDate+"T00:00:00Z"):null;
+  snapshot.textContent="Срез данных: "+(snapshotDate&&!Number.isNaN(snapshotDate.getTime())?snapshotDate.toLocaleDateString("ru-RU",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}):"дата не указана");
   const description=document.createElement("p");description.className="external-benchmark-note";description.textContent=benchmark.methodNote||"";
   const list=document.createElement("ol");list.className="external-benchmark-results";
   (benchmark.results||[]).slice(0,7).forEach(item=>{
    const row=document.createElement("li");
    const model=document.createElement("span");model.className="external-benchmark-model";model.textContent=item.model;
-   const value=document.createElement("strong");value.className="external-benchmark-value";value.textContent=Number.isFinite(item.score)?(Number.isInteger(item.score)?String(item.score):item.score.toFixed(1))+(benchmark.unit==="Elo"?" Elo":"%"):"—";
+   const value=document.createElement("strong");value.className="external-benchmark-value";const unitSuffix=benchmark.unit==="%"?"%":benchmark.unit==="Elo"?" Elo":benchmark.unit?(" "+benchmark.unit):"";value.textContent=Number.isFinite(item.score)?(Number.isInteger(item.score)?String(item.score):item.score.toFixed(1))+unitSuffix:"—";
    const status=document.createElement("small");status.className="external-benchmark-status";status.textContent=[item.status,item.evaluated].filter(Boolean).join(" · ");
    row.append(model,value,status);list.appendChild(row);
   });
@@ -211,7 +214,7 @@ function renderExternalBenchmarks(snapshot){
   const pongy=document.createElement("p");pongy.textContent="Pongy: "+(labels[benchmark.pongyRun]||"статус не определён")+". "+(benchmark.pongyRunNote||"");
   const source=document.createElement("a");source.href=safeExternalHref(benchmark.sourceUrl);source.target="_blank";source.rel="noopener noreferrer";source.textContent="Источник: "+(benchmark.sourceName||"открыть") +" ↗";
   footer.append(pongy,source);
-  card.append(head,metric,description,list,footer);root.appendChild(card);
+  card.append(head,metric,snapshot,description,list,footer);root.appendChild(card);
  });
 }
 async function init(){
