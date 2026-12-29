@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "snapshotDate": "2026-11-29",
-  "policy": "External leaderboard observations are contextual references only. They are never inserted into Pongy Benchmark scores or combined into one cross-benchmark total. Exact benchmark version, configuration, source date and evaluation setup remain attached to each result.",
+  "snapshotDate": "2026-12-29",
+  "policy": "External leaderboard observations are contextual references only. They are never inserted into Pongy Benchmark scores or combined into one cross-benchmark total. Exact benchmark version, configuration, source date and evaluation setup remain attached to each result. Usage/adoption indicators are labeled separately from quality benchmarks and must never be treated as model-quality scores.",
   "benchmarks": [
     {
       "id": "mmlu-pro",
@@ -17,13 +17,46 @@
       "pongyRun": "adapter-ready",
       "pongyRunNote": "В проекте уже есть импортёр MMLU-Pro. Для запуска Pongy требуется личный Pongy API key в локальном окружении.",
       "results": [
-        {"model":"Gemini 4 Carbon","score":93.5,"status":"Kaggle run","evaluated":"2026-11-03"},
-        {"model":"Gemini 4 Argon","score":93.2,"status":"Kaggle run","evaluated":"2026-10-09"},
-        {"model":"Claude Opus 5","score":91.7,"status":"Kaggle run","evaluated":"2026-07-27"},
-        {"model":"Gemini 3.1 Pro","score":91.3,"status":"Kaggle run"},
-        {"model":"Gemini 3.8 Flash","score":90.6,"status":"Kaggle run","evaluated":"2026-09-04"},
-        {"model":"GPT-6 Astra","score":89.8,"status":"Kaggle run","evaluated":"2026-10-21"},
-        {"model":"DeepSeek V4.1 Flash","score":86.3,"status":"Kaggle run"}
+        {
+          "model": "Gemini 4 Carbon",
+          "score": 93.5,
+          "status": "Kaggle run",
+          "evaluated": "2026-11-03"
+        },
+        {
+          "model": "Gemini 4 Argon",
+          "score": 93.2,
+          "status": "Kaggle run",
+          "evaluated": "2026-10-09"
+        },
+        {
+          "model": "Claude Opus 5",
+          "score": 91.7,
+          "status": "Kaggle run",
+          "evaluated": "2026-07-27"
+        },
+        {
+          "model": "Gemini 3.1 Pro",
+          "score": 91.3,
+          "status": "Kaggle run"
+        },
+        {
+          "model": "Gemini 3.8 Flash",
+          "score": 90.6,
+          "status": "Kaggle run",
+          "evaluated": "2026-09-04"
+        },
+        {
+          "model": "GPT-6 Astra",
+          "score": 89.8,
+          "status": "Kaggle run",
+          "evaluated": "2026-10-21"
+        },
+        {
+          "model": "DeepSeek V4.1 Flash",
+          "score": 86.3,
+          "status": "Kaggle run"
+        }
       ]
     },
     {
@@ -40,13 +73,48 @@
       "pongyRun": "adapter-pending",
       "pongyRunNote": "Нужно добавить импортёр GPQA Diamond и автоматическую проверку multiple-choice ответов.",
       "results": [
-        {"model":"GPT-6 Astra","score":96.0,"status":"Verified","evaluated":"2026-09-03"},
-        {"model":"Fugu","score":95.5,"status":"Verified","evaluated":"2026-06-15"},
-        {"model":"Fugu Ultra","score":95.5,"status":"Verified","evaluated":"2026-06-15"},
-        {"model":"GPT-5.4 Pro","score":94.6,"status":"Official","evaluated":"2026-03-05"},
-        {"model":"Claude Mythos Preview","score":94.6,"status":"Unverified","evaluated":"2026-04-07"},
-        {"model":"GPT-5.6 Sol","score":94.6,"status":"Verified","evaluated":"2026-07-09"},
-        {"model":"Kimi K3.1 Pro","score":94.2,"status":"Verified","evaluated":"2026-10-23"}
+        {
+          "model": "GPT-6 Astra",
+          "score": 96,
+          "status": "Verified",
+          "evaluated": "2026-09-03"
+        },
+        {
+          "model": "Fugu",
+          "score": 95.5,
+          "status": "Verified",
+          "evaluated": "2026-06-15"
+        },
+        {
+          "model": "Fugu Ultra",
+          "score": 95.5,
+          "status": "Verified",
+          "evaluated": "2026-06-15"
+        },
+        {
+          "model": "GPT-5.4 Pro",
+          "score": 94.6,
+          "status": "Official",
+          "evaluated": "2026-03-05"
+        },
+        {
+          "model": "Claude Mythos Preview",
+          "score": 94.6,
+          "status": "Unverified",
+          "evaluated": "2026-04-07"
+        },
+        {
+          "model": "GPT-5.6 Sol",
+          "score": 94.6,
+          "status": "Verified",
+          "evaluated": "2026-07-09"
+        },
+        {
+          "model": "Kimi K3.1 Pro",
+          "score": 94.2,
+          "status": "Verified",
+          "evaluated": "2026-10-23"
+        }
       ]
     },
     {
@@ -63,14 +131,54 @@
       "pongyRun": "adapter-pending",
       "pongyRunNote": "Нужно добавить импортёр заданий AIME 2025 и строгую проверку целочисленного ответа.",
       "results": [
-        {"model":"GPT-5.5","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
-        {"model":"Claude Opus 4.8","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
-        {"model":"Grok 4.5","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
-        {"model":"Claude Opus 5","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
-        {"model":"GPT-6 Astra","score":100.0,"status":"Leaderboard","evaluated":"2026-09-16"},
-        {"model":"Gemini 3.5 Flash","score":96.7,"status":"Leaderboard","evaluated":"2026-09-16"},
-        {"model":"GPT-5.6 Sol","score":96.7,"status":"Leaderboard","evaluated":"2026-09-16"},
-        {"model":"GPT-6.1 Terra","score":93.3,"status":"Leaderboard","evaluated":"2026-09-16"}
+        {
+          "model": "GPT-5.5",
+          "score": 100,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        },
+        {
+          "model": "Claude Opus 4.8",
+          "score": 100,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        },
+        {
+          "model": "Grok 4.5",
+          "score": 100,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        },
+        {
+          "model": "Claude Opus 5",
+          "score": 100,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        },
+        {
+          "model": "GPT-6 Astra",
+          "score": 100,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        },
+        {
+          "model": "Gemini 3.5 Flash",
+          "score": 96.7,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        },
+        {
+          "model": "GPT-5.6 Sol",
+          "score": 96.7,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        },
+        {
+          "model": "GPT-6.1 Terra",
+          "score": 93.3,
+          "status": "Leaderboard",
+          "evaluated": "2026-09-16"
+        }
       ]
     },
     {
@@ -87,12 +195,42 @@
       "pongyRun": "capability-check",
       "pongyRunNote": "Выполнять только после подтверждения image input для точного Pongy API route; иначе задачи помечаются unsupported.",
       "results": [
-        {"model":"GPT-6.2 Astra","score":89.5,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
-        {"model":"Gemini 4 Carbon","score":89.2,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
-        {"model":"Gemini 4 Argon","score":88.3,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
-        {"model":"Claude Opus 5.5","score":87.7,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
-        {"model":"GPT-6 Astra","score":86.9,"status":"Leaderboard snapshot","evaluated":"2026-11-26"},
-        {"model":"Gemini 3.1 Pro","score":80.5,"status":"Leaderboard snapshot","evaluated":"2026-11-26"}
+        {
+          "model": "GPT-6.2 Astra",
+          "score": 89.5,
+          "status": "Leaderboard snapshot",
+          "evaluated": "2026-11-26"
+        },
+        {
+          "model": "Gemini 4 Carbon",
+          "score": 89.2,
+          "status": "Leaderboard snapshot",
+          "evaluated": "2026-11-26"
+        },
+        {
+          "model": "Gemini 4 Argon",
+          "score": 88.3,
+          "status": "Leaderboard snapshot",
+          "evaluated": "2026-11-26"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "score": 87.7,
+          "status": "Leaderboard snapshot",
+          "evaluated": "2026-11-26"
+        },
+        {
+          "model": "GPT-6 Astra",
+          "score": 86.9,
+          "status": "Leaderboard snapshot",
+          "evaluated": "2026-11-26"
+        },
+        {
+          "model": "Gemini 3.1 Pro",
+          "score": 80.5,
+          "status": "Leaderboard snapshot",
+          "evaluated": "2026-11-26"
+        }
       ]
     },
     {
@@ -109,13 +247,48 @@
       "pongyRun": "adapter-pending",
       "pongyRunNote": "Нужны официальный набор HLE и согласованный extractor/judge; не подменять автоматическую проверку приблизительным совпадением текста.",
       "results": [
-        {"model":"GPT-6 Astra","score":54.8,"status":"Official leaderboard","evaluated":"2026-09"},
-        {"model":"Claude Fable 5.1","score":46.5,"status":"Official leaderboard","evaluated":"2026-09"},
-        {"model":"Gemini 3.1 Pro","score":46.4,"status":"Official leaderboard","evaluated":"2026-04"},
-        {"model":"Claude Sonnet 5.5","score":46.1,"status":"Official leaderboard","evaluated":"2026-10"},
-        {"model":"Gemini 3.8 Flash","score":44.5,"status":"Official leaderboard","evaluated":"2026-09"},
-        {"model":"GPT-5.4 Pro","score":44.3,"status":"Official leaderboard","evaluated":"2026-03"},
-        {"model":"Muse Spark","score":40.6,"status":"Official leaderboard","evaluated":"2026"}
+        {
+          "model": "GPT-6 Astra",
+          "score": 54.8,
+          "status": "Official leaderboard",
+          "evaluated": "2026-09"
+        },
+        {
+          "model": "Claude Fable 5.1",
+          "score": 46.5,
+          "status": "Official leaderboard",
+          "evaluated": "2026-09"
+        },
+        {
+          "model": "Gemini 3.1 Pro",
+          "score": 46.4,
+          "status": "Official leaderboard",
+          "evaluated": "2026-04"
+        },
+        {
+          "model": "Claude Sonnet 5.5",
+          "score": 46.1,
+          "status": "Official leaderboard",
+          "evaluated": "2026-10"
+        },
+        {
+          "model": "Gemini 3.8 Flash",
+          "score": 44.5,
+          "status": "Official leaderboard",
+          "evaluated": "2026-09"
+        },
+        {
+          "model": "GPT-5.4 Pro",
+          "score": 44.3,
+          "status": "Official leaderboard",
+          "evaluated": "2026-03"
+        },
+        {
+          "model": "Muse Spark",
+          "score": 40.6,
+          "status": "Official leaderboard",
+          "evaluated": "2026"
+        }
       ]
     },
     {
@@ -132,11 +305,36 @@
       "pongyRun": "agent-harness-required",
       "pongyRunNote": "Нельзя честно повторить обычным чат-запросом: нужен изолированный репозиторий, терминал, тестовый harness и агентный цикл.",
       "results": [
-        {"model":"Claude 4.5 Opus","score":79.2,"status":"Sonar Foundation Agent","evaluated":"2025-12-05"},
-        {"model":"Claude 4.5 Opus","score":79.2,"status":"live-SWE-agent","evaluated":"2025-12-15"},
-        {"model":"Doubao-Seed-Code","score":78.8,"status":"TRAE","evaluated":"2025-09-28"},
-        {"model":"Gemini 3 Pro Preview","score":77.4,"status":"live-SWE-agent","evaluated":"2025-11-20"},
-        {"model":"Claude 4 Sonnet","score":76.8,"status":"EPAM AI/Run Developer Agent","evaluated":"2025-08-04"}
+        {
+          "model": "Claude 4.5 Opus",
+          "score": 79.2,
+          "status": "Sonar Foundation Agent",
+          "evaluated": "2025-12-05"
+        },
+        {
+          "model": "Claude 4.5 Opus",
+          "score": 79.2,
+          "status": "live-SWE-agent",
+          "evaluated": "2025-12-15"
+        },
+        {
+          "model": "Doubao-Seed-Code",
+          "score": 78.8,
+          "status": "TRAE",
+          "evaluated": "2025-09-28"
+        },
+        {
+          "model": "Gemini 3 Pro Preview",
+          "score": 77.4,
+          "status": "live-SWE-agent",
+          "evaluated": "2025-11-20"
+        },
+        {
+          "model": "Claude 4 Sonnet",
+          "score": 76.8,
+          "status": "EPAM AI/Run Developer Agent",
+          "evaluated": "2025-08-04"
+        }
       ]
     },
     {
@@ -153,12 +351,42 @@
       "pongyRun": "agent-harness-required",
       "pongyRunNote": "Требуется полноценный terminal-agent harness; одиночный API prompt не даёт сопоставимого результата.",
       "results": [
-        {"model":"SWE-2","score":92.8,"status":"Verified","evaluated":"2026-09-10"},
-        {"model":"GPT-5.6 Sol Ultra","score":91.9,"status":"Verified","evaluated":"2026-07-09"},
-        {"model":"DeepSeek V4.1 Flash","score":90.6,"status":"Verified","evaluated":"2026-09-10"},
-        {"model":"MiMo-V2.6 Pro","score":89.9,"status":"Verified","evaluated":"2026-09-21"},
-        {"model":"SWE-2 Flash","score":89.2,"status":"Verified","evaluated":"2026-11-04"},
-        {"model":"Muse Spark 1.3","score":88.8,"status":"Verified","evaluated":"2026-09-02"}
+        {
+          "model": "SWE-2",
+          "score": 92.8,
+          "status": "Verified",
+          "evaluated": "2026-09-10"
+        },
+        {
+          "model": "GPT-5.6 Sol Ultra",
+          "score": 91.9,
+          "status": "Verified",
+          "evaluated": "2026-07-09"
+        },
+        {
+          "model": "DeepSeek V4.1 Flash",
+          "score": 90.6,
+          "status": "Verified",
+          "evaluated": "2026-09-10"
+        },
+        {
+          "model": "MiMo-V2.6 Pro",
+          "score": 89.9,
+          "status": "Verified",
+          "evaluated": "2026-09-21"
+        },
+        {
+          "model": "SWE-2 Flash",
+          "score": 89.2,
+          "status": "Verified",
+          "evaluated": "2026-11-04"
+        },
+        {
+          "model": "Muse Spark 1.3",
+          "score": 88.8,
+          "status": "Verified",
+          "evaluated": "2026-09-02"
+        }
       ]
     },
     {
@@ -175,12 +403,42 @@
       "pongyRun": "not-replayable",
       "pongyRunNote": "Нельзя воспроизвести рейтинг тем же способом без пользовательских голосований и полного набора Arena.",
       "results": [
-        {"model":"Gemini 4 Carbon","score":1524,"status":"Arena English slice","evaluated":"2026-11-28"},
-        {"model":"Gemini 4 Argon","score":1521,"status":"Arena English slice","evaluated":"2026-11-28"},
-        {"model":"Claude Opus 5.5","score":1513,"status":"Arena English slice","evaluated":"2026-11-28"},
-        {"model":"Claude Fable 5","score":1513,"status":"Arena English slice","evaluated":"2026-11-28"},
-        {"model":"Gemini 4 Neon","score":1504,"status":"Arena English slice","evaluated":"2026-11-28"},
-        {"model":"Claude Fable 5.1","score":1502,"status":"Arena English slice","evaluated":"2026-11-28"}
+        {
+          "model": "Gemini 4 Carbon",
+          "score": 1524,
+          "status": "Arena English slice",
+          "evaluated": "2026-11-28"
+        },
+        {
+          "model": "Gemini 4 Argon",
+          "score": 1521,
+          "status": "Arena English slice",
+          "evaluated": "2026-11-28"
+        },
+        {
+          "model": "Claude Opus 5.5",
+          "score": 1513,
+          "status": "Arena English slice",
+          "evaluated": "2026-11-28"
+        },
+        {
+          "model": "Claude Fable 5",
+          "score": 1513,
+          "status": "Arena English slice",
+          "evaluated": "2026-11-28"
+        },
+        {
+          "model": "Gemini 4 Neon",
+          "score": 1504,
+          "status": "Arena English slice",
+          "evaluated": "2026-11-28"
+        },
+        {
+          "model": "Claude Fable 5.1",
+          "score": 1502,
+          "status": "Arena English slice",
+          "evaluated": "2026-11-28"
+        }
       ]
     },
     {
@@ -197,13 +455,109 @@
       "pongyRun": "harness-pending",
       "pongyRunNote": "Нужен безопасный sandbox для исполнения кода и официальный набор скрытых тестов; без него балл не рассчитывается.",
       "results": [
-        {"model":"Claude Fable 5.1","score":90.5,"status":"Vals AI run","evaluated":"2026-09-01"},
-        {"model":"Claude Fable 5","score":89.8,"status":"Vals AI run","evaluated":"2026-09-01"},
-        {"model":"Gemini 3.8 Flash","score":89.5,"status":"Vals AI run","evaluated":"2026-09-01"},
-        {"model":"Claude Opus 5","score":89.0,"status":"Vals AI run","evaluated":"2026-09-01"},
-        {"model":"Gemini 3.1 Pro","score":88.5,"status":"Vals AI run","evaluated":"2026-09-01"},
-        {"model":"Qwen3.8 Max","score":87.8,"status":"Vals AI run","evaluated":"2026-09-01"},
-        {"model":"DeepSeek V4 Pro","score":87.5,"status":"Vals AI run","evaluated":"2026-09-01"}
+        {
+          "model": "Claude Fable 5.1",
+          "score": 90.5,
+          "status": "Vals AI run",
+          "evaluated": "2026-09-01"
+        },
+        {
+          "model": "Claude Fable 5",
+          "score": 89.8,
+          "status": "Vals AI run",
+          "evaluated": "2026-09-01"
+        },
+        {
+          "model": "Gemini 3.8 Flash",
+          "score": 89.5,
+          "status": "Vals AI run",
+          "evaluated": "2026-09-01"
+        },
+        {
+          "model": "Claude Opus 5",
+          "score": 89,
+          "status": "Vals AI run",
+          "evaluated": "2026-09-01"
+        },
+        {
+          "model": "Gemini 3.1 Pro",
+          "score": 88.5,
+          "status": "Vals AI run",
+          "evaluated": "2026-09-01"
+        },
+        {
+          "model": "Qwen3.8 Max",
+          "score": 87.8,
+          "status": "Vals AI run",
+          "evaluated": "2026-09-01"
+        },
+        {
+          "model": "DeepSeek V4 Pro",
+          "score": 87.5,
+          "status": "Vals AI run",
+          "evaluated": "2026-09-01"
+        }
+      ]
+    },
+    {
+      "id": "openrouter-usage-weekly",
+      "kind": "usage",
+      "name": "OpenRouter — использование моделей",
+      "area": "Популярность · не качество",
+      "sourceName": "OpenRouter · публичный рейтинг использования API",
+      "sourceUrl": "https://openrouter.ai/rankings/",
+      "sourceLicense": "CC BY 4.0",
+      "attribution": "Source: OpenRouter (openrouter.ai/rankings), as of 2026-12-28. Licensed under CC BY 4.0.",
+      "snapshotDate": "2026-12-28",
+      "metric": "Объём prompt + completion tokens за неделю",
+      "unit": "T tokens",
+      "scale": "Сигнал использования · не оценка качества",
+      "methodNote": "Снимок публичного недельного рейтинга OpenRouter с данными по 28 декабря 2026 года. Считаются prompt и completion tokens для каждого варианта модели; приватная активность исключается, для отмеченных звёздочкой строк применяются ограничения BYOK. Объём отражает трафик на одной платформе, а не точность, рассуждение, скорость или пригодность модели. Токенизация и многословность моделей различаются, поэтому значения нельзя трактовать как прямую меру эффективности.",
+      "pongyRun": "usage-signal",
+      "pongyRunNote": "Это статистика использования OpenRouter, а не прогон Pongy.",
+      "results": [
+        {
+          "model": "DeepSeek V4.1 Flash 1214",
+          "score": 125,
+          "status": "+3%",
+          "evaluated": "недельный срез до 2026-12-28"
+        },
+        {
+          "model": "DeepSeek V4.1 Flash 1017",
+          "score": 27.6,
+          "status": "−37%",
+          "evaluated": "недельный срез до 2026-12-28"
+        },
+        {
+          "model": "Hy4.1 flash *",
+          "score": 18.2,
+          "status": "new · BYOK capped",
+          "evaluated": "недельный срез до 2026-12-28"
+        },
+        {
+          "model": "DeepSeek V4.1 Flash",
+          "score": 9.95,
+          "status": "−14%",
+          "evaluated": "недельный срез до 2026-12-28"
+        },
+        {
+          "model": "GPT-6 Luna",
+          "score": 7.54,
+          "status": "−8%",
+          "evaluated": "недельный срез до 2026-12-28"
+        },
+        {
+          "model": "GLM 5.3 Flash",
+          "score": 6.59,
+          "status": "−22%",
+          "evaluated": "недельный срез до 2026-12-28"
+        },
+        {
+          "model": "Muse Ember 1.1",
+          "score": 6.32,
+          "status": "+37%",
+          "evaluated": "недельный срез до 2026-12-28"
+        }
       ]
     }
   ]
