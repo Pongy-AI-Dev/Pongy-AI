@@ -531,5 +531,5 @@ test("external leaderboard snapshots remain separate and source-tracked",()=>{
  assert.match(script,/benchmark\/external\/leaderboards\.json/);
  assert.match(script,/renderExternalBenchmarks/);
  assert.match(script,/external-benchmark-date/);
- assert.match(script,/benchmark\\.unit/);
+ assert.match(script,/benchmark\.unit/);
 });
