@@ -135,3 +135,12 @@ The default target list is targets.pongy.example.json plus targets.models.exampl
 GitHub Actions also exposes a manual Provider model health workflow. It requires the explicit confirm_api_requests checkbox because live requests may count against provider usage. Add the relevant API credentials as repository Actions secrets; the workflow never prints or stores their values and uploads only a redacted status report as a short-lived artifact. The normal PR CI does not send paid model requests.
 
 These probes verify current API reachability for the eight configured targets only. The remaining catalogue entries are still catalogue_only until their exact IDs, provider protocol and request parameters are verified; they must not be reported as tested or available merely because they appear in the catalogue.
+
+
+## External reference data and attribution
+
+`benchmark/external/leaderboards.json` stores dated snapshots for context only. Each source retains its own scale, evaluation setup, date and citation; values from different tests are never averaged into a cross-benchmark score. Usage and adoption indicators are explicitly marked with `kind: "usage"` and are not quality scores.
+
+The 2026-12-28 OpenRouter weekly usage snapshot is republished under CC BY 4.0 with this attribution: `Source: OpenRouter (openrouter.ai/rankings), as of 2026-12-28. Licensed under CC BY 4.0.` It counts prompt and completion tokens routed through OpenRouter. Private activity is excluded, and BYOK-heavy traffic may be capped as described by OpenRouter. The ranking is only a platform-usage signal: providers use different tokenizers and models vary in verbosity, so token totals do not indicate quality or directly measure efficiency. Update snapshots from the source with a new capture date; never mark an old local snapshot as live.
+
+Only republish external datasets when their reuse terms are explicit and compatible with the intended use. For sources without a confirmed data licence, keep a link and methodology note rather than copying their leaderboard values.
