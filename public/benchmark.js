@@ -211,9 +211,10 @@ function renderExternalBenchmarks(snapshot){
    row.append(model,value,status);list.appendChild(row);
   });
   const footer=document.createElement("div");footer.className="external-benchmark-footer";
-  const pongy=document.createElement("p");pongy.textContent="Pongy: "+(labels[benchmark.pongyRun]||"статус не определён")+". "+(benchmark.pongyRunNote||"");
+  const pongy=document.createElement("p");pongy.textContent=benchmark.kind==="usage"?"Тип данных: использование сервиса, не оценка качества. "+(benchmark.pongyRunNote||""):"Pongy: "+(labels[benchmark.pongyRun]||"статус не определён")+". "+(benchmark.pongyRunNote||"");
   const source=document.createElement("a");source.href=safeExternalHref(benchmark.sourceUrl);source.target="_blank";source.rel="noopener noreferrer";source.textContent="Источник: "+(benchmark.sourceName||"открыть") +" ↗";
   footer.append(pongy,source);
+  if(benchmark.attribution){const attribution=document.createElement("small");attribution.className="external-benchmark-license";attribution.textContent=benchmark.attribution;footer.appendChild(attribution);}
   card.append(head,metric,snapshot,description,list,footer);root.appendChild(card);
  });
 }
