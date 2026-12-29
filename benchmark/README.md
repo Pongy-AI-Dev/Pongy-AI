@@ -13,6 +13,7 @@ The bank contains 500 distinct task prompts across ten categories. Coding prompt
 - No API keys in the repository. Supply secrets only through environment variables.
 - The runner does not invent quality scores. Human review fields remain empty until blinded scoring.
 - Latency and reliability are separate from answer quality.
+- External reference cards show each source's snapshot date and declared metric unit. External values remain separate context; they are not merged into Pongy's own scores or a cross-benchmark composite.
 - Per-participant reports include five separate 0–100 rubric-dimension averages and the number of reviewed answers behind each value.
 - The overall quality score remains unavailable until all 10 categories have reviewed scores and all required task repetitions are present.
 
