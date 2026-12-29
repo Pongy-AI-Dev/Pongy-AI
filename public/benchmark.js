@@ -199,7 +199,7 @@ function renderExternalBenchmarks(snapshot){
   head.append(title,area);
   const metric=document.createElement("div");metric.className="external-benchmark-metric";metric.textContent=(benchmark.metric||"Метрика")+ " · "+(benchmark.scale||benchmark.unit||"");
   const snapshot=document.createElement("div");snapshot.className="external-benchmark-date";
-  const snapshotDate=typeof benchmark.snapshotDate==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(benchmark.snapshotDate)?new Date(benchmark.snapshotDate+"T00:00:00Z"):null;
+  const snapshotDate=typeof benchmark.snapshotDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(benchmark.snapshotDate)?new Date(benchmark.snapshotDate+"T00:00:00Z"):null;
   snapshot.textContent="Срез данных: "+(snapshotDate&&!Number.isNaN(snapshotDate.getTime())?snapshotDate.toLocaleDateString("ru-RU",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}):"дата не указана");
   const description=document.createElement("p");description.className="external-benchmark-note";description.textContent=benchmark.methodNote||"";
   const list=document.createElement("ol");list.className="external-benchmark-results";
