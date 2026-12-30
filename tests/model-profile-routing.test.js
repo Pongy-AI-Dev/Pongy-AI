@@ -31,7 +31,7 @@ test('Pongy Vision filters out models without advertised image input support',as
  assert(ids.includes('openrouter/free'));
 });
 test('direct provider profile ordering remains policy-gated and includes the free router fallback',()=>{
- const config={geminiEnabled:true,geminiKey:'fixture-gemini',geminiModel:'gemini-4-hydrogen',geminiFastModel:'gemini-3.8-flash',openrouterKey:'fixture-openrouter'};
+ const config={geminiEnabled:true,geminiComplianceApproved:true,geminiKey:'fixture-gemini',geminiModel:'gemini-4-hydrogen',geminiFastModel:'gemini-3.8-flash',openrouterKey:'fixture-openrouter'};
  assert.deepEqual(directCandidates(config,{profile:'complex',tier:'reasoning'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);
  assert.deepEqual(directCandidates(config,{profile:'coding',tier:'coding'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);
  assert.deepEqual(directCandidates(config,{vision:true,tier:'vision'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);

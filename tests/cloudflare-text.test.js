@@ -132,7 +132,7 @@ test('Cloudflare image reservations consume the same shared Neurons budget as te
     assert.equal(config.cloudflareBudget.reserve(), true);
     const used = db.prepare("SELECT neurons FROM cloudflare_ai_neuron_budget WHERE purpose='image'").get().neurons;
     assert.equal(used, 39);
-    assert.equal(config.cloudflareBudget.reserveNeurons('text', 62), true);
+    assert.equal(config.cloudflareBudget.reserveNeurons('text', 61), true);
     assert.equal(config.cloudflareBudget.reserveNeurons('text', 1), false);
   } finally { db.close(); }
 });
