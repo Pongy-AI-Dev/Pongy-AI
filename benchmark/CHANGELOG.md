@@ -22,3 +22,12 @@ This is a pilot release, not an independently validated academic benchmark. Chan
 - Added a separate reference panel with nine public benchmark/leaderboard snapshots and source links.
 - Kept external model scores separate from Pongy Benchmark results; no cross-benchmark composite score is calculated.
 - Added explicit Pongy rerun readiness notes for dataset importers, image input, code sandbox and agent harness requirements.
+
+
+## Reference display maintenance — 2026-12-29
+
+- External benchmark cards now display each source snapshot date directly, so freshness is visible at the point of comparison.
+- Displayed values use the unit declared by the source dataset instead of assuming every metric is a percentage.
+- External observations remain contextual references and are not combined with Pongy scores or one another.
+
+- Added a separately labeled OpenRouter weekly usage snapshot through 2026-12-28 under CC BY 4.0 attribution. It is an adoption signal, not a model-quality score, and remains outside Pongy results and cross-benchmark totals.

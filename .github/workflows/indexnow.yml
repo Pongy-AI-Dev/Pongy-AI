@@ -1,0 +1,36 @@
+name: Notify search engines (IndexNow)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/sitemap.xml"
+      - "public/robots.txt"
+      - "public/index.html"
+      - "public/*.html"
+      - "public/llms.txt"
+      - "public/pongy-ai-indexnow-key.txt"
+      - "scripts/submit-indexnow.mjs"
+      - ".github/workflows/indexnow.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-main
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check out the published site files
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Notify participating search engines
+        run: node scripts/submit-indexnow.mjs

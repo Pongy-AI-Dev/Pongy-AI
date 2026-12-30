@@ -1,0 +1,29 @@
+/* Shared SVG icon system: icons are decorative inside their controls. */
+:where(button svg, a svg, [role="button"] svg){
+ display:block;
+ flex-shrink:0;
+ max-width:100%;
+ max-height:100%;
+ overflow:visible;
+ vertical-align:middle;
+ pointer-events:none;
+ shape-rendering:geometricPrecision;
+}
+:where(button svg[stroke], a svg[stroke], [role="button"] svg[stroke]){
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+:where(button svg:not([width]):not([height]), a svg:not([width]):not([height]), [role="button"] svg:not([width]):not([height])){
+ width:1.2em;
+ height:1.2em;
+}
+:where(button svg path,button svg line,button svg polyline,button svg polygon,a svg path,a svg line,a svg polyline,a svg polygon){
+ vector-effect:non-scaling-stroke;
+}
+:where(.msg-act,.icon-btn,.chat-act,.tb-btn,.mode-btn,.source-toggle,.response-recovery-action):focus-visible{
+ outline:2px solid var(--accent);
+ outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+ :where(button svg,a svg,[role="button"] svg){transition:none!important;animation:none!important}
+}

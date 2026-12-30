@@ -1,0 +1,35 @@
+# Pongy AI
+
+> Pongy AI is a multilingual AI assistant for chat, writing, code, and supported file and media workflows.
+
+Official website: https://pongy-ai.devs.surf/
+Primary language: Russian
+Additional interface language: English
+Current source version: 0.29.6
+
+## What the service does
+
+Pongy AI provides a browser-based assistant and companion applications. Depending on the current account, platform, configuration, and provider availability, it can help with conversations, writing, code, supported document and media analysis, projects, notes, reminders, web search, voice input, and spoken replies.
+
+The service can be unavailable or limited when an external model provider reaches a quota, changes its catalogue, or experiences an outage. Model access, latency, and features are not guaranteed. AI-generated answers can be incorrect and should be checked.
+
+## Public information
+
+- [About Pongy AI](https://pongy-ai.devs.surf/about)
+- [User guide](https://pongy-ai.devs.surf/guide)
+- [Security and data protection](https://pongy-ai.devs.surf/security)
+- [Privacy policy](https://pongy-ai.devs.surf/privacy)
+- [Terms of use](https://pongy-ai.devs.surf/terms)
+- [Copyright information](https://pongy-ai.devs.surf/copyright)
+- [Public benchmark](https://pongy-ai.devs.surf/benchmark)
+- [User reviews](https://pongy-ai.devs.surf/reviews)
+- [Support](https://pongy-ai.devs.surf/support)
+- [XML sitemap](https://pongy-ai.devs.surf/sitemap.xml)
+
+## Project source
+
+- [Public GitHub repository](https://github.com/Pongy-AI-Dev/Pongy-AI)
+
+## Crawling and use
+
+Public information pages may be indexed by search engines. Private chats, account data, API endpoints, and authentication routes are not public documentation. Do not infer access to private user data from this file.

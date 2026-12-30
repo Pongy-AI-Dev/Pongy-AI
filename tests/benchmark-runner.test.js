@@ -516,8 +516,8 @@ test("model catalogue separates verified candidates from benchmark results",()=>
 test("external leaderboard snapshots remain separate and source-tracked",()=>{
  const file=path.join(root,"benchmark/external/leaderboards.json");
  const snapshot=JSON.parse(fs.readFileSync(file,"utf8"));
- assert.equal(snapshot.benchmarks.length,9);
- assert.equal(snapshot.snapshotDate,"2026-11-29");
+ assert.equal(snapshot.benchmarks.length,10);
+ assert.equal(snapshot.snapshotDate,"2026-12-29");
  for(const benchmark of snapshot.benchmarks){
   assert.ok(benchmark.id&&benchmark.name&&benchmark.sourceUrl&&benchmark.snapshotDate);
   assert.ok(benchmark.metric&&benchmark.unit&&Array.isArray(benchmark.results));
@@ -530,4 +530,6 @@ test("external leaderboard snapshots remain separate and source-tracked",()=>{
  assert.match(html,/id="externalBenchmarkGrid"/);
  assert.match(script,/benchmark\/external\/leaderboards\.json/);
  assert.match(script,/renderExternalBenchmarks/);
+ assert.match(script,/external-benchmark-date/);
+ assert.match(script,/benchmark\.unit/);
 });
