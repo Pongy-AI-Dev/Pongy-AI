@@ -31,8 +31,10 @@ test('capability checks exclude unsupported image models and explicitly unsuppor
   assert.equal(modelMeetsTaskRequirements({ vision:true, tools:true, context:64000 }, { vision:true, tools:true, minContext:32000 }), true);
 });
 
-test('production Gemini route stays disabled unless the compliance gate has been approved by the operator', () => {
+test('Gemini stays disabled in every environment until the global compliance gate is approved', () => {
   assert.equal(geminiEnabled({ production:true, geminiEnabled:true, geminiKey:'fixture' }), false);
+  assert.equal(geminiEnabled({ production:false, geminiEnabled:true, geminiKey:'fixture' }), false);
   assert.equal(geminiEnabled({ production:true, geminiComplianceApproved:true, geminiEnabled:true, geminiKey:'fixture' }), true);
-  assert.equal(geminiEnabled({ production:false, geminiEnabled:true, geminiKey:'fixture' }), true);
+  assert.equal(geminiEnabled({ production:false, geminiComplianceApproved:true, geminiEnabled:true, geminiKey:'fixture' }), true);
+  assert.equal(geminiEnabled({ production:true, geminiComplianceApproved:true, geminiEnabled:false, geminiKey:'fixture' }), false);
 });
