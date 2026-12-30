@@ -46,6 +46,7 @@ test('Cloudflare exposes only the allowlisted free Workers AI models and keeps v
   assert.deepEqual(cloudflareTextCandidates(config, { vision: true }), [
     CLOUDFLARE_AI_PREFIX + CLOUDFLARE_AI_MODELS.gemma
   ]);
+  assert.deepEqual(cloudflareTextCandidates(config, { video: true }), [], 'Cloudflare models are not declared native-video routes');
   assert.equal(textProvider(CLOUDFLARE_AI_PREFIX + CLOUDFLARE_AI_MODELS.glm), 'cloudflare');
 });
 
