@@ -26,8 +26,10 @@ test('task chains are explicit and deterministic', () => {
 test('capability checks exclude unsupported image models and explicitly unsupported tools', () => {
   assert.equal(modelMeetsTaskRequirements({ vision:false, tools:true, context:32000 }, { vision:true, tools:true }), false);
   assert.equal(modelMeetsTaskRequirements({ vision:true, tools:false, context:32000 }, { vision:true, tools:true }), false);
+  assert.equal(modelMeetsTaskRequirements({ vision:true, tools:null, context:32000 }, { tools:true }), true);
+  assert.equal(modelMeetsTaskRequirements({ vision:true, tools:false, context:32000 }, { tools:true }), false);
   assert.equal(modelMeetsTaskRequirements({ vision:true, tools:null, context:32000 }, { tools:true, requireTools:true }), false);
-  assert.equal(modelMeetsTaskRequirements({ vision:true, video:false, tools:true, context:64000 }, { video:true }), false);
+  assert.equal(modelMeetsTaskRequirements({ vision:true, video:false, tools:true, context:64000 }, { vision:true }), true, 'video contact sheets use vision-capable models');
   assert.equal(modelMeetsTaskRequirements({ vision:true, tools:true, context:64000 }, { vision:true, tools:true, minContext:32000 }), true);
 });
 

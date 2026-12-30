@@ -74,7 +74,7 @@ test('daily shared quota is exposed separately from per-model availability and b
 });
 test('a provider model 429 cools down that model without globally blocking sibling models',async()=>{
  const model='gemini-direct/gemini-3.8-flash';
- const ai=new FreeAI({geminiEnabled:true,geminiKey:'fixture-key',geminiAllowPaid:false},async()=>new Response(JSON.stringify({error:{message:'model overloaded'}}),{status:429}));
+ const ai=new FreeAI({geminiEnabled:true,geminiComplianceApproved:true,geminiKey:'fixture-key',geminiAllowPaid:false},async()=>new Response(JSON.stringify({error:{message:'model overloaded'}}),{status:429}));
  await assert.rejects(ai.agentCompletion(model,[{role:'user',content:'Make a plan'}],AbortSignal.timeout(1000),'general'),error=>error.code==='AI_RATE_LIMIT');
  assert((ai.stats.get(model)?.until||0)>ai.now());assert.equal(ai.providerReady('gemini'),true);
 });

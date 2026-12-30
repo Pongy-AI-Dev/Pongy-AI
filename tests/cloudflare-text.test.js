@@ -51,7 +51,9 @@ test('Cloudflare exposes only the allowlisted free Workers AI models and keeps v
     CLOUDFLARE_AI_PREFIX + CLOUDFLARE_AI_MODELS.gemma
   ]);
   assert.deepEqual(cloudflareTextCandidates(config, { vision: true, minContext: 300000 }), []);
-  assert.deepEqual(cloudflareTextCandidates(config, { video: true }), [], 'Cloudflare models are not declared native-video routes');
+  assert.deepEqual(cloudflareTextCandidates(config, { video: true, vision: true }), [
+    CLOUDFLARE_AI_PREFIX + CLOUDFLARE_AI_MODELS.gemma
+  ], 'Gemma can analyze browser-generated video contact sheets');
   assert.equal(textProvider(CLOUDFLARE_AI_PREFIX + CLOUDFLARE_AI_MODELS.glm), 'cloudflare');
 });
 
