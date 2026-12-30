@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { classifyTask, taskModelOrder, taskModelRank, modelMeetsTaskRequirements } from '../lib/task-routing.js';
+import { geminiEnabled } from '../lib/text-provider.js';
+
+test('task classifier separates coding, terminal, research and presentation tasks', () => {
+  assert.equal(classifyTask([{ role:'user', content:'Refactor this TypeScript module and add unit tests' }]), 'coding');
+  assert.equal(classifyTask([{ role:'user', content:'Run a terminal command and inspect its output' }]), 'terminal_agent');
+  assert.equal(classifyTask([{ role:'user', content:'Research the official sources and compare the findings' }]), 'research');
+  assert.equal(classifyTask([{ role:'user', content:'Create a PowerPoint presentation with six slides' }]), 'presentation');
+});
+
+test('task classifier uses attachment metadata for video, images and documents', () => {
+  assert.equal(classifyTask([{ role:'user', content:[{ type:'text', text:'Summarize this' },{ type:'file', mime:'video/mp4', name:'clip.mp4' }] }]), 'video');
+  assert.equal(classifyTask([{ role:'user', content:[{ type:'image_url', image_url:{ url:'https://example.test/image.png' } }] }]), 'vision');
+  assert.equal(classifyTask([{ role:'user', content:[{ type:'file', mime:'application/pdf', name:'report.pdf' }] }]), 'files_documents');
+});
+
+test('task chains are explicit and deterministic', () => {
+  assert.equal(taskModelOrder('general')[0], 'deepseek/deepseek-v4.1-flash-1214:free');
+  assert.equal(taskModelOrder('coding')[0], 'deepseek/deepseek-v4.1-flash-1214:free');
+  assert.equal(taskModelRank('recursive/flint-v1.1:free', 'coding') < taskModelRank('z-ai/glm-5.3:free', 'coding'), true);
+  assert.notDeepEqual(taskModelOrder('vision'), taskModelOrder('research'));
+});
+
+test('capability checks exclude unsupported image models and explicitly unsupported tools', () => {
+  assert.equal(modelMeetsTaskRequirements({ vision:false, tools:true, context:32000 }, { vision:true, tools:true }), false);
+  assert.equal(modelMeetsTaskRequirements({ vision:true, tools:false, context:32000 }, { vision:true, tools:true }), false);
+  assert.equal(modelMeetsTaskRequirements({ vision:true, tools:true, context:64000 }, { vision:true, tools:true, minContext:32000 }), true);
+});
+
+test('production Gemini route stays disabled unless the compliance gate has been approved by the operator', () => {
+  assert.equal(geminiEnabled({ production:true, geminiEnabled:true, geminiKey:'fixture' }), false);
+  assert.equal(geminiEnabled({ production:true, geminiComplianceApproved:true, geminiEnabled:true, geminiKey:'fixture' }), true);
+  assert.equal(geminiEnabled({ production:false, geminiEnabled:true, geminiKey:'fixture' }), true);
+});
