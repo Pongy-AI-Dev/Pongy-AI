@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyTask, taskModelOrder, taskModelRank, modelMeetsTaskRequirements } from '../lib/task-routing.js';
+import { classifyTask, taskModelOrder, taskModelRank, modelMeetsTaskRequirements, allowGenericFreeFallback } from '../lib/task-routing.js';
 import { geminiEnabled } from '../lib/text-provider.js';
 
 test('task classifier separates coding, terminal, research and presentation tasks', () => {
@@ -37,4 +37,10 @@ test('Gemini stays disabled in every environment until the global compliance gat
   assert.equal(geminiEnabled({ production:true, geminiComplianceApproved:true, geminiEnabled:true, geminiKey:'fixture' }), true);
   assert.equal(geminiEnabled({ production:false, geminiComplianceApproved:true, geminiEnabled:true, geminiKey:'fixture' }), true);
   assert.equal(geminiEnabled({ production:true, geminiComplianceApproved:true, geminiEnabled:false, geminiKey:'fixture' }), false);
+});
+
+test('generic text-only free fallback is excluded from image and video requests', () => {
+  assert.equal(allowGenericFreeFallback(), true);
+  assert.equal(allowGenericFreeFallback({ vision: true }), false);
+  assert.equal(allowGenericFreeFallback({ video: true }), false);
 });
