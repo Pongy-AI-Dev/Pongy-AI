@@ -9,7 +9,7 @@ on:
       - .github/workflows/refresh-dependency-lock.yml
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   regenerate:
@@ -24,13 +24,43 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Apply compatible security fixes only
         run: npm audit fix --package-lock-only --ignore-scripts --no-fund
-      - name: Show production dependency audit
+      - name: Verify production dependency audit
         run: npm audit --omit=dev --audit-level=high
-      - name: Upload regenerated lockfile
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-lockfile-candidate
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 3
+      - name: Stage lockfile and refresh the full release manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          git add package-lock.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const manifestPath='MANIFEST.sha256';
+          const existing=fs.readFileSync(manifestPath,'utf8').split(/\r?\n/).filter(Boolean);
+          const entries=new Map();
+          for(const line of existing){
+            const match=line.match(/^([a-f0-9]{64})  (.+)$/);
+            if(!match) throw new Error('Malformed SHA-256 manifest entry');
+            entries.set(match[2],match[1]);
+          }
+          const changed=execFileSync('git',['diff','--name-only','origin/main...HEAD'],{encoding:'utf8'}).split(/\r?\n/).filter(Boolean);
+          changed.push('package-lock.json');
+          for(const path of new Set(changed)){
+            if(path===manifestPath) continue;
+            const bytes=execFileSync('git',['show',':'+path]);
+            const digest=crypto.createHash('sha256').update(bytes).digest('hex');
+            entries.set(path,digest);
+          }
+          const output=[...entries.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([path,digest])=>digest+'  '+path).join('\n')+'\n';
+          fs.writeFileSync(manifestPath,output);
+          NODE
+          git add MANIFEST.sha256
+      - name: Commit verified dependency lockfile and release manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "security: update vulnerable transitive production dependencies"
+          git push origin "HEAD:$GITHUB_REF_NAME"
