@@ -1,9 +1,14 @@
 # Pongy AI — пересборка маршрутизации моделей
 
-Статус: техническое задание для ИИ-разработчика. Это спецификация, не утверждение, что код уже реализован.
-Ветка: `feat/ai-model-routing-rebuild-20261221`
-База: открытый PR #75, commit `fb9d4b08fe29af9c32d7291949a5313ba351feb5`.
-Не сливать PR #75 и эту ветку автоматически. Не публиковать production без отдельного подтверждения владельца.
+Статус: спецификация плюс первая реализационная ветка. Частичная реализация создана в `feat/ai-routing-task-registry-main-20261230` на базе актуального `main`; она не объединена, CI и локальные Node/browser тесты ещё не завершены и production не изменён. Наличие кода не означает прохождение приёмки.
+Исходная спецификация: `feat/ai-model-routing-rebuild-20261221`; см. отдельный открытый PR #75 для уже реализованных улучшений памяти/failover.
+Не сливать PR #75 и новую реализационную ветку автоматически. Не публиковать production без отдельного подтверждения владельца.
+
+## Текущее состояние реализации (30.12.2026)
+
+Уже внесено в отдельную ветку: классификатор 11 типов задач; отдельные seed-очереди; capability filtering по live OpenRouter metadata; Cloudflare Workers AI allowlist и адаптер OpenAI-compatible; общий SQLite Neurons ledger для image/text; default-off flags; глобальный Gemini compliance gate; unit tests для task classification, model capability checks, provider allowlist и бюджетов; внешний Artificial Analysis Index snapshot.
+
+Остаётся до завершения: выполнить Node unit/integration, Chromium/Firefox/WebKit UI, release manifest и dependency audit; расширить failover tests для Cloudflare 401/403/429/5xx/timeouts/empty/malformed stream; подтвердить Neurons расчёты на реальных тестовых ответах без production secrets; протестировать общий счётчик при конкурирующих запросах и отдельно зафиксировать требование single-instance до подключения распределённого counter; доказать реальные model-chain rankings в Pongy Benchmark; выполнить полное review и только затем запросить отдельное разрешение на merge/deploy. Gemini остаётся выключенным пока применимые условия Google не подтверждены.
 
 ## Цель
 

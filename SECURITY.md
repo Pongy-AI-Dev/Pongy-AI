@@ -31,6 +31,14 @@ The signed-in `GET /api/ai/models` endpoint exposes only a bounded set of public
 
 A model ID saved by the browser is a preference, not trusted provider configuration. The server validates it against the current free-compatible catalogue and request requirements before dispatch. Image input, function-tool support, context limits and model cooldowns are enforced server-side. If a preference becomes paid, disappears, or is incompatible/unavailable, the request returns to the automatic eligible route. A free listing is provider metadata, not a guarantee of uptime, quota, latency or future pricing. Unit tests and the model-catalogue route do not prove that the configured provider account currently has balance or can complete a live request.
 
+## AI model routing and provider compliance
+
+The server must treat the live model catalogue, price metadata and capability metadata as authoritative. Curated task-specific rankings are hints, not proof of quality or availability. Every OpenRouter route must pass the free-only and zero-price checks; no paid route may be enabled through browser-supplied values. Cloudflare Workers AI text models are restricted to a server-side allowlist and an explicit default-off feature flag. Text and image inference share an atomic Neurons ledger; the draft default aggregate ceiling is 8,000/day, below the provider's 10,000/day Free allocation. The ledger is only shared across processes that use the same SQLite database; horizontal scaling is prohibited until an atomic cross-instance store and outage behavior are verified.
+
+Gemini API remains disabled by default and is gated in every environment by an operator-controlled compliance approval. An API key or nominal free quota does not constitute permission. Do not activate Gemini until an eligible adult operator has independently verified the current Google age, audience and EEA/UK/Swiss regional terms. Do not store provider secrets in Git, issues, PRs, logs or benchmark fixtures. Staging must use separate restricted credentials, never copied production keys.
+
+These are draft controls on an unmerged feature branch and are not active in production until separately reviewed, merged and deployed.
+
 ## Availability and DDoS protection
 
 Pongy AI is hosted on Render. Render provides managed edge DDoS mitigation for public web services, including Free services. This platform protection does not require the application owner to control DNS or configure a separate Cloudflare account. It is not a guarantee against every targeted application-layer request.
