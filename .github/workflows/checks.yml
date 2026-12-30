@@ -90,6 +90,15 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ matrix.engine }}-${{ hashFiles('package-lock.json') }}
+      - name: Disable unreachable third-party Microsoft apt source before package refresh
+        if: matrix.engine == 'webkit'
+        shell: bash
+        run: |
+          while IFS= read -r source; do
+            [ -n "$source" ] || continue
+            echo "Temporarily disabling unreachable package source: $source"
+            sudo mv "$source" "$source.disabled"
+          done < <(grep -rl --include='*.list' --include='*.sources' 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true)
       - name: Install Chromium or Firefox and operating-system dependencies
         if: matrix.engine != 'webkit'
         run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
@@ -100,6 +109,13 @@ jobs:
         timeout-minutes: 15
         shell: bash
         run: |
+          update_ok=0
+          for attempt in 1 2 3; do
+            if sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 update; then update_ok=1; break; fi
+            echo "apt-get update attempt $attempt failed; retrying after backoff" >&2
+            sleep $((attempt*20))
+          done
+          [ "$update_ok" = 1 ] || { echo "Ubuntu package indexes could not be refreshed" >&2; exit 1; }
           ok=0
           for attempt in 1 2 3; do
             if sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y pulseaudio pulseaudio-utils; then ok=1; break; fi
