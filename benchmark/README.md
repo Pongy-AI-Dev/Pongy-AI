@@ -109,8 +109,11 @@ The external runner defaults to the Pongy Standard API target only. Set `PONGY_B
 
 
 ## External leaderboard references
+### Artificial Analysis external reference
 
-The public benchmark page also displays a separate snapshot of nine external benchmark leaderboards: MMLU-Pro, GPQA Diamond, AIME 2025, MMMU-Pro, Humanity's Last Exam, SWE-bench Verified, Terminal-Bench 2.1, LMArena Text English, and LiveCodeBench. The snapshot is stored in `benchmark/external/leaderboards.json` with source URL, snapshot/evaluation date, metric, configuration caveat and provenance status for each row.
+A separate, source-dated Artificial Analysis Intelligence Index v5.1.1 snapshot is stored in benchmark/external/leaderboards.json. It was captured on 2026-12-30 from the official live page; the v5.1 release announcement was published 2026-12-18. It tracks the upstream version, nine evaluation components, methodology update, board coverage, exact model configurations, values, and source URLs. This is not a Pongy evaluation and is never imported into Pongy's public score tables. The upstream page reports no public API; future refreshes must create a dated snapshot rather than silently overwrite the historical capture.
+
+The public benchmark page also displays a separate snapshot of ten external benchmark references: MMLU-Pro, GPQA Diamond, AIME 2025, MMMU-Pro, Humanity's Last Exam, SWE-bench Verified, Terminal-Bench 2.1, LMArena Text English, LiveCodeBench, and Artificial Analysis Intelligence Index v5.1.1. The snapshot is stored in `benchmark/external/leaderboards.json` with source URL, snapshot/evaluation date, metric, configuration caveat and provenance status for each row.
 
 These values are reference observations only. They are never copied into `benchmark/public-results.json`, never treated as Pongy scores, and never averaged across unlike scales. Arena Elo measures human preference; SWE-bench and Terminal-Bench measure agent-plus-harness systems; vision and coding tests need their corresponding input/execution harnesses.
 

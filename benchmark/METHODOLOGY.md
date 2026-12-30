@@ -162,6 +162,20 @@ This first edition is a pilot benchmark, not a universal measure of intelligence
 
 ## 13. External benchmark references
 
+### Artificial Analysis Intelligence Index v5.1.1
+
+The external references file contains a separately dated snapshot of the live Artificial Analysis Intelligence Index, captured on **2026-12-30**. The official index page identifies v5.1.1 as a composite of nine independently run evaluations covering knowledge work, coding, science and general knowledge. Its v5.1 launch article was published on 2026-12-18; the live page records the v5.1.1 methodology changes.
+
+The v5.1.1 update moves Terminal-Bench 4.1 and Terminal-Bench-Science 0.1 to mini-swe-agent 3.1.0 with context compaction, and adjusts FrontierPhysics grading for runs reaching its 20-hour tool-call limit. The live page showed published results for 29 of 118 listed models at the time of capture. Its leading visible results were Claude Opus 5.6 (Max, Default Fallback) 65, Claude Opus 5.6 (Xhigh, Default Fallback) 62, and Claude Fable 5.2 (Max, Default Fallback) 62.
+
+Sources:
+- Live leaderboard and current methodology version: https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index
+- v5.1 launch announcement (2026-12-18): https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1
+
+Artificial Analysis reports no publicly available API for this index. These are provenance-labelled external observations captured on a specific date. They must not be inserted into benchmark/public-results.json, averaged with Pongy scores, or treated as a Pongy run. A later refresh must retain the old capture or be recorded as a new dated snapshot, not silently rewrite history.
+
+## 14. External benchmark references: replayability
+
 The public page may display source-tracked observations from other benchmark leaderboards. These are contextual references, not Pongy Benchmark attempts. They must retain the exact upstream benchmark name/version, metric, model configuration, source URL, snapshot date, evaluation date where available, and provenance label (for example independently run, official self-report, unverified, or agent/harness result). Missing results remain absent, not zero. Values from different tests or scales must never be combined into a synthetic overall score.
 
-The current external snapshot covers nine families: MMLU-Pro, GPQA Diamond, AIME 2025, MMMU-Pro, Humanity's Last Exam, SWE-bench Verified, Terminal-Bench 2.1, LMArena Text English, and LiveCodeBench. They are not all directly rerunnable through a single-turn chat API. Agent benchmarks require their original tool harness; image benchmarks require image input; LiveCodeBench requires sandboxed code execution; LMArena requires anonymous human pairwise voting. Pongy may be compared on the same task set only after the matching importer, adapter, evaluator and capability checks are implemented. Until then, label the test as pending or not directly replayable.
+The current external snapshot covers ten families: MMLU-Pro, GPQA Diamond, AIME 2025, MMMU-Pro, Humanity's Last Exam, SWE-bench Verified, Terminal-Bench 2.1, LMArena Text English, LiveCodeBench, and the Artificial Analysis Intelligence Index v5.1.1. They are not all directly rerunnable through a single-turn chat API. Agent benchmarks require their original tool harness; image benchmarks require image input; LiveCodeBench requires sandboxed code execution; LMArena requires anonymous human pairwise voting. Pongy may be compared on the same task set only after the matching importer, adapter, evaluator and capability checks are implemented. Until then, label the test as pending or not directly replayable.
