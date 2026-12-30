@@ -50,3 +50,7 @@ Cloudflare Workers AI text routing is feature-disabled by default and uses a fix
 Gemini is blocked by a global explicit compliance gate in every environment. A present API key is not approval. Do not set `GEMINI_COMPLIANCE_APPROVED=true` until an eligible adult operator has reviewed Google's current age, audience and regional terms. The default example remains disabled. No Google or Cloudflare secrets are stored in the repository.
 
 These controls are a draft implementation and are not active in production. CI, live provider tests, shared-store testing and security review are pending.
+
+## HTML parser and dependency audit (unreleased)
+
+HTML extraction and note sanitization use the bounded fixed-selector helper in lib/html-dom.js on parse5 8.1.1. The vulnerable Cheerio/domutils chain has been removed; RSS/XML continues to use the existing SAX parser. Note deletion retains the ownership-safe 404 behavior for a missing or foreign note. The dependency lockfile was regenerated through Node 22 CI with compatible npm audit fix (no --force); the complete dependency audit reported zero vulnerabilities, including Hono 4.13.28. This is branch-only work and does not change production until separately reviewed, merged and deployed.
