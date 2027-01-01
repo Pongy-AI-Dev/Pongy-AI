@@ -1,14 +1,25 @@
 # Pongy AI — пересборка маршрутизации моделей
 
-Статус: спецификация плюс первая реализационная ветка. Частичная реализация создана в `feat/ai-routing-task-registry-main-20261230` на базе актуального `main`; она не объединена, CI и локальные Node/browser тесты ещё не завершены и production не изменён. Наличие кода не означает прохождение приёмки.
-Исходная спецификация: `feat/ai-model-routing-rebuild-20261221`; см. отдельный открытый PR #75 для уже реализованных улучшений памяти/failover.
-Не сливать PR #75 и новую реализационную ветку автоматически. Не публиковать production без отдельного подтверждения владельца.
+Статус на 01.01.2027: реализация подготовлена в ветке feat/ai-routing-task-registry-main-20261230, PR #78 открыт и ещё не объединён. GitHub Actions run 53171616827 завершился успешно: unit/integration, Chromium, Firefox, WebKit, secret/dependency audit, manifest и cross-account browser isolation — все задания зелёные.
 
-## Текущее состояние реализации (30.12.2026)
+Локальный финальный запуск после всех последних изменений: npm test — 1 401 тест, 1 400 успешно, 0 ошибок, 1 пропущен. npm run check и npm run check:release прошли: проверено 812 файлов, синтаксис 453 JavaScript и 16 JSON; npm audit --omit=dev --audit-level=high завершился с 0 уязвимостей. Отдельные Cloudflare failover и SQLite restore тесты включены в этот общий прогон. Локальный Chromium UI ранее прошёл 82/82 suite; UI runtime code в этом follow-up не менялся. GitHub Actions run 53171616827 был зелёным на предыдущем commit d27c196; новый commit после push получит отдельный CI run.
 
-Уже внесено в отдельную ветку: классификатор 11 типов задач; отдельные seed-очереди; capability filtering по live OpenRouter metadata; Cloudflare Workers AI allowlist и адаптер OpenAI-compatible; общий SQLite Neurons ledger для image/text; default-off flags; глобальный Gemini compliance gate; unit tests для task classification, model capability checks, provider allowlist и бюджетов; внешний Artificial Analysis Index snapshot.
+Реальные provider E2E и проверка прав/расхода Neurons не выполнены: в изолированном рабочем окружении нет отдельных staging API-ключей, а production secrets нельзя копировать или использовать для тестов. Реальный Firestore-проект/emulator restore drill также не выполнен: локально нет Firebase CLI и отдельной тестовой service-account конфигурации. Mock drill не считается подтверждением доступа к реальному Firestore.
 
-Остаётся до завершения: выполнить Node unit/integration, Chromium/Firefox/WebKit UI, release manifest и dependency audit; расширить failover tests для Cloudflare 401/403/429/5xx/timeouts/empty/malformed stream; подтвердить Neurons расчёты на реальных тестовых ответах без production secrets; протестировать общий счётчик при конкурирующих запросах и отдельно зафиксировать требование single-instance до подключения распределённого counter; доказать реальные model-chain rankings в Pongy Benchmark; выполнить полное review и только затем запросить отдельное разрешение на merge/deploy. Gemini остаётся выключенным пока применимые условия Google не подтверждены.
+Порядок моделей в task-specific queues остаётся предварительным seed ranking, пока одна и та же контролируемая Pongy Benchmark suite не даст сопоставимые результаты с повторами и независимой слепой оценкой. Artificial Analysis — внешний справочный snapshot, не результат Pongy. Gemini остаётся выключенным; Cloudflare text inference — CLOUDFLARE_TEXT_ENABLED=false по умолчанию. Не включать платные маршруты. Не изменять production database или секреты ради проверок.
+
+Исходная спецификация: feat/ai-model-routing-rebuild-20261221; отдельный PR #75 содержит предыдущие изменения памяти/failover. PR #75 не объединять автоматически и не закрывать в рамках PR #78.
+
+## Проверки и остаточные ограничения
+
+- Локальные unit/integration и CI проходят; финальный повторный запуск после последних тестов обязателен перед merge.
+- Финальный локальный npm test: 1 401 тест, 1 400 успешно, 0 ошибок, 1 пропущен; npm run check и npm run check:release прошли (812 файлов, 453 JS, 16 JSON); npm audit — 0 production-зависимостей с уязвимостями. Предыдущий commit d27c196 прошёл GitHub Actions; CI будет повторён на новом commit.
+- Cloudflare failover проверен через mocks; live endpoint/permission/budget проверка остаётся внешней из-за отсутствия отдельного staging token.
+- SQLite snapshot/restore проходит как настоящий SQLite round-trip поверх mock Firestore REST. Firestore emulator/отдельный проект остаётся дополнительной внешней проверкой.
+- Никакие seed ranking не выдавать за доказанный best-to-worst рейтинг до собственного benchmark.
+- Gemini остаётся compliance-gated и disabled; paid OpenRouter/DeepSeek routes остаются disabled.
+- Production не изменять до успешного CI, review, merge и подтверждения точного Render workspace/service.
+
 
 ## Цель
 

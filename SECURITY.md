@@ -8,7 +8,8 @@ Security fixes are provided for the latest supported Pongy AI release line.
 
 | Version | Supported |
 | --- | --- |
-| **0.29.5** | **Yes — current release** |
+| **0.29.6** | **Yes - current supported source/server patch line** |
+| 0.29.5 | Security fixes are provided in 0.29.6; upgrade. |
 | 0.29.x (other patch releases) | Upgrade to 0.29.6 for current fixes |
 | Older versions | No; upgrade to 0.29.6 |
 

@@ -58,6 +58,14 @@ These snapshots cover the SQLite database and the records stored inside it; they
 A missing local database can be restored from the newest verified Firestore snapshot before the application opens SQLite. Existing non-empty databases are never overwritten. Keep the encryption key and service-account credentials outside the repository.
 
 
+
+## Isolated local SQLite restore regression drill — 2027-01-01
+
+tests/firestore-sqlite-backup.test.js now exercises a genuine SQLite round trip using only synthetic data and a mock Firestore REST endpoint. The test creates a temporary SQLite database, inserts sample rows, takes the online SQLite backup, runs encrypted upload/read-back verification against the fixture, restores to a separate missing path, opens the restored database with SQLite, runs PRAGMA integrity_check, and compares the stored rows. It also confirms that a second restore refuses to overwrite the existing database.
+
+This is an isolated application/storage-contract regression test, not a live Firestore emulator or real-project drill. It does not validate production IAM, service-account permissions, project quotas, or real network access. A separate non-production Firebase project/emulator verification remains outstanding; never use production secrets or restore over the live database to satisfy that check.
+
+
 ## Production verification completed 2026-12-11
 
 The production deploy restored a previously verified 528,384-byte Firestore SQLite snapshot before opening the database. The backup verifier then logged `snapshot_verified` for the retrieved snapshot, including a SHA-256 digest. A subsequent five-minute cycle logged `snapshot_created` for a new 528,384-byte encrypted snapshot. At that verification point, production used the earlier three-rolling-snapshot retention policy; the seven-daily-point tier in this runbook is introduced by this follow-up and must not be described as production-active until the update is deployed and verified. This confirms live restore/startup and rolling upload behavior; it is not a separate scratch-database disaster-recovery drill.

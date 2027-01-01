@@ -10,7 +10,7 @@
 - В Pongy Benchmark добавлена датированная внешняя ссылка Artificial Analysis Intelligence Index v5.1.1 (снимок 30.12.2026), отдельно от внутренних результатов Pongy.
 - Удалён уязвимый Cheerio/domutils HTML-парсерный граф; обработка заметок и веб-страниц переведена на ограниченный parse5 8.1.1, RSS остаётся на SAX-парсере. Сохранена проверка 404 при удалении чужой или отсутствующей заметки.
 - Пересобран package-lock.json: parse5 8.1.1, Hono 4.13.28; Cheerio и domutils отсутствуют. GitHub Actions выполнил npm audit fix без --force, полный audit завершился с 0 уязвимостей. Это изменение ещё не выпущено и не развёрнуто.
-- Это незавершённая разработка: локальный Node/browser CI, provider E2E, restore drill и review ещё не пройдены. Изменения не объединены и не развёрнуты в production.
+- Локальный Node/browser CI и GitHub Actions run 53171616827 завершились успешно; mock-based Cloudflare failover покрывает ошибки авторизации, квот, перегрузки, timeout и повреждённые/пустые потоки. Добавлен отдельный SQLite round-trip restore test через mock Firestore REST. Live provider E2E, проверка фактического Neurons расхода и реальный Firestore project/emulator drill остаются внешними проверками и не подменяются моками.
 
 
 ## 0.29.6 - управление размышлениями, голосовой ввод и обновление приложений (18.12.2026)
