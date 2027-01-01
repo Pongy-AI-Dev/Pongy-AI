@@ -1,4 +1,3 @@
-bce1b84b61e972e6d074f521636138ed8f3fe66bd419a18624cb1ab92289a2df  .ci-logs-ui.log
 8a55847b84c41a546dfe310efa2e469feef4840aebd692fd908c28fdd43815b5  .env.example
 16b9dc973fb97dbf8134ceb4d58ddc9f5743bf48d018afd547f9cbe16c38de67  .gitattributes
 ce06d42b6fbd815a89c66ac83f9d92e3c4a5f6dadf4a5f1d9bbc0a7a19da3d51  .github/workflows/build-android.yml
