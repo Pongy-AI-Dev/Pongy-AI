@@ -11,7 +11,7 @@ function make(){
   {id:'meta/general-chat:free',name:'General assistant',description:'general purpose instruction following',context:32000,tools:true,reasoning:false,vision:false},
   {id:'deepseek-coder-v2:free',name:'Code specialist',description:'coding programming software engineering code generation',context:64000,tools:true,reasoning:false,vision:false},
   {id:'qwen-reasoner-32b:free',name:'Reasoning specialist',description:'reasoning mathematical multi-step scientific problem solving',context:128000,tools:true,reasoning:true,vision:false},
-  {id:'nvidia/vision-vl-70b:free',name:'Vision specialist',description:'visual image understanding screenshot analysis',context:64000,tools:true,reasoning:false,vision:true}
+  {id:'nvidia/vision-vl-70b:free',name:'Vision specialist',description:'visual image understanding screenshot analysis',context:64000,tools:false,reasoning:false,vision:true}
  ];
  return ai;
 }
@@ -27,10 +27,15 @@ test('Pongy Code prioritizes programming-capable free candidates and activates c
 });
 test('Pongy Vision filters out models without advertised image input support',async()=>{
  const ids=await make().models(null,false,1000,false,'general','vision');
- assert.deepEqual(ids.filter(id=>id!=='openrouter/free'),[DEEPSEEK_1214_FREE_MODEL,'nvidia/vision-vl-70b:free']);
- assert(ids.includes('openrouter/free'));
+ assert.deepEqual(ids,[DEEPSEEK_1214_FREE_MODEL,'nvidia/vision-vl-70b:free']);
+ assert(!ids.includes('openrouter/free'));
 });
-test('direct provider profile ordering remains policy-gated and includes the free router fallback',()=>{
+test('Vision requests keep image-capable models even when they do not expose tools',async()=>{
+ const ai=make();
+ ai.catalog=[{id:'vision-only:free',name:'Vision model',context:64000,vision:true,tools:false,reasoning:false}];
+ const ids=await ai.models(null,true,1000,true,'general','vision');
+ assert.deepEqual(ids,['vision-only:free']);
+});test('direct provider profile ordering remains policy-gated and includes the free router fallback',()=>{
  const config={geminiEnabled:true,geminiComplianceApproved:true,geminiKey:'fixture-gemini',geminiModel:'gemini-4-hydrogen',geminiFastModel:'gemini-3.8-flash',openrouterKey:'fixture-openrouter'};
  assert.deepEqual(directCandidates(config,{profile:'complex',tier:'reasoning'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);
  assert.deepEqual(directCandidates(config,{profile:'coding',tier:'coding'}),['gemini-direct/gemini-4-hydrogen','gemini-direct/gemini-3.8-flash','openrouter/free']);

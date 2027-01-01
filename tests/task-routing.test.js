@@ -7,6 +7,10 @@ test('task classifier separates coding, terminal, research and presentation task
   assert.equal(classifyTask([{ role:'user', content:'Refactor this TypeScript module and add unit tests' }]), 'coding');
   assert.equal(classifyTask([{ role:'user', content:'Run a terminal command and inspect its output' }]), 'terminal_agent');
   assert.equal(classifyTask([{ role:'user', content:'Research the official sources and compare the findings' }]), 'research');
+  assert.equal(classifyTask([{ role:'user', content:'Find a photo of a cat and the Wiki page, then create a ZIP' }]), 'research');
+  assert.equal(classifyTask([{ role:'user', content:'Describe this photo of a cat' }]), 'vision');
+  assert.equal(classifyTask([{ role:'user', content:'\u041d\u0430\u0439\u0434\u0438 \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044e \u043a\u043e\u0442\u0430 \u0438 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 Wiki, \u0441\u043e\u0437\u0434\u0430\u0439 ZIP' }]), 'research');
+  assert.equal(classifyTask([{ role:'user', content:'\u041e\u043f\u0438\u0448\u0438 \u044d\u0442\u0443 \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044e \u043a\u043e\u0448\u043a\u0438' }]), 'vision');
   assert.equal(classifyTask([{ role:'user', content:'Create a PowerPoint presentation with six slides' }]), 'presentation');
 });
 

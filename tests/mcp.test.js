@@ -20,7 +20,7 @@ import {userCompletion} from '../lib/user-api-request.js';
  });
  test('Pongy API keys authenticate OpenAI-compatible completions and revoke immediately',async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-api-key-')),calls=[],runtime=createApp({
-   config:loadConfig({DATA_DIR:dir,GEMINI_ENABLED:'true',GEMINI_API_KEY:'fixture-google-private',JWT_SECRET:'fixture-api-key-jwt-'.repeat(3),SESSION_SECRET:'fixture-api-key-session-'.repeat(3)},dir),
+   config:loadConfig({DATA_DIR:dir,GEMINI_ENABLED:'true',GEMINI_COMPLIANCE_APPROVED:'true',GEMINI_API_KEY:'fixture-google-private',JWT_SECRET:'fixture-api-key-jwt-'.repeat(3),SESSION_SECRET:'fixture-api-key-session-'.repeat(3)},dir),
    fetchImpl:async(url,options)=>{calls.push({url,options});return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Answer from the Pongy API.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');}
   });
   runtime.db.prepare('INSERT INTO users(email,password,email_verified) VALUES(?,?,1)').run('api-key-user@example.test',bcrypt.hashSync('fixture-password',4));
@@ -41,7 +41,7 @@ import {userCompletion} from '../lib/user-api-request.js';
  });
 test('MCP uses a rotatable secret token and exposes Pongy ask_pongy over stateless HTTP',async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-mcp-')),aiCalls=[],runtime=createApp({
-   config:loadConfig({DATA_DIR:dir,PUBLIC_API_ORIGIN:'https://api.example.test',GEMINI_ENABLED:'true',GEMINI_API_KEY:'fixture-google-private',JWT_SECRET:'fixture-mcp-jwt-'.repeat(3),SESSION_SECRET:'fixture-mcp-session-'.repeat(3)},dir),
+   config:loadConfig({DATA_DIR:dir,PUBLIC_API_ORIGIN:'https://api.example.test',GEMINI_ENABLED:'true',GEMINI_COMPLIANCE_APPROVED:'true',GEMINI_API_KEY:'fixture-google-private',JWT_SECRET:'fixture-mcp-jwt-'.repeat(3),SESSION_SECRET:'fixture-mcp-session-'.repeat(3)},dir),
    fetchImpl:async(url,options)=>{
     aiCalls.push({url,options});
     return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Pongy MCP response.'},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');

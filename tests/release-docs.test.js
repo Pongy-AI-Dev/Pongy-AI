@@ -56,7 +56,7 @@ test('web release advances while native installers retain their packaged version
   assert(releases.includes('Windows MSI: **0.29.5**'));
   assert(releases.includes('Android APK: **0.29.5**'));
   assert(changes.includes(version));
-  assert(changes.split('\n').find(line => line.startsWith('## ')).startsWith('## ' + version + ' '));
+  assert.match(changes,/^## Unreleased/m); assert(changes.includes('## ' + version + ' '));
   assert.equal(downloads.version, version);
   assert(indexHtml.includes('/extensions/Pongy-Wake-Focus-' + version + '.zip'));
   assert(!/(?:[?&]v=)(?:0\.29\.[0-4]|0\.30\.4)/.test(indexHtml));
