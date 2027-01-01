@@ -21,5 +21,9 @@
 - Seed-порядок моделей предварительный до проведения Pongy Benchmark на одинаковом наборе задач, с повторами и слепой оценкой.
 - Mock-тесты провайдеров и Firestore не подтверждают live-доступ, реальные IAM permissions или project quota. Такие проверки требуют отдельных non-production credentials и тестового проекта.
 - Реализация не меняла production database, production secrets, OAuth, DNS или настройки сервисов.
+- Source PR #78 автоматически объединён в main коммитом 49f36dc61fb61f86e429c61f1c950a54f5d6ffc8; package version остаётся 0.29.6. Это не означает публикацию приложения или подтверждение live deployment.
+- Post-merge CI на main (run 53188767726) обнаружил WebKit-only regression: closing state снимался таймером 180 мс раньше CSS exit-анимации 300 мс. Fix находится в отдельном Draft PR #80 (340 мс cleanup + regression test); PR #80 пока не слит и ожидает полный GitHub CI.
+- Build workflow создал PR #79 с Windows MSI и изменением download manifest; PR #79 оставлен Draft. Пока он не объединён, публичный release manifest на main не обновлён.
+- В документации production Render указан auto-deploy при push в main. Фактический deployment после merge здесь не подтверждён: Render workspace не выбран, требуется подтверждение пользователя перед read-only проверкой.
 
-Этот документ описывает source patch. Считать его опубликованным можно только после merge PR и подтверждения live целевого deployment.
+Этот документ описывает source patch. PR #78 merged в main; считать patch развёрнутым/публично выпущенным можно только после отдельного подтверждения целевого deployment и публикации бинарных артефактов.

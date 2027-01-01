@@ -1,6 +1,6 @@
 # Pongy AI — пересборка маршрутизации моделей
 
-Статус на 01.01.2027: реализация подготовлена в ветке feat/ai-routing-task-registry-main-20261230, PR #78 открыт, не объединён и остаётся Draft до полного CI. На commit 2cc0bd4 GitHub Actions run 53180266148 подтвердил success для unit/integration (1 401/1 401), Firefox, secret/dependency audit, files/syntax/release manifest и cross-account browser isolation. Chromium выявил один нестабильный offline-session тест; он исправлен локально, полный Chromium UI suite после исправления прошёл 82/82. WebKit job на старом run ещё задержан установкой системных зависимостей; fresh CI нужен после следующего commit.
+Статус на 01.01.2027: PR #78 автоматически объединён GitHub в main squash-коммитом 49f36dc61fb61f86e429c61f1c950a54f5d6ffc8 (01.01.2027, 19:35:14 UTC); полный PR run 53186983564 прошёл все восемь jobs. Vercel Preview на PR head был success. Post-merge run 53188767726 на main завершился failure только в WebKit suite tests/brand-time-ui.cjs; unit, Chromium, Firefox, files/syntax, audit и isolation прошли. Причина — JS очищал closing через 180 мс, хотя CSS exit-анимация длится 300 мс. Исправление внесено в Draft PR #80, head b2e951d; свежий CI run 53194684970 ещё выполняется. Локально целевой WebKit тест прошёл три раза, Chromium один раз; полный WebKit UI runner — 81/82 suites, один timeout settings-tools-ui.cjs, который отдельно прошёл 55/55 assertions. PR #80 остаётся Draft до полного GitHub CI.
 
 Локальный финальный запуск после последних изменений: npm test — 1 401 тест, 1 400 успешно, 0 ошибок, 1 пропущен. npm run check и npm run check:release прошли: проверено 813 файлов, синтаксис 453 JavaScript и 16 JSON; npm audit --omit=dev --audit-level=high — 0 уязвимостей; secret scan и git diff --check прошли. Cloudflare failover и SQLite restore тесты включены в общий backend прогон. Полный локальный Chromium UI suite после исправления offline-session race — 82/82 suites, 0 ошибок. Offline test теперь подтверждает /api/me HTTP 200 и скрытие auth screen после retry, а не только enabled composer.
 
@@ -14,12 +14,12 @@
 
 - Локальные unit/integration и UI проверки после последних исправлений проходят: npm test — 1 401 тест, 1 400 pass, 0 fail, 1 skipped; Chromium UI — 82/82 suites, 0 failures.
 - npm run check и npm run check:release прошли (813 файлов, 453 JS, 16 JSON); npm audit — 0 production-зависимостей с уязвимостями; secret scan и git diff --check прошли.
-- На commit 2cc0bd4 GitHub CI подтвердил unit/integration 1 401/1 401, Firefox, secret/dependency audit, files/syntax/manifest и deep browser isolation. Chromium выявил flaky offline restore assertion; после исправления она прошла 3 последовательных повтора и полный локальный Chromium suite. WebKit install зависимостей ещё не завершился в старом run; fresh CI обязателен после push.
+- PR #78 merged commit 49f36dc61fb61f86e429c61f1c950a54f5d6ffc8. PR CI run 53186983564: восемь jobs success. Post-merge run 53188767726 на main выявил один WebKit failure в tests/brand-time-ui.cjs; root cause — 180-мс JS cleanup обрывал 300-мс CSS exit. Draft PR #80 (head b2e951d) исправляет таймер на 340 мс и усиливает regression test; targeted WebKit прошёл 3 последовательных повтора, Chromium — 1. Свежий PR run 53194684970 ещё выполняется. Полный локальный WebKit UI runner прошёл 81/82 suites; единственный timeout settings-tools-ui.cjs независимо прошёл 55/55 assertions.
 - Cloudflare failover проверен через mocks; live endpoint/permission/budget проверка остаётся внешней из-за отсутствия отдельного staging token.
 - SQLite snapshot/restore проходит как настоящий SQLite round-trip поверх mock Firestore REST. Firestore emulator/отдельный проект остаётся дополнительной внешней проверкой.
 - Никакие seed ranking не выдавать за доказанный best-to-worst рейтинг до собственного benchmark.
 - Gemini остаётся compliance-gated и disabled; paid OpenRouter/DeepSeek routes остаются disabled.
-- Production не изменять до успешного CI, review, merge и подтверждения точного Render workspace/service.
+- Не изменять Render env, secrets, database или service settings. В runbook зафиксирован production auto-deploy на main; факт live deploy после merge не подтверждён. В Render MCP сейчас нет выбранного workspace, поэтому read-only проверка требует подтверждения пользователя: в списке доступен workspace My Workspace. Не выбирать workspace самостоятельно.
 
 
 ## Цель
@@ -256,12 +256,12 @@
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN`
 
-Добавить новые опциональные flags только с безопасными default:
-- `CLOUDFLARE_TEXT_ENABLED=false`
-- `CLOUDFLARE_TEXT_DAILY_NEURON_BUDGET=0` (до утверждения лимита владельцем)
-- при необходимости — общий лимитный storage key/version, совместимый с Redis/SQLite persistence.
+Текущая конфигурация и безопасные defaults адаптера:
+- `CLOUDFLARE_AI_DAILY_NEURON_BUDGET=8000` (общий потолок из 10 000 Neurons/day аккаунта);
+- `CLOUDFLARE_TEXT_DAILY_NEURON_BUDGET=4000` и `CLOUDFLARE_IMAGE_DAILY_NEURON_BUDGET=4000` (раздельные purpose caps);
+- `CLOUDFLARE_TEXT_ENABLED=false` остаётся безопасным default: лимит для текста зарезервирован, но text inference выключен до отдельной операторской проверки.
 
-Счётчик должен быть атомарным и общим между text inference и image generation. Не вычитать бюджеты только в памяти одного instance. При Redis/down fail closed (либо выделить заранее фиксированный небольшой shared-safe budget с тестируемой защитой). Никаких запросов к платным моделям. Не включать feature в production до проверки Workers AI Write permission и бюджетов.
+Счётчик реализован общей атомарной SQLite-транзакцией для text inference и image generation. Он защищает параллельные операции и перезапуски при использовании одного и того же DB-файла, но не доказывает координацию между разными Render instances. До появления подтверждённого shared store держать Cloudflare text inference выключенным и не масштабировать его на несколько независимых SQLite-файлов. Fail closed при недоступности/ошибке ledger. Никаких запросов к платным моделям. Не включать feature в production до проверки Workers AI Write permission и бюджета.
 
 ### F. Gemini compliance gate
 
