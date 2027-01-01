@@ -1,8 +1,8 @@
 # Pongy AI — пересборка маршрутизации моделей
 
-Статус на 01.01.2027: реализация подготовлена в ветке feat/ai-routing-task-registry-main-20261230, PR #78 открыт и ещё не объединён. GitHub Actions run 53171616827 завершился успешно: unit/integration, Chromium, Firefox, WebKit, secret/dependency audit, manifest и cross-account browser isolation — все задания зелёные.
+Статус на 01.01.2027: реализация подготовлена в ветке feat/ai-routing-task-registry-main-20261230, PR #78 открыт, не объединён и остаётся Draft до полного CI. На commit 2cc0bd4 GitHub Actions run 53180266148 подтвердил success для unit/integration (1 401/1 401), Firefox, secret/dependency audit, files/syntax/release manifest и cross-account browser isolation. Chromium выявил один нестабильный offline-session тест; он исправлен локально, полный Chromium UI suite после исправления прошёл 82/82. WebKit job на старом run ещё задержан установкой системных зависимостей; fresh CI нужен после следующего commit.
 
-Локальный финальный запуск после всех последних изменений: npm test — 1 401 тест, 1 400 успешно, 0 ошибок, 1 пропущен. npm run check и npm run check:release прошли: проверено 812 файлов, синтаксис 453 JavaScript и 16 JSON; npm audit --omit=dev --audit-level=high завершился с 0 уязвимостей. Отдельные Cloudflare failover и SQLite restore тесты включены в этот общий прогон. Локальный Chromium UI ранее прошёл 82/82 suite; UI runtime code в этом follow-up не менялся. GitHub Actions run 53171616827 был зелёным на предыдущем commit d27c196; новый commit после push получит отдельный CI run.
+Локальный финальный запуск после последних изменений: npm test — 1 401 тест, 1 400 успешно, 0 ошибок, 1 пропущен. npm run check и npm run check:release прошли: проверено 813 файлов, синтаксис 453 JavaScript и 16 JSON; npm audit --omit=dev --audit-level=high — 0 уязвимостей; secret scan и git diff --check прошли. Cloudflare failover и SQLite restore тесты включены в общий backend прогон. Полный локальный Chromium UI suite после исправления offline-session race — 82/82 suites, 0 ошибок. Offline test теперь подтверждает /api/me HTTP 200 и скрытие auth screen после retry, а не только enabled composer.
 
 Реальные provider E2E и проверка прав/расхода Neurons не выполнены: в изолированном рабочем окружении нет отдельных staging API-ключей, а production secrets нельзя копировать или использовать для тестов. Реальный Firestore-проект/emulator restore drill также не выполнен: локально нет Firebase CLI и отдельной тестовой service-account конфигурации. Mock drill не считается подтверждением доступа к реальному Firestore.
 
@@ -12,8 +12,9 @@
 
 ## Проверки и остаточные ограничения
 
-- Локальные unit/integration и CI проходят; финальный повторный запуск после последних тестов обязателен перед merge.
-- Финальный локальный npm test: 1 401 тест, 1 400 успешно, 0 ошибок, 1 пропущен; npm run check и npm run check:release прошли (812 файлов, 453 JS, 16 JSON); npm audit — 0 production-зависимостей с уязвимостями. Предыдущий commit d27c196 прошёл GitHub Actions; CI будет повторён на новом commit.
+- Локальные unit/integration и UI проверки после последних исправлений проходят: npm test — 1 401 тест, 1 400 pass, 0 fail, 1 skipped; Chromium UI — 82/82 suites, 0 failures.
+- npm run check и npm run check:release прошли (813 файлов, 453 JS, 16 JSON); npm audit — 0 production-зависимостей с уязвимостями; secret scan и git diff --check прошли.
+- На commit 2cc0bd4 GitHub CI подтвердил unit/integration 1 401/1 401, Firefox, secret/dependency audit, files/syntax/manifest и deep browser isolation. Chromium выявил flaky offline restore assertion; после исправления она прошла 3 последовательных повтора и полный локальный Chromium suite. WebKit install зависимостей ещё не завершился в старом run; fresh CI обязателен после push.
 - Cloudflare failover проверен через mocks; live endpoint/permission/budget проверка остаётся внешней из-за отсутствия отдельного staging token.
 - SQLite snapshot/restore проходит как настоящий SQLite round-trip поверх mock Firestore REST. Firestore emulator/отдельный проект остаётся дополнительной внешней проверкой.
 - Никакие seed ranking не выдавать за доказанный best-to-worst рейтинг до собственного benchmark.

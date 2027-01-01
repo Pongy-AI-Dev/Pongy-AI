@@ -10,6 +10,7 @@
 - Добавлены регрессионные тесты failover провайдеров: ошибки авторизации и прав, исчерпание квоты, model-specific throttling, upstream failures, сетевые тайм-ауты, пустые потоки и malformed SSE.
 - Удалён граф зависимостей Cheerio/domutils; извлечение и sanitization HTML переведены на ограниченный parse5, обновлены регрессионные тесты.
 - Добавлен изолированный SQLite backup/restore test: тестовая база восстанавливается во временный файл, открывается SQLite, проходит integrity_check и проверку синтетических записей через mock Firestore REST.
+- Offline/notifications UI regression теперь проверяет восстановление сессии после offline reload по HTTP 200 от /api/me и фактическому скрытию auth screen; полный Chromium UI suite после фикса прошёл 82/82 suites.
 - Обновлены внешний справочный snapshot Artificial Analysis и документы Pongy Benchmark. Внешние scores не являются внутренними результатами Pongy.
 
 ## Безопасность и публикация
