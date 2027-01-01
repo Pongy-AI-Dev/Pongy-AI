@@ -2,6 +2,17 @@
 
 Здесь перечислены заметные изменения в каждой версии. Сначала указана последняя версия.
 
+## Unreleased — работа в отдельной ветке, не выпущено
+
+- Добавлена первая реализация task-specific AI routing: классификация 11 типов задач, отдельные seed-цепочки и фильтрация по возможностям, которые сообщает live OpenRouter catalog. Итоговый порядок остаётся предварительным до собственного Pongy Benchmark.
+- Добавлен отдельный адаптер Cloudflare Workers AI с allowlist GLM-4.7 Flash и Gemma 4 26B A4B. Он выключен по умолчанию; общий дневной Neurons-бюджет атомарно учитывает текстовые и графические запросы в SQLite. Пример конфигурации ограничивает суммарный бюджет 8 000 из бесплатной квоты 10 000 Neurons/сутки.
+- Gemini API требует явного compliance approval во всех окружениях и остаётся выключенным в примере конфигурации. Не включать его только по наличию API-ключа.
+- В Pongy Benchmark добавлена датированная внешняя ссылка Artificial Analysis Intelligence Index v5.1.1 (снимок 30.12.2026), отдельно от внутренних результатов Pongy.
+- Удалён уязвимый Cheerio/domutils HTML-парсерный граф; обработка заметок и веб-страниц переведена на ограниченный parse5 8.1.1, RSS остаётся на SAX-парсере. Сохранена проверка 404 при удалении чужой или отсутствующей заметки.
+- Пересобран package-lock.json: parse5 8.1.1, Hono 4.13.28; Cheerio и domutils отсутствуют. GitHub Actions выполнил npm audit fix без --force, полный audit завершился с 0 уязвимостей. Это изменение ещё не выпущено и не развёрнуто.
+- Финальный локальный npm test: 1 401 тест, 1 400 пройдено, 0 ошибок, 1 пропущен; Chromium UI — 82/82 suites, 0 падений. Offline notifications test теперь подтверждает восстановление server session через /api/me и скрытие auth screen после retry; он прошёл 3 последовательных повтора и полный Chromium suite. GitHub Actions на предыдущем commit подтвердил unit/integration, Firefox, release manifest, security audit и account isolation; Chromium выявил этот race, WebKit install ещё ожидал системные зависимости, поэтому новый CI run необходим на следующем push. Mock-based Cloudflare failover покрывает auth/quota/timeout/SSE failures; SQLite round-trip restore test использует синтетическую базу и mock Firestore REST. Live provider E2E, фактическое потребление Neurons и реальный Firestore project/emulator drill остаются внешними проверками.
+
+
 ## 0.29.6 - управление размышлениями, голосовой ввод и обновление приложений (18.12.2026)
 
 - Добавлен отдельный ползунок размышлений для каждой модели: Auto, Low, Medium, High, Extra High, Ultra, Max; Auto пересматривает уровень при изменении запроса. Интерфейс переведён на все шесть языков сайта.

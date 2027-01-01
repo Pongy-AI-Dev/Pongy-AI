@@ -261,3 +261,76 @@ test('periodic backup reports verification failure instead of claiming an unveri
   assert.equal(error.stage,'snapshot_verify');
  }finally{backup.stop();}
 });
+
+test('isolated SQLite backup and restore drill opens a real database and verifies its records',async()=>{
+ const {default:Database}=await import('better-sqlite3');
+ const {privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'pongy-sqlite-drill-'));
+ const sourcePath=path.join(root,'source.sqlite'),restorePath=path.join(root,'restored.sqlite'),documents=new Map();
+ let sourceDb;
+ const fetchImpl=async(url,options={})=>{
+  if(String(url)==='https://oauth2.googleapis.com/token')return Response.json({access_token:'fixture-drill-token',expires_in:3600});
+  const base='/v1/projects/pongy-project/databases/(default)/documents';
+  const resource=new URL(url).pathname.replace(base,'');
+  if(options.method==='PATCH'){
+   documents.set(resource,JSON.parse(options.body));
+   return Response.json({name:resource});
+  }
+  if(options.method==='GET'){
+   if(resource==='/pongySystem'){
+    const rows=[...documents.entries()]
+     .filter(([key,value])=>key.startsWith('/pongySystem/sqliteBackup-')&&!key.includes('/parts/')&&value.fields?.format?.stringValue==='pongy-sqlite-backup-v1')
+     .map(([name,value])=>({name,fields:value.fields}));
+    return Response.json({documents:rows});
+   }
+   const document=documents.get(resource);
+   return document?Response.json({name:resource,fields:document.fields}):new Response('',{status:404});
+  }
+  if(options.method==='DELETE'){
+   documents.delete(resource);
+   return Response.json({});
+  }
+  throw new Error('Unexpected mocked Firestore request: '+options.method+' '+resource);
+ };
+ const backup=new FirestoreSqliteBackup({
+  projectId:'pongy-project',
+  serviceAccount:{
+   client_email:'isolated-drill@example.iam.gserviceaccount.com',
+   private_key:privateKey.export({type:'pkcs8',format:'pem'}),
+   token_uri:'https://oauth2.googleapis.com/token'
+  },
+  encryptionKey:'isolated-firestore-drill-key-'.repeat(3),
+  fetchImpl,
+  now:()=>1770000000000
+ });
+ try{
+  sourceDb=new Database(sourcePath);
+  sourceDb.exec('CREATE TABLE drill_records(id INTEGER PRIMARY KEY, label TEXT NOT NULL, score INTEGER NOT NULL)');
+  sourceDb.prepare('INSERT INTO drill_records(label,score) VALUES(?,?)').run('synthetic-checkpoint',314);
+  sourceDb.prepare('INSERT INTO drill_records(label,score) VALUES(?,?)').run('second-row',159);
+  sourceDb.pragma('journal_mode = WAL');
+  const snapshot=await backup.backupDatabase(sourceDb,{retention:'rolling'});
+  assert.equal(snapshot.verified,true);
+  assert.ok(snapshot.bytes>0);
+  assert.ok(snapshot.parts>=1);
+  sourceDb.close();sourceDb=null;
+
+  const restored=await backup.restoreIfMissing(restorePath,{snapshotId:snapshot.id});
+  assert.equal(restored.restored,true);
+  assert.equal(restored.id,snapshot.id);
+  assert.equal(restored.bytes,snapshot.bytes);
+  const restoredDb=new Database(restorePath,{readonly:true,fileMustExist:true});
+  try{
+   assert.equal(restoredDb.pragma('integrity_check',{simple:true}),'ok');
+   assert.deepEqual(restoredDb.prepare('SELECT label,score FROM drill_records ORDER BY id').all(),[
+    {label:'synthetic-checkpoint',score:314},
+    {label:'second-row',score:159}
+   ]);
+  }finally{restoredDb.close();}
+  const secondRestore=await backup.restoreIfMissing(restorePath,{snapshotId:snapshot.id});
+  assert.deepEqual(secondRestore,{restored:false,reason:'database_exists'});
+ }finally{
+  sourceDb?.close();
+  fs.rmSync(root,{recursive:true,force:true});
+ }
+});

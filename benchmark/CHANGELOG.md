@@ -22,3 +22,10 @@ This is a pilot release, not an independently validated academic benchmark. Chan
 - Added a separate reference panel with nine public benchmark/leaderboard snapshots and source links.
 - Kept external model scores separate from Pongy Benchmark results; no cross-benchmark composite score is calculated.
 - Added explicit Pongy rerun readiness notes for dataset importers, image input, code sandbox and agent harness requirements.
+
+## Unreleased — external reference refresh (2026-12-30)
+
+- Added a separately source-tracked Artificial Analysis Intelligence Index v5.1.1 snapshot captured on 2026-12-30, including its nine evaluation components and model configuration labels.
+- Expanded external reference and UI test expectations from nine to ten entries.
+- Upstream values remain contextual references only; no Artificial Analysis score is copied into Pongy-run results or combined with Pongy task scores.
+- This is an unreleased branch change. The public benchmark version remains 1.0.0 until a reviewed release is approved.
