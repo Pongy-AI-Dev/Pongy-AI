@@ -2,15 +2,18 @@
 
 Здесь перечислены заметные изменения в каждой версии. Сначала указана последняя версия.
 
-## Unreleased — работа в отдельной ветке, не выпущено
+## Unreleased — изменения в main, не включены в опубликованный релиз
 
 - Добавлена первая реализация task-specific AI routing: классификация 11 типов задач, отдельные seed-цепочки и фильтрация по возможностям, которые сообщает live OpenRouter catalog. Итоговый порядок остаётся предварительным до собственного Pongy Benchmark.
 - Добавлен отдельный адаптер Cloudflare Workers AI с allowlist GLM-4.7 Flash и Gemma 4 26B A4B. Он выключен по умолчанию; общий дневной Neurons-бюджет атомарно учитывает текстовые и графические запросы в SQLite. Пример конфигурации ограничивает суммарный бюджет 8 000 из бесплатной квоты 10 000 Neurons/сутки.
 - Gemini API требует явного compliance approval во всех окружениях и остаётся выключенным в примере конфигурации. Не включать его только по наличию API-ключа.
 - В Pongy Benchmark добавлена датированная внешняя ссылка Artificial Analysis Intelligence Index v5.1.1 (снимок 30.12.2026), отдельно от внутренних результатов Pongy.
 - Удалён уязвимый Cheerio/domutils HTML-парсерный граф; обработка заметок и веб-страниц переведена на ограниченный parse5 8.1.1, RSS остаётся на SAX-парсере. Сохранена проверка 404 при удалении чужой или отсутствующей заметки.
-- Пересобран package-lock.json: parse5 8.1.1, Hono 4.13.28; Cheerio и domutils отсутствуют. GitHub Actions выполнил npm audit fix без --force, полный audit завершился с 0 уязвимостей. Это изменение ещё не выпущено и не развёрнуто.
-- Финальный локальный npm test: 1 401 тест, 1 400 пройдено, 0 ошибок, 1 пропущен; Chromium UI — 82/82 suites, 0 падений. Offline notifications test теперь подтверждает восстановление server session через /api/me и скрытие auth screen после retry; он прошёл 3 последовательных повтора и полный Chromium suite. GitHub Actions на предыдущем commit подтвердил unit/integration, Firefox, release manifest, security audit и account isolation; Chromium выявил этот race, WebKit install ещё ожидал системные зависимости, поэтому новый CI run необходим на следующем push. Mock-based Cloudflare failover покрывает auth/quota/timeout/SSE failures; SQLite round-trip restore test использует синтетическую базу и mock Firestore REST. Live provider E2E, фактическое потребление Neurons и реальный Firestore project/emulator drill остаются внешними проверками.
+- Пересобран package-lock.json: parse5 8.1.1, Hono 4.13.28; Cheerio и domutils отсутствуют. GitHub Actions выполнил npm audit fix без --force, полный audit завершился с 0 уязвимостей. Отдельный публичный релиз ещё не опубликован; production deployment status проверяется отдельно.
+- Финальный локальный npm test: 1 401 тест, 1 400 пройдено, 0 ошибок, 1 пропущен; Chromium UI — 82/82 suites, 0 падений. Offline notifications test подтверждает HTTP 200 от /api/me после восстановления и закрытие auth screen после retry; три изолированных повтора и полный Chromium suite прошли. PR run 53186983564 на head cbb38b3 завершился success по всем восьми jobs. Post-merge main run 53188767726 выявил один WebKit failure в tests/brand-time-ui.cjs: 180-мс JS cleanup очищал состояние до завершения 300-мс CSS exit-анимации. Исправление находится в Draft PR #80 (head b2e951d): 340-мс cleanup и усиленный regression test; targeted WebKit 3/3, Chromium 1/1, полный WebKit UI runner локально 81/82 suites (settings-tools timeout отдельно прошёл 55/55 assertions). GitHub CI PR #80 run 53194684970 выполняется.
+- PR #78 автоматически объединён GitHub в main squash-коммитом 49f36dc61fb61f86e429c61f1c950a54f5d6ffc8 после успешного required CI. Это source merge, а не утверждение о публичном релизе или успешном production deploy.
+- Workflow сборки приложений создал staging PR #79 с Windows MSI и download-manifest update. PR #79 намеренно оставлен Draft и не объединён; публичные ссылки/manifest не обновлены до отдельного решения о публикации.
+- Post-merge WebKit modal exit regression исправляется отдельно в Draft PR #80; он не слит и ждёт полного GitHub CI. Production Render конфигурация не изменялась вручную.
 
 
 ## 0.29.6 - управление размышлениями, голосовой ввод и обновление приложений (18.12.2026)
