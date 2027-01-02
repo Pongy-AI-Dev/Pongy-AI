@@ -46,3 +46,14 @@ test('support chat endpoints enforce account ownership and developer-only reply 
  assert.match(server,/\/api\/admin\/support\/conversations\/:id\/messages',auth,developer/);
  assert.match(store,/AES-256-GCM|aes-256-gcm/);assert.match(store,/encrypt\(body\)/);assert.match(server,/moderation_notifications/);
 });
+
+test('the sign-in and settings UI expose only the official support email',()=>{
+ assert.ok(html.includes('mailto:pongy.support@gmail.com'));
+ assert.ok(html.includes('<div class="support-email">pongy.support@gmail.com</div>'));
+ assert.equal(html.split('pongy.support@gmail.com').length-1,3);
+ assert.ok(!html.includes('support@pongy' + '.ai'));
+ assert.ok(app.includes('mailto:pongy.support@gmail.com'));
+ assert.ok(app.includes("var supportEmails=['pongy.support@gmail.com'];"));
+ assert.ok(!app.includes('support@pongy' + '.ai'));
+ assert.ok(!app.includes(['pongy.suppot','gmail.com'].join('@')));
+});
