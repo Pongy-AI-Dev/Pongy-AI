@@ -33,7 +33,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
    try{
     const response=await page.goto(base+'/benchmark');
     check(response&&response.status()===200,'Benchmark page did not return HTTP 200');
-    check(await page.title()==='Pongy Benchmark 1.0 — AI Leaderboard','Dedicated benchmark title is missing');
+    check(await page.title()==='Pongy Benchmark 1.0 — сравнение ИИ-моделей','Dedicated benchmark title is missing');
     await page.waitForFunction(()=>document.querySelectorAll('#externalBenchmarkGrid .external-benchmark-card').length===10);
     check(await page.locator('#externalBenchmarks').isVisible(),'External benchmark section is missing');
     check(await page.locator('#externalBenchmarkGrid .external-benchmark-card').count()===10,'External benchmark cards were not rendered');
