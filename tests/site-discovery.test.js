@@ -34,6 +34,7 @@ test('sitemap contains only the official public hostname and excludes private ro
 
 test('homepage metadata describes the product and includes structured data and a PWA manifest', () => {
   const html = read('public/index.html');
+  assert.ok(html.includes('<meta name="google-site-verification" content="bbvrn4MTdZGgx5NkAjN8RvANFeaDmdWpxW15hj3Z4a4" />'), 'Google Search Console verification tag is missing');
   assert.ok(html.includes('rel="canonical" href="' + origin + '/"'));
   assert.ok(html.includes('name="description"'));
   assert.ok(html.includes('rel="sitemap"'));
