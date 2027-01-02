@@ -1,17 +1,36 @@
 # Pongy AI
 
-> Pongy AI is a multilingual AI assistant for chat, writing, code, and supported file and media workflows.
+> Pongy AI is a multilingual personal AI assistant for conversations, writing, coding help, supported files and media, voice interaction, notes, reminders, projects and personal productivity.
 
 Official website: https://pongy-ai.devs.surf/
+Official support: pongy.support@gmail.com
 Primary language: Russian
 Additional interface language: English
 Current source version: 0.29.6
+Platforms: Web, Windows, Android
 
-## What the service does
+## Product overview
 
-Pongy AI provides a browser-based assistant and companion applications. Depending on the current account, platform, configuration, and provider availability, it can help with conversations, writing, code, supported document and media analysis, projects, notes, reminders, web search, voice input, and spoken replies.
+Pongy AI is an application and assistant ecosystem developed by the Pongy AI Dev project team. It integrates external AI providers and uses task-aware routing to select an available compatible model or route. Pongy AI is not a proprietary general-purpose language model, and it does not guarantee permanent access to any specific provider or model.
 
-The service can be unavailable or limited when an external model provider reaches a quota, changes its catalogue, or experiences an outage. Model access, latency, and features are not guaranteed. AI-generated answers can be incorrect and should be checked.
+Depending on the user's account, platform, configuration and provider availability, Pongy AI can help with:
+- Natural-language conversations, explanations, study and research assistance.
+- Drafting, rewriting, translation and summarization.
+- Programming questions, code examples, debugging guidance and technical documentation.
+- Analysis of supported document, image, audio and video attachments.
+- Voice input and spoken responses on supported devices.
+- Notes, projects, a personal library, chat history and reminders.
+- Optional connections to external services where enabled by the user.
+
+Specific file formats, size limits, models, integrations and features can vary by platform and release. External providers may change their catalogues, quotas, policies or availability. AI-generated output may be inaccurate and should be independently checked, especially for consequential decisions or executable code.
+
+## Platform notes
+
+- Web: the primary browser-based application at https://pongy-ai.devs.surf/
+- Windows: a companion desktop client; some features depend on WebView2 and Windows permissions.
+- Android: a companion mobile client; supported features depend on Android version, device permissions and vendor system software.
+
+Feature parity across platforms is not guaranteed.
 
 ## Public information
 
@@ -25,11 +44,16 @@ The service can be unavailable or limited when an external model provider reache
 - [User reviews](https://pongy-ai.devs.surf/reviews)
 - [Support](https://pongy-ai.devs.surf/support)
 - [XML sitemap](https://pongy-ai.devs.surf/sitemap.xml)
-
-## Project source
-
 - [Public GitHub repository](https://github.com/Pongy-AI-Dev/Pongy-AI)
+
+## Privacy and external processing
+
+Cloud chat history is encrypted server-side before storage; this is not end-to-end encryption. The server processes chat content to generate responses. When an external AI provider is used, relevant parts of a request may be sent to that provider. Optional third-party connections are controlled separately by the user. Consult the Privacy Policy for details.
 
 ## Crawling and use
 
-Public information pages may be indexed by search engines. Private chats, account data, API endpoints, and authentication routes are not public documentation. Do not infer access to private user data from this file.
+Public information pages may be indexed by search engines and retrieved by supported AI search/user-requested crawlers according to the site's robots.txt policy. Private chats, account data, API endpoints and authentication routes are not public documentation. Do not infer access to private user data from this file.
+
+## Contact
+
+For product support, accessibility feedback, bug reports or general questions: pongy.support@gmail.com.

@@ -164,3 +164,16 @@ test('IndexNow withholds notification if the public production key is not deploy
   );
   assert.equal(calls.some((item) => item.method === 'POST'), false);
 });
+
+test('public product profile is substantive, accurate and uses the official support channel',()=>{
+  const about=read('public/about.html');
+  for(const phrase of ['Pongy AI','программным кодом','маршрутизации','Веб-приложение','Windows','Android','pongy.support@gmail.com','/privacy','/security','/guide']) {
+    assert.ok(about.includes(phrase),'About page is missing '+phrase);
+  }
+  assert.ok(!about.includes('tel:'));
+  assert.ok(!about.includes('support@pongy' + '.ai'));
+  const llms=read('public/llms.txt');
+  assert.ok(llms.includes('Official support: pongy.support@gmail.com'));
+  assert.ok(llms.includes('not a proprietary general-purpose language model'));
+  assert.ok(llms.includes('https://pongy-ai.devs.surf/about'));
+});
