@@ -1,4 +1,78 @@
+# Pongy AI — public discovery policy
+# Public pages are open to search and user-requested retrieval.
+# API, authentication and private service routes are not public content.
+
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /auth/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+# Google-Extended is separate from Google Search and is explicitly allowed.
+# This permits use of public crawled content for Gemini training / grounding.
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+User-agent: YandexBot
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+# OpenAI Search and user-triggered retrieval are allowed.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+# GPTBot is training-oriented; block it independently of Search.
+User-agent: GPTBot
+Disallow: /
+
+# Anthropic search and user-triggered retrieval are allowed.
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+# ClaudeBot is training-oriented; block it independently of Search.
+User-agent: ClaudeBot
+Disallow: /
+
+# Perplexity search and user-requested retrieval are allowed.
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+Sitemap: https://pongy-ai.devs.surf/sitemap.xml
